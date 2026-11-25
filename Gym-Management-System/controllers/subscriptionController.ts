@@ -9,6 +9,7 @@ import {
   notifySubscriptionFrozen,
   notifySubscriptionUnfrozen,
 } from '../services/notification.service';
+import { getShiftFilter, canAccessShift, AuthCashier } from '../middleware/auth';
 
 export const getPlans = async (req: Request, res: Response): Promise<any> => {
   try {
@@ -32,11 +33,15 @@ export const getPlans = async (req: Request, res: Response): Promise<any> => {
 
 export const createPlan = async (req: Request, res: Response): Promise<any> => {
   try {
-    const { name, durationInDays, price } = req.body;
-    if (!name || (!durationInDays && req.body.subscriptionType !== 'sessions') || !price) {
-      return res.status(400).json({ message: 'الاسم والسعر مطلوبين' });
+    const body = { ...req.body };
+    if (!body.durationInDays && body.durationMonths) {
+      body.durationInDays = Number(body.durationMonths) * 30;
     }
-    const plan = await SubscriptionPlan.create(req.body);
+    const { name, durationInDays, price } = body;
+    if (!name || (!durationInDays && body.subscriptionType !== 'sessions') || price === undefined || price === '') {
+      return res.status(400).json({ message: 'الاسم والمدة والسعر مطلوبين' });
+    }
+    const plan = await SubscriptionPlan.create(body);
     res.status(201).json(plan);
   } catch (err: any) {
     res.status(500).json({ message: err.message });
@@ -45,7 +50,11 @@ export const createPlan = async (req: Request, res: Response): Promise<any> => {
 
 export const updatePlan = async (req: Request, res: Response): Promise<any> => {
   try {
-    const plan = await SubscriptionPlan.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const body = { ...req.body };
+    if (!body.durationInDays && body.durationMonths) {
+      body.durationInDays = Number(body.durationMonths) * 30;
+    }
+    const plan = await SubscriptionPlan.findByIdAndUpdate(req.params.id, body, { new: true });
     if (!plan) return res.status(404).json({ message: 'الخطة مش موجودة' });
     res.json(plan);
   } catch (err: any) {
@@ -67,14 +76,11 @@ export const deletePlan = async (req: Request, res: Response): Promise<any> => {
   }
 };
 
-import { getShiftFilter, canAccessShift, AuthCashier } from '../middleware/auth';
-
 export const getSubscriptions = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const { expiringSoon } = req.query;
 
-    // Get member IDs scoped to this cashier's shift
     const memberShiftFilter = getShiftFilter(cashier);
     let memberIds: any[] | null = null;
     if (Object.keys(memberShiftFilter).length > 0) {
@@ -118,7 +124,6 @@ export const getExpiringSoon = async (req: Request, res: Response): Promise<any>
     const soon = new Date();
     soon.setDate(soon.getDate() + daysNum);
 
-    // Scope to shift
     const memberShiftFilter = getShiftFilter(cashier);
     let memberFilter: any = {};
     if (Object.keys(memberShiftFilter).length > 0) {
@@ -159,7 +164,6 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
     if (!plan) return res.status(404).json({ message: 'الخطة مش موجودة' });
     if (!plan.active) return res.status(400).json({ message: 'الخطة دي مش متاحة حالياً' });
 
-    // SHIFT CHECK — cashier can only subscribe members of their shift
     if (!canAccessShift(cashier, member.shiftType)) {
       return res.status(403).json({ message: 'هذا العضو لا ينتمي لشفتك' });
     }
@@ -175,8 +179,6 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       return res.status(400).json({ message: 'المبلغ المدفوع لا يمكن أن يكون أكبر من المبلغ المطلوب' });
     }
 
-    // Admin or BOYS shift cashier can backdate by passing a custom startDate; everyone else uses now
-    // Use T12:00:00Z (noon UTC) to prevent timezone off-by-one-day issues
     const startDate = ((cashier.role === 'admin' || cashier.shiftType === 'BOYS') && req.body.startDate)
       ? new Date(`${req.body.startDate}T12:00:00.000Z`)
       : new Date();
@@ -189,12 +191,10 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       endDate.setDate(endDate.getDate() + (isSessions ? 30 : plan.durationInDays));
     }
 
-    // Check if member already has an existing subscription record
     let subscription = await Subscription.findOne({ member: memberId }).sort({ endDate: -1 });
     const isRenewal = !!subscription;
 
     if (subscription) {
-      // UPDATE existing subscription for this member (Renewal / Upgrade)
       subscription.plan = planId;
       subscription.startDate = startDate;
       subscription.endDate = endDate;
@@ -204,13 +204,12 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       subscription.notes = req.body.notes || '';
       subscription.subscriptionType = plan.subscriptionType || 'days';
       subscription.sessionsLimit = isSessions ? (plan.sessionsLimit || 0) : 0;
-      subscription.sessionsUsed = 0; // Reset sessions to 0
-      subscription.status = 'active'; // Mark active again!
+      subscription.sessionsUsed = 0;
+      subscription.status = 'active';
       subscription.freezeStartDate = undefined;
       subscription.freezeEndDate = undefined;
       await subscription.save();
     } else {
-      // CREATE new subscription record if first time
       subscription = await Subscription.create({
         member: memberId,
         plan: planId,
@@ -227,7 +226,6 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       });
     }
 
-    // Reactivate Member QR & account automatically
     member.active = true;
     member.isQrActive = true;
     await member.save();
@@ -271,12 +269,10 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       { path: 'plan', select: 'name durationInDays price subscriptionType sessionsLimit' },
     ]);
 
-    // Skip notification for Day Pass (1 day duration)
     if (plan.durationInDays !== 1) {
-      // Send WhatsApp notification with QR link
       notifyPaymentSuccess(
-        populated.member as any, 
-        populated as any, 
+        populated.member as any,
+        populated as any,
         (populated.plan as any).name,
         isRenewal
       ).catch((err) => {
@@ -289,7 +285,6 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
     res.status(500).json({ message: err.message });
   }
 };
-
 
 export const updateSubscription = async (req: Request, res: Response): Promise<any> => {
   try {
@@ -317,7 +312,6 @@ export const deleteSubscription = async (req: Request, res: Response): Promise<a
       return res.status(403).json({ message: 'هذا الاشتراك لا ينتمي لشفتك' });
     }
 
-    // Cascading delete: delete associated transactions and payments so reports stay clean & accurate
     await Promise.all([
       Transaction.deleteMany({ subscriptionId: sub._id }),
       Payment.deleteMany({ subscription: sub._id }),
@@ -340,7 +334,7 @@ export const freezeSubscription = async (req: Request, res: Response): Promise<a
 
     const freezeStart = new Date();
     const freezeEnd = new Date();
-    freezeEnd.setDate(freezeEnd.getDate() + 7); // Exactly 1 week freeze limit
+    freezeEnd.setDate(freezeEnd.getDate() + 7);
 
     sub.status = 'frozen';
     sub.freezeStartDate = freezeStart;
@@ -367,13 +361,11 @@ export const unfreezeSubscription = async (req: Request, res: Response): Promise
       return res.status(400).json({ message: 'الاشتراك ليس في حالة تجميد' });
     }
 
-    // Calculate actual frozen duration in days (minimum 1 day)
     const today = new Date();
     const start = sub.freezeStartDate ? new Date(sub.freezeStartDate) : new Date();
     const diffTime = Math.abs(today.getTime() - start.getTime());
     const frozenDays = Math.max(1, Math.round(diffTime / (1000 * 60 * 60 * 24)));
 
-    // Shift subscription end date by the actual frozen duration
     const newEnd = new Date(sub.endDate);
     newEnd.setDate(newEnd.getDate() + frozenDays);
 

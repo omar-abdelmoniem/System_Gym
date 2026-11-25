@@ -25,9 +25,9 @@ const Sidebar = () => {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Query expiring subscriptions count for the badge
+  // Live expiring subscriptions count from API
   const { data: statsData } = useFastQuery('/reports/dashboard');
-  const expiringCount = statsData?.expiringSoon ?? 24;
+  const expiringCount: number = statsData?.expiringSoon ?? 0;
 
   const handleLogout = () => {
     logout();
@@ -35,18 +35,18 @@ const Sidebar = () => {
   };
 
   const navLinks = [
-    { href: '/',              icon: <Squares2X2Icon />,          label: 'الرئيسية',      prefetchUrls: ['/reports/dashboard', '/attendance/stats', '/payments/dashboard'] },
-    { href: '/members',       icon: <UsersIcon />,               label: 'الأعضاء',       prefetchUrls: ['/members'] },
-    { href: '/subscriptions', icon: <TicketIcon />,              label: 'الاشتراكات',    prefetchUrls: ['/subscriptions', '/subscriptions/plans', '/members'] },
-    { href: '/expiring-soon', icon: <ClockIcon />,               label: 'تنتهي قريباً',  badge: expiringCount, prefetchUrls: ['/subscriptions/expiring-soon?days=7'] },
-    { href: '/attendance',    icon: <QrCodeIcon />,              label: 'الحضور / QR',   prefetchUrls: ['/attendance', '/members', '/single-visits?date=today'] },
-    { href: '/payments',      icon: <BanknotesIcon />,           label: 'المالية',       prefetchUrls: ['/payments', '/payments/stats'] },
-    { href: '/expenses',      icon: <ReceiptRefundIcon />,       label: 'المصروفات',     prefetchUrls: ['/expenses'] },
-    { href: '/coaches',       icon: <AcademicCapIcon />,         label: 'الكباتن',       prefetchUrls: ['/coaches', '/coaches/salaries'] },
-    { href: '/plans',         icon: <ClipboardDocumentListIcon />, label: 'الخطط',       prefetchUrls: ['/subscriptions/plans'] },
-    { href: '/cashier',       icon: <ShoppingCartIcon />,        label: 'المتجر والكاشير', prefetchUrls: ['/products'] },
-    { href: '/cashier-users', icon: <UserGroupIcon />,           label: 'حسابات الكاشير', prefetchUrls: ['/auth/cashiers'] },
-    { href: '/reports',       icon: <ChartBarSquareIcon />,      label: 'التقارير',     prefetchUrls: ['/reports/daily'] },
+    { href: '/',              icon: <Squares2X2Icon />,            label: 'الرئيسية',      prefetchUrls: ['/reports/dashboard'] },
+    { href: '/members',       icon: <UsersIcon />,                 label: 'الأعضاء',       prefetchUrls: ['/members'] },
+    { href: '/subscriptions', icon: <TicketIcon />,                label: 'الاشتراكات',    prefetchUrls: ['/subscriptions', '/subscriptions/plans', '/members'] },
+    { href: '/expiring-soon', icon: <ClockIcon />,                 label: 'تنتهي قريباً',  badge: expiringCount, prefetchUrls: ['/subscriptions/expiring-soon?days=7'] },
+    { href: '/attendance',    icon: <QrCodeIcon />,                label: 'الحضور / QR',   prefetchUrls: ['/attendance', '/members', '/single-visits?date=today'] },
+    { href: '/payments',      icon: <BanknotesIcon />,             label: 'المالية',       prefetchUrls: ['/payments', '/payments/stats'] },
+    { href: '/expenses',      icon: <ReceiptRefundIcon />,         label: 'المصروفات',     prefetchUrls: ['/expenses'] },
+    { href: '/coaches',       icon: <AcademicCapIcon />,           label: 'الكباتن',       prefetchUrls: ['/coaches', '/coaches/salaries'] },
+    { href: '/plans',         icon: <ClipboardDocumentListIcon />, label: 'الخطط',         prefetchUrls: ['/subscriptions/plans'] },
+    { href: '/cashier',       icon: <ShoppingCartIcon />,          label: 'المتجر والكاشير', prefetchUrls: ['/products', '/sales'] },
+    { href: '/cashier-users', icon: <UserGroupIcon />,             label: 'حسابات الكاشير', prefetchUrls: ['/auth/cashiers'] },
+    { href: '/reports',       icon: <ChartBarSquareIcon />,        label: 'التقارير',      prefetchUrls: ['/reports/monthly', '/reports/daily'] },
   ];
 
   const handleLinkHover = (urls?: string[]) => {
@@ -57,10 +57,9 @@ const Sidebar = () => {
 
   return (
     <aside className="gympro-sidebar">
-      {/* ── Brand Header ── */}
+      {/* Brand Header */}
       <div className="gympro-brand">
         <div className="gympro-logo-box">
-          {/* Dumbbell Icon */}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 20, height: 20, color: '#fff' }}>
             <path d="M6 5v14M18 5v14M6 12h12M3 8v8M21 8v8" />
           </svg>
@@ -71,10 +70,9 @@ const Sidebar = () => {
         </div>
       </div>
 
-      {/* ── Section Label ── */}
       <div className="gympro-section-label">مساحة الإدارة</div>
 
-      {/* ── Nav Links ── */}
+      {/* Nav Links */}
       <nav className="gympro-nav">
         {navLinks.map((link) => {
           const isActive = pathname === link.href;
@@ -90,7 +88,7 @@ const Sidebar = () => {
                 {React.cloneElement(link.icon as React.ReactElement, { style: { width: 19, height: 19 } })}
               </span>
               <span className="gympro-nav-label">{link.label}</span>
-              {link.badge !== undefined && (
+              {link.badge !== undefined && link.badge > 0 && (
                 <span className="gympro-nav-badge">{link.badge}</span>
               )}
             </Link>
@@ -98,15 +96,15 @@ const Sidebar = () => {
         })}
       </nav>
 
-      {/* ── Bottom Section ── */}
+      {/* Bottom Section */}
       <div className="gympro-sidebar-bottom">
-        {/* Branch Card */}
         <div className="gympro-branch-card">
-          <div className="gympro-branch-name">فرع مدينة نصر</div>
-          <div className="gympro-branch-desc">القاهرة · الفرع الرئيسي</div>
+          <div className="gympro-branch-name">نظام إدارة الجيم</div>
+          <div className="gympro-branch-desc">
+            {cashier?.shiftType === 'GIRLS' ? 'فرع الوردية المسائية · GIRLS' : cashier?.shiftType === 'BOYS' ? 'فرع الوردية الصباحية · BOYS' : 'الإدارة العامة · جميع الشفتات'}
+          </div>
         </div>
 
-        {/* User Profile Bar */}
         <div className="gympro-user-row">
           <button
             onClick={handleLogout}
@@ -117,19 +115,18 @@ const Sidebar = () => {
           </button>
 
           <div className="gympro-user-info">
-            <div className="gympro-user-name">{cashier?.name || 'أحمد محمود'}</div>
+            <div className="gympro-user-name">{cashier?.name || 'المستخدم'}</div>
             <div className="gympro-user-role">
               {cashier?.role === 'admin' ? 'أدمن' : cashier?.role === 'cashier' ? 'كاشير' : 'مدرب'}
             </div>
           </div>
 
           <div className="gympro-user-avatar">
-            <span>{cashier?.name?.charAt(0) || 'أ'}</span>
+            <span>{cashier?.name?.charAt(0) || 'م'}</span>
             <span className="gympro-avatar-status" />
           </div>
         </div>
 
-        {/* Version Footer */}
         <div className="gympro-version">GymPro v2.4</div>
       </div>
     </aside>

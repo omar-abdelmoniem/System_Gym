@@ -8,6 +8,10 @@ export interface ISubscriptionPlan extends Document {
   shiftType: 'GIRLS' | 'BOYS' | 'BOTH';
   price: number;
   description?: string;
+  features?: string[];
+  freezeDays?: number;
+  privateSessionsCount?: number;
+  popular?: boolean;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -22,6 +26,10 @@ const subscriptionPlanSchema = new Schema<ISubscriptionPlan>(
     shiftType: { type: String, enum: ['GIRLS', 'BOYS', 'BOTH'], default: 'BOTH' },
     price: { type: Number, required: true },
     description: { type: String },
+    features: { type: [String], default: [] },
+    freezeDays: { type: Number, default: 3 },
+    privateSessionsCount: { type: Number, default: 0 },
+    popular: { type: Boolean, default: false },
     active: { type: Boolean, default: true },
   },
   { timestamps: true }

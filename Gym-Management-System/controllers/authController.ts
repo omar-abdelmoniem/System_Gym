@@ -9,12 +9,10 @@ const generateToken = (cashier: any) => {
   let expiresIn: string | number = '12h';
 
   if (cashier.shiftType === 'BOYS') {
-    // Token expires exactly at 2:00 AM for BOYS shift
     const now = new Date();
     const target = new Date();
     target.setHours(2, 0, 0, 0);
     if (target <= now) {
-      // Already past 2 AM today → expire at 2 AM tomorrow
       target.setDate(target.getDate() + 1);
     }
     expiresIn = Math.floor((target.getTime() - now.getTime()) / 1000);
@@ -26,7 +24,7 @@ const generateToken = (cashier: any) => {
       username: cashier.username,
       role: cashier.role,
       name: cashier.name,
-      shiftType: cashier.shiftType || null, // null = admin/trainer (no shift restriction)
+      shiftType: cashier.shiftType || null,
     },
     JWT_SECRET,
     { expiresIn } as any
@@ -53,6 +51,9 @@ export const login = async (req: Request, res: Response): Promise<any> => {
     if (!match) {
       return res.status(401).json({ message: 'يوزر أو باسورد غلط' });
     }
+
+    cashier.lastActiveAt = new Date();
+    await cashier.save();
 
     res.json({
       token: generateToken(cashier),
@@ -96,7 +97,6 @@ export const register = async (req: Request, res: Response): Promise<any> => {
     }
 
     const assignedRole = cashierCount === 0 ? 'admin' : (role || 'cashier');
-    // Only set shiftType for cashiers; admins/trainers have no shift restriction
     const assignedShiftType = assignedRole === 'cashier' ? (shiftType || undefined) : undefined;
 
     const hashed = await bcrypt.hash(password, 10);
@@ -147,7 +147,6 @@ export const updateCashier = async (req: Request, res: Response): Promise<any> =
     if (role) updates.role = role;
     if (active !== undefined) updates.active = active;
     if (password) updates.password = await bcrypt.hash(password, 10);
-    // Allow updating shiftType; set to undefined if role is admin/trainer
     if (shiftType !== undefined) updates.shiftType = shiftType || undefined;
 
     const cashier = await Cashier.findByIdAndUpdate(req.params.id, updates, { new: true }).select(
@@ -159,4 +158,3 @@ export const updateCashier = async (req: Request, res: Response): Promise<any> =
     res.status(500).json({ message: err.message });
   }
 };
-

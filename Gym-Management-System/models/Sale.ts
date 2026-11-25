@@ -12,6 +12,8 @@ export interface ISaleItem {
 
 export interface ISale extends Document {
   items: ISaleItem[];
+  subtotal?: number;
+  discount?: number;
   total: number;
   paymentMethod: string;
   notes?: string;
@@ -36,6 +38,8 @@ const saleItemSchema = new Schema<ISaleItem>(
 const saleSchema = new Schema<ISale>(
   {
     items: [saleItemSchema],
+    subtotal: { type: Number, default: 0 },
+    discount: { type: Number, default: 0 },
     total: { type: Number, required: true },
     paymentMethod: { type: String, default: 'cash' },
     notes: { type: String, default: '' },

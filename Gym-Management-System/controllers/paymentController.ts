@@ -2,41 +2,44 @@ import { Request, Response } from 'express';
 import Payment from '../models/Payment';
 import Subscription from '../models/Subscription';
 import Member from '../models/Member';
-import Expense from '../models/Expense';
 import Transaction from '../models/Transaction';
-import mongoose from 'mongoose';
 import { getShiftFilter, canAccessShift, AuthCashier } from '../middleware/auth';
-import { getBusinessDayBounds, getBusinessMonthBounds, getCairoNow } from '../utils/businessDay';
+import { getBusinessDayBounds, getBusinessMonthBounds, getCairoNow, toCairoUtc } from '../utils/businessDay';
+
+const ARABIC_MONTHS = [
+  '', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
 
 // ─── Create Payment ──────────────────────────────────────────────────────────
 export const createPayment = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
-    const { memberId, subscriptionId, amount, paymentMethod, paidAmount, notes } = req.body;
+    const memberId = req.body.memberId || req.body.member;
+    const { subscriptionId, amount, paymentMethod, paidAmount, notes } = req.body;
 
-    if (!memberId || !amount || paidAmount === undefined) {
-      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    if (!memberId || amount === undefined || paidAmount === undefined) {
+      return res.status(400).json({ success: false, message: 'البيانات المطلوبة ناقصة' });
     }
     if (amount < 0 || paidAmount < 0) {
-      return res.status(400).json({ success: false, message: 'Amount cannot be negative' });
+      return res.status(400).json({ success: false, message: 'المبالغ المالية لا يمكن أن تكون سالبة' });
     }
     if (paidAmount > amount) {
-      return res.status(400).json({ success: false, message: 'Paid amount cannot exceed total amount' });
+      return res.status(400).json({ success: false, message: 'المبلغ المدفوع أكبر من المبلغ الإجمالي' });
     }
 
     const member = await Member.findById(memberId);
     if (!member) {
-      return res.status(404).json({ success: false, message: 'Member not found' });
+      return res.status(404).json({ success: false, message: 'العضو غير موجود' });
     }
 
-    // SHIFT CHECK — backend verifies member belongs to cashier's shift
     if (!canAccessShift(cashier, member.shiftType)) {
       return res.status(403).json({ success: false, message: 'هذا العضو لا ينتمي لشفتك' });
     }
 
     if (subscriptionId) {
       const sub = await Subscription.findById(subscriptionId);
-      if (!sub) return res.status(404).json({ success: false, message: 'Subscription not found' });
+      if (!sub) return res.status(404).json({ success: false, message: 'الاشتراك غير موجود' });
     }
 
     const remainingAmount = amount - paidAmount;
@@ -63,6 +66,7 @@ export const createPayment = async (req: Request, res: Response): Promise<any> =
         amount: paidAmount,
         date: new Date(),
         memberId,
+        shiftType: member.shiftType,
         subscriptionId: subscriptionId || undefined,
         paymentId: payment._id,
         paymentMethod,
@@ -93,7 +97,6 @@ export const payRemaining = async (req: Request, res: Response): Promise<any> =>
       return res.status(404).json({ success: false, message: 'الدفعة غير موجودة' });
     }
 
-    // IDOR check — verify the member of this payment is in the cashier's shift
     const member = await Member.findById(payment.member);
     if (member && !canAccessShift(cashier, member.shiftType)) {
       return res.status(403).json({ success: false, message: 'هذا العضو لا ينتمي لشفتك' });
@@ -116,6 +119,7 @@ export const payRemaining = async (req: Request, res: Response): Promise<any> =>
       amount: amountPaid,
       date: new Date(),
       memberId: payment.member,
+      shiftType: member?.shiftType,
       subscriptionId: payment.subscription || undefined,
       paymentId: payment._id,
       paymentMethod: paymentMethod || payment.paymentMethod,
@@ -145,14 +149,7 @@ export const getRevenueDashboard = async (req: Request, res: Response): Promise<
     const startOfWeekUtc  = weekBounds.startUtc;
     const startOfMonthUtc = monthBounds.startUtc;
 
-    // Shift filter for transactions (by createdBy cashier's shift, based on JWT)
-    // We filter transactions by cashier's shiftType using member's shiftType via a lookup,
-    // but for simplicity we use the createdBy field which refers to the cashier.
-    // A cashier only creates transactions for their own shift (enforced by createPayment).
-    // For aggregate view, we need to get IDs of cashiers in same shift.
-    // Simpler approach: filter by member.shiftType via an aggregation $lookup or by pre-filtering memberIds.
-
-    const memberShiftFilter = getShiftFilter(cashier); // { shiftType } or {}
+    const memberShiftFilter = getShiftFilter(cashier);
     let memberIds: any[] = [];
     let hasMemberFilter = false;
 
@@ -162,8 +159,8 @@ export const getRevenueDashboard = async (req: Request, res: Response): Promise<
       memberIds = shiftMembers.map(m => m._id);
     }
 
-    const buildTxMatch = (dateFilter: any) => {
-      const match: any = { ...dateFilter, type: 'income' };
+    const buildTxMatch = (dateFilter: any, type: 'income' | 'expense' = 'income') => {
+      const match: any = { ...dateFilter, type };
       if (hasMemberFilter) {
         match.$or = [
           { memberId: { $in: memberIds } },
@@ -174,7 +171,7 @@ export const getRevenueDashboard = async (req: Request, res: Response): Promise<
       return match;
     };
 
-    const aggregateRevenue = async (matchQuery: any) => {
+    const aggregateTotal = async (matchQuery: any) => {
       const result = await Transaction.aggregate([
         { $match: matchQuery },
         { $group: { _id: null, total: { $sum: '$amount' } } }
@@ -182,21 +179,85 @@ export const getRevenueDashboard = async (req: Request, res: Response): Promise<
       return result.length > 0 ? result[0].total : 0;
     };
 
-    const todayRev  = await aggregateRevenue(buildTxMatch({ date: { $gte: startOfTodayUtc } }));
-    const weekRev   = await aggregateRevenue(buildTxMatch({ date: { $gte: startOfWeekUtc } }));
-    const monthRev  = await aggregateRevenue(buildTxMatch({ date: { $gte: startOfMonthUtc } }));
-    const totalRev  = await aggregateRevenue(buildTxMatch({}));
-
     const paymentMemberFilter = hasMemberFilter ? { member: { $in: memberIds } } : {};
 
-    const outstandingResult = await Payment.aggregate([
-      { $match: { remainingAmount: { $gt: 0 }, ...paymentMemberFilter } },
-      { $group: { _id: null, total: { $sum: '$remainingAmount' } } }
+    const [
+      todayRev,
+      weekRev,
+      monthRev,
+      totalRev,
+      monthExp,
+      totalExp,
+      outstandingResult,
+      pendingPayments,
+      txCount,
+      monthTxList,
+      recentTransactions,
+    ] = await Promise.all([
+      aggregateTotal(buildTxMatch({ date: { $gte: startOfTodayUtc } }, 'income')),
+      aggregateTotal(buildTxMatch({ date: { $gte: startOfWeekUtc } }, 'income')),
+      aggregateTotal(buildTxMatch({ date: { $gte: startOfMonthUtc } }, 'income')),
+      aggregateTotal(buildTxMatch({}, 'income')),
+      aggregateTotal(buildTxMatch({ date: { $gte: startOfMonthUtc } }, 'expense')),
+      aggregateTotal(buildTxMatch({}, 'expense')),
+      Payment.aggregate([
+        { $match: { remainingAmount: { $gt: 0 }, ...paymentMemberFilter } },
+        { $group: { _id: null, total: { $sum: '$remainingAmount' } } }
+      ]),
+      Payment.countDocuments({ status: 'PENDING', ...paymentMemberFilter }),
+      Transaction.countDocuments({ type: 'income', ...(hasMemberFilter ? { memberId: { $in: memberIds } } : {}) }),
+      Transaction.find({
+        date: { $gte: startOfMonthUtc },
+        ...(hasMemberFilter ? { $or: [{ memberId: { $in: memberIds } }, { shiftType: cashier.shiftType }] } : {}),
+      }).select('type amount paymentMethod date').lean(),
+      Transaction.find(hasMemberFilter ? { $or: [{ memberId: { $in: memberIds } }, { shiftType: cashier.shiftType }] } : {})
+        .populate('memberId', 'name')
+        .populate('coachId', 'name')
+        .sort({ date: -1 })
+        .limit(8)
+        .lean(),
     ]);
-    const outstanding = outstandingResult.length > 0 ? outstandingResult[0].total : 0;
 
-    const pendingPayments = await Payment.countDocuments({ status: 'PENDING', ...paymentMemberFilter });
-    const txCount = await Transaction.countDocuments({ type: 'income', ...(hasMemberFilter ? { memberId: { $in: memberIds } } : {}) });
+    const outstanding = outstandingResult.length > 0 ? outstandingResult[0].total : 0;
+    const monthNetProfit = monthRev - monthExp;
+    const treasuryBalance = totalRev - totalExp;
+
+    // Collection method breakdown for current month
+    let cashTotal = 0;
+    let cardTotal = 0;
+    let walletTotal = 0;
+    monthTxList.filter((t: any) => t.type === 'income').forEach((t: any) => {
+      const m = (t.paymentMethod || 'CASH').toUpperCase();
+      if (m === 'CARD') cardTotal += t.amount || 0;
+      else if (m === 'ONLINE' || m === 'BANK_TRANSFER' || m === 'WALLET') walletTotal += t.amount || 0;
+      else cashTotal += t.amount || 0;
+    });
+
+    // 6-period comparison within current month (1-5, 6-10, 11-15, 16-20, 21-25, 26-31)
+    const daysInMonth = new Date(cairoDate.getFullYear(), cairoDate.getMonth() + 1, 0).getDate();
+    const buckets = [
+      { label: '01-05', start: 1, end: 5 },
+      { label: '06-10', start: 6, end: 10 },
+      { label: '11-15', start: 11, end: 15 },
+      { label: '16-20', start: 16, end: 20 },
+      { label: '21-25', start: 21, end: 25 },
+      { label: `26-${daysInMonth}`, start: 26, end: daysInMonth },
+    ];
+
+    const periodComparison = buckets.map((b) => {
+      const bStart = toCairoUtc(new Date(cairoDate.getFullYear(), cairoDate.getMonth(), b.start, 0, 0, 0, 0));
+      const bEnd = toCairoUtc(new Date(cairoDate.getFullYear(), cairoDate.getMonth(), b.end, 23, 59, 59, 999));
+      let income = 0;
+      let expense = 0;
+      monthTxList.forEach((t: any) => {
+        const dt = new Date(t.date);
+        if (dt >= bStart && dt <= bEnd) {
+          if (t.type === 'income') income += t.amount || 0;
+          else if (t.type === 'expense') expense += t.amount || 0;
+        }
+      });
+      return { label: b.label, income, expense };
+    });
 
     res.status(200).json({
       success: true,
@@ -205,9 +266,21 @@ export const getRevenueDashboard = async (req: Request, res: Response): Promise<
         thisWeekRevenue: weekRev,
         thisMonthRevenue: monthRev,
         totalRevenue: totalRev,
+        thisMonthExpenses: monthExp,
+        totalExpenses: totalExp,
+        monthNetProfit,
+        treasuryBalance,
         outstandingAmount: outstanding,
         pendingPayments,
         transactionsCount: txCount,
+        currentMonthLabel: `${ARABIC_MONTHS[cairoDate.getMonth() + 1]} ${cairoDate.getFullYear()}`,
+        methodBreakdown: {
+          cash: cashTotal,
+          card: cardTotal,
+          wallet: walletTotal,
+        },
+        periodComparison,
+        recentTransactions,
       }
     });
   } catch (err: any) {
@@ -230,14 +303,12 @@ export const getPayments = async (req: Request, res: Response): Promise<any> => 
     if (method) query.paymentMethod = method;
     if (status) query.status = status;
     if (memberId) {
-      // IDOR: verify this member belongs to the cashier's shift
       const member = await Member.findById(memberId as string);
       if (member && !canAccessShift(cashier, member.shiftType)) {
         return res.status(403).json({ success: false, message: 'هذا العضو لا ينتمي لشفتك' });
       }
       query.member = memberId;
     } else {
-      // No specific memberId — scope to shift
       const memberShiftFilter = getShiftFilter(cashier);
       if (Object.keys(memberShiftFilter).length > 0) {
         const shiftMembers = await Member.find({ ...memberShiftFilter }).select('_id');
@@ -255,4 +326,3 @@ export const getPayments = async (req: Request, res: Response): Promise<any> => 
     res.status(500).json({ success: false, message: err.message });
   }
 };
-

@@ -528,24 +528,62 @@ export const getAttendanceStats = async (req: Request, res: Response): Promise<a
     const today = getBusinessDateString();
     const shiftFilter = getShiftFilter(cashier);
 
-    const dayBounds = getBusinessDayBounds();
     const monthBounds = getBusinessMonthBounds();
-
     const cairoDate = getCairoNow();
     const startOfWeekDate = new Date(cairoDate);
     startOfWeekDate.setDate(cairoDate.getDate() - cairoDate.getDay());
     const startOfWeekStr = getBusinessDateString(startOfWeekDate);
 
-    const todayCount = await Attendance.countDocuments({ date: today, ...shiftFilter });
-    const monthCount = await Attendance.countDocuments({ checkInTime: { $gte: monthBounds.startUtc, $lte: monthBounds.endUtc }, ...shiftFilter });
-    const weekCount  = await Attendance.countDocuments({ date: { $gte: startOfWeekStr }, ...shiftFilter });
+    const lastWeekDate = new Date(cairoDate);
+    lastWeekDate.setDate(cairoDate.getDate() - 7);
+    const lastWeekSameDayStr = getBusinessDateString(lastWeekDate);
+
+    const now = new Date();
+    const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000);
+
+    const [todayCount, monthCount, weekCount, lastWeekSameDay, activeNowCount, completedSessions] = await Promise.all([
+      Attendance.countDocuments({ date: today, ...shiftFilter }),
+      Attendance.countDocuments({ checkInTime: { $gte: monthBounds.startUtc, $lte: monthBounds.endUtc }, ...shiftFilter }),
+      Attendance.countDocuments({ date: { $gte: startOfWeekStr }, ...shiftFilter }),
+      Attendance.countDocuments({ date: lastWeekSameDayStr, ...shiftFilter }),
+      Attendance.countDocuments({
+        checkInTime: { $gte: twoHoursAgo, $lte: now },
+        checkOutTime: { $exists: false },
+        ...shiftFilter,
+      }),
+      Attendance.find({
+        checkInTime: { $gte: monthBounds.startUtc, $lte: monthBounds.endUtc },
+        checkOutTime: { $exists: true, $ne: null },
+        ...shiftFilter,
+      }).select('checkInTime checkOutTime').lean(),
+    ]);
 
     const daysElapsed = cairoDate.getDate() || 1;
     const averageDaily = Math.round(monthCount / daysElapsed);
 
+    const avgDurationMinutes = completedSessions.length > 0
+      ? Math.round(
+          completedSessions.reduce((sum: number, r: any) =>
+            sum + Math.max(0, (new Date(r.checkOutTime).getTime() - new Date(r.checkInTime).getTime()) / 60000), 0
+          ) / completedSessions.length
+        )
+      : 0;
+
+    const growthPct = lastWeekSameDay > 0
+      ? Number((((todayCount - lastWeekSameDay) / lastWeekSameDay) * 100).toFixed(1))
+      : (todayCount > 0 ? 100 : 0);
+
     res.status(200).json({
       success: true,
-      stats: { today: todayCount, thisWeek: weekCount, thisMonth: monthCount, averageDaily }
+      stats: {
+        today: todayCount,
+        thisWeek: weekCount,
+        thisMonth: monthCount,
+        averageDaily,
+        activeNow: activeNowCount,
+        avgDurationMinutes,
+        growthPct,
+      }
     });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });

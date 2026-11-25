@@ -9,21 +9,22 @@ export interface ICashier extends Document {
   role: 'admin' | 'cashier' | 'trainer';
   shiftType?: ShiftType; // only for cashier role; undefined/null = admin/trainer (sees all)
   active: boolean;
+  lastActiveAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const cashierSchema = new Schema<ICashier>(
   {
-    name:      { type: String, required: true },
-    username:  { type: String, required: true, unique: true, trim: true },
-    password:  { type: String, required: true },
-    role:      { type: String, enum: ['admin', 'cashier', 'trainer'], default: 'cashier' },
-    shiftType: { type: String, enum: ['GIRLS', 'BOYS'], default: undefined },
-    active:    { type: Boolean, default: true },
+    name:         { type: String, required: true },
+    username:     { type: String, required: true, unique: true, trim: true },
+    password:     { type: String, required: true },
+    role:         { type: String, enum: ['admin', 'cashier', 'trainer'], default: 'cashier' },
+    shiftType:    { type: String, enum: ['GIRLS', 'BOYS'], default: undefined },
+    active:       { type: Boolean, default: true },
+    lastActiveAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
 
 export default mongoose.model<ICashier>('Cashier', cashierSchema);
-

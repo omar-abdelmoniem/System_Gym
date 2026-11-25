@@ -8,7 +8,7 @@ import { getBusinessDayBounds } from '../utils/businessDay';
 export const createSale = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
-    const { items, paymentMethod, memberId, notes, shiftType } = req.body;
+    const { items, paymentMethod, memberId, notes, shiftType, discount = 0 } = req.body;
 
     if (!items || items.length === 0) {
       return res.status(400).json({ message: 'لازم منتج واحد على الأقل' });
@@ -21,7 +21,7 @@ export const createSale = async (req: Request, res: Response): Promise<any> => {
       assignedShiftType = cashier.shiftType;
     }
 
-    let total = 0;
+    let subtotal = 0;
     const saleItems = [];
 
     for (const item of items) {
@@ -51,11 +51,16 @@ export const createSale = async (req: Request, res: Response): Promise<any> => {
         price: product.price,
         quantity: item.quantity,
       });
-      total += product.price * item.quantity;
+      subtotal += product.price * item.quantity;
     }
+
+    const safeDiscount = Math.max(0, Math.min(subtotal, Number(discount) || 0));
+    const total = Math.max(0, subtotal - safeDiscount);
 
     const sale = await Sale.create({
       items: saleItems,
+      subtotal,
+      discount: safeDiscount,
       total,
       paymentMethod: paymentMethod || 'cash',
       notes: notes || '',
@@ -64,9 +69,9 @@ export const createSale = async (req: Request, res: Response): Promise<any> => {
       shiftType: assignedShiftType,
     });
 
-    // Create corresponding financial transaction
     const itemSummary = saleItems.map(i => `${i.name} (×${i.quantity})`).join('، ');
-    const pMethod = (paymentMethod && paymentMethod.toLowerCase() === 'card') ? 'CARD' : 'CASH';
+    const methodLower = (paymentMethod || '').toLowerCase();
+    const pMethod = methodLower === 'card' ? 'CARD' : methodLower === 'wallet' ? 'ONLINE' : 'CASH';
 
     const transaction = await Transaction.create({
       type: 'income',
@@ -74,9 +79,10 @@ export const createSale = async (req: Request, res: Response): Promise<any> => {
       amount: total,
       date: sale.createdAt || new Date(),
       saleId: sale._id,
+      memberId: memberId || undefined,
       shiftType: assignedShiftType,
       paymentMethod: pMethod,
-      description: `مبيعات متجر: ${itemSummary}`,
+      description: `مبيعات متجر: ${itemSummary}${safeDiscount > 0 ? ` (خصم ${safeDiscount} ج.م)` : ''}`,
       notes: notes || '',
       createdBy: cashier.id,
     });
@@ -162,7 +168,6 @@ export const deleteSale = async (req: Request, res: Response): Promise<any> => {
       return res.status(403).json({ success: false, message: 'ليس لديك صلاحية لحذف مبيعات هذا الشفت' });
     }
 
-    // 1. Restore product stock quantities
     if (sale.items && sale.items.length > 0) {
       for (const item of sale.items) {
         if (item.product) {
@@ -173,13 +178,11 @@ export const deleteSale = async (req: Request, res: Response): Promise<any> => {
       }
     }
 
-    // 2. Delete linked Transaction
     if (sale.transactionId) {
       await Transaction.findByIdAndDelete(sale.transactionId);
     }
     await Transaction.deleteMany({ saleId: sale._id });
 
-    // 3. Delete the Sale document
     await Sale.findByIdAndDelete(sale._id);
 
     return res.json({

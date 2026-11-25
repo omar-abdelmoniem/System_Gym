@@ -15,13 +15,30 @@ interface SubscriptionPlan {
   _id: string;
   name: string;
   price: number;
-  durationMonths: number;
+  durationInDays?: number;
+  durationMonths?: number;
+  subscriptionType?: 'days' | 'sessions';
+  sessionsLimit?: number;
+  shiftType?: 'GIRLS' | 'BOYS' | 'BOTH';
   features?: string[];
   description?: string;
   freezeDays?: number;
   privateSessionsCount?: number;
   popular?: boolean;
 }
+
+const formatDurationText = (plan: SubscriptionPlan) => {
+  if (plan.subscriptionType === 'sessions' && plan.sessionsLimit) {
+    return `${plan.sessionsLimit} حصة`;
+  }
+  const days = plan.durationInDays || (plan.durationMonths ? plan.durationMonths * 30 : 30);
+  if (days >= 360) return '12 شهراً';
+  if (days % 30 === 0) {
+    const months = days / 30;
+    return months === 1 ? 'شهر واحد' : `${months} أشهر`;
+  }
+  return `${days} ${days > 10 ? 'يوماً' : 'أيام'}`;
+};
 
 const Plans = () => {
   const { data: plansData, mutate: mutatePlans } = useFastQuery('/subscriptions/plans');
@@ -36,9 +53,11 @@ const Plans = () => {
   const emptyPlanForm = {
     name: '',
     price: '',
-    durationMonths: '',
-    freezeDays: '',
-    privateSessionsCount: '',
+    durationInDays: '30',
+    freezeDays: '3',
+    privateSessionsCount: '0',
+    shiftType: 'BOTH',
+    popular: false,
     features: '',
     description: '',
   };
@@ -55,12 +74,15 @@ const Plans = () => {
 
   const openEditPlan = (plan: SubscriptionPlan) => {
     setEditingPlanId(plan._id);
+    const days = plan.durationInDays || (plan.durationMonths ? plan.durationMonths * 30 : 30);
     setPlanForm({
       name: plan.name,
       price: String(plan.price),
-      durationMonths: String(plan.durationMonths),
-      freezeDays: String(plan.freezeDays || ''),
-      privateSessionsCount: String(plan.privateSessionsCount || ''),
+      durationInDays: String(days),
+      freezeDays: String(plan.freezeDays ?? 3),
+      privateSessionsCount: String(plan.privateSessionsCount ?? 0),
+      shiftType: plan.shiftType || 'BOTH',
+      popular: Boolean(plan.popular),
       features: (plan.features || []).join('\n'),
       description: plan.description || '',
     });
@@ -70,13 +92,15 @@ const Plans = () => {
   const handleSubmitPlan = async (e: React.FormEvent) => {
     e.preventDefault();
     const payload = {
-      name: planForm.name,
+      name: planForm.name.trim(),
       price: Number(planForm.price),
-      durationMonths: Number(planForm.durationMonths),
-      freezeDays: planForm.freezeDays ? Number(planForm.freezeDays) : undefined,
-      privateSessionsCount: planForm.privateSessionsCount ? Number(planForm.privateSessionsCount) : undefined,
+      durationInDays: Number(planForm.durationInDays) || 30,
+      freezeDays: Number(planForm.freezeDays) || 0,
+      privateSessionsCount: Number(planForm.privateSessionsCount) || 0,
+      shiftType: planForm.shiftType,
+      popular: planForm.popular,
       features: planForm.features.split('\n').map(f => f.trim()).filter(Boolean),
-      description: planForm.description,
+      description: planForm.description.trim(),
     };
     try {
       if (editingPlanId) {
@@ -106,7 +130,8 @@ const Plans = () => {
   };
 
   const getBadgeConfig = (idx: number, plan: SubscriptionPlan) => {
-    const isPopular = idx === 1 || plan.popular;
+    const hasCustomPopular = subscriptionPlans.some(p => p.popular);
+    const isPopular = hasCustomPopular ? Boolean(plan.popular) : idx === 1;
     if (isPopular) {
       return {
         label: 'الأكثر اشتراكاً',
@@ -137,8 +162,7 @@ const Plans = () => {
   const comparisonFeatures = [
     {
       key: 'مدة الاشتراك',
-      getValue: (p: SubscriptionPlan) =>
-        p.durationMonths === 1 ? 'شهر' : p.durationMonths === 12 ? '12 شهراً' : `${p.durationMonths} أشهر`,
+      getValue: (p: SubscriptionPlan) => formatDurationText(p),
     },
     {
       key: 'جلسات التدريب الخاص',
@@ -146,7 +170,14 @@ const Plans = () => {
     },
     {
       key: 'أيام التجميد',
-      getValue: (p: SubscriptionPlan) => `${p.freezeDays || 3} ${Number(p.freezeDays || 3) > 10 ? 'يوماً' : 'أيام'}`,
+      getValue: (p: SubscriptionPlan) => {
+        const f = p.freezeDays ?? 3;
+        return f > 0 ? `${f} ${f > 10 ? 'يوماً' : 'أيام'}` : 'غير متاح';
+      },
+    },
+    {
+      key: 'الشفت المتاح',
+      getValue: (p: SubscriptionPlan) => (p.shiftType === 'GIRLS' ? 'بنات فقط' : p.shiftType === 'BOYS' ? 'شباب فقط' : 'جميع الشفتات'),
     },
     {
       key: 'الحالة',
@@ -227,14 +258,15 @@ const Plans = () => {
               ? plan.features
               : [
                   'دخول مفتوح لصالة الجيم',
-                  'تقييم لياقة أولي',
+                  plan.description || `صلاحية لمدة ${formatDurationText(plan)}`,
                   'متابعة الحضور عبر QR',
-                  `تجميد حتى ${plan.freezeDays || 3} أيام`,
+                  `تجميد حتى ${plan.freezeDays ?? 3} ${(plan.freezeDays ?? 3) > 10 ? 'يوماً' : 'أيام'}`,
                 ];
 
             return (
               <div
                 key={plan._id}
+                className="card-animate-in"
                 style={{
                   background: cfg.isPopular
                     ? 'linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, #151622 100%)'
@@ -246,6 +278,7 @@ const Plans = () => {
                   flexDirection: 'column',
                   position: 'relative',
                   boxShadow: cfg.isPopular ? '0 0 28px rgba(99, 102, 241, 0.14)' : 'none',
+                  animationDelay: `${idx * 80}ms`,
                 }}
               >
                 {/* Top Full-Width Pill Banner */}
@@ -285,7 +318,7 @@ const Plans = () => {
                     {plan.price.toLocaleString()}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-                    ج.م / {plan.durationMonths === 1 ? 'شهر واحد' : plan.durationMonths === 12 ? '12 شهراً' : `${plan.durationMonths} أشهر`}
+                    ج.م / {formatDurationText(plan)}
                   </div>
                 </div>
 
@@ -350,20 +383,23 @@ const Plans = () => {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '12px 14px', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>الميزة</th>
-                  {subscriptionPlans.map((p, idx) => (
-                    <th
-                      key={p._id}
-                      style={{
-                        padding: '12px 14px',
-                        fontSize: 13,
-                        fontWeight: 800,
-                        color: idx === 1 || p.popular ? '#818cf8' : '#fff',
-                        textAlign: 'center',
-                      }}
-                    >
-                      {p.name}
-                    </th>
-                  ))}
+                  {subscriptionPlans.map((p, idx) => {
+                    const cfg = getBadgeConfig(idx, p);
+                    return (
+                      <th
+                        key={p._id}
+                        style={{
+                          padding: '12px 14px',
+                          fontSize: 13,
+                          fontWeight: 800,
+                          color: cfg.isPopular ? '#818cf8' : '#fff',
+                          textAlign: 'center',
+                        }}
+                      >
+                        {p.name}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
@@ -399,7 +435,7 @@ const Plans = () => {
       {/* Add / Edit Modal */}
       {showPlanModal && (
         <div className="modal-overlay" onClick={() => setShowPlanModal(false)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 500 }}>
+          <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 520 }}>
             <div className="modal-header">
               <h3>{editingPlanId ? 'تعديل خطة الاشتراك' : 'إضافة خطة اشتراك جديدة'}</h3>
               <button className="modal-close" onClick={() => setShowPlanModal(false)}>✕</button>
@@ -426,17 +462,18 @@ const Plans = () => {
                   />
                 </div>
                 <div>
-                  <label>المدة (أشهر)</label>
+                  <label>المدة بالأيام</label>
                   <input
                     type="number"
                     min="1"
-                    value={planForm.durationMonths}
-                    onChange={e => setPlanForm({ ...planForm, durationMonths: e.target.value })}
+                    value={planForm.durationInDays}
+                    onChange={e => setPlanForm({ ...planForm, durationInDays: e.target.value })}
+                    placeholder="مثال: 30 أو 90 أو 365"
                     required
                   />
                 </div>
                 <div>
-                  <label>أيام التجميد</label>
+                  <label>أيام التجميد المسموحة</label>
                   <input
                     type="number"
                     min="0"
@@ -455,6 +492,25 @@ const Plans = () => {
                     placeholder="مثال: 4"
                   />
                 </div>
+                <div>
+                  <label>الشفت</label>
+                  <select value={planForm.shiftType} onChange={e => setPlanForm({ ...planForm, shiftType: e.target.value })}>
+                    <option value="BOTH">جميع الشفتات</option>
+                    <option value="BOYS">شباب · BOYS</option>
+                    <option value="GIRLS">بنات · GIRLS</option>
+                  </select>
+                </div>
+              </div>
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={planForm.popular}
+                    onChange={e => setPlanForm({ ...planForm, popular: e.target.checked })}
+                    style={{ width: 'auto' }}
+                  />
+                  <span>تمييز كـ "الأكثر اشتراكاً"</span>
+                </label>
               </div>
               <div>
                 <label>المزايا (كل مزية في سطر)</label>

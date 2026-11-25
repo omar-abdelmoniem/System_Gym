@@ -377,3 +377,100 @@ label {
     display: none !important;
   }
 }
+
+
+/* ===== Animated Charts & Motion Utilities ===== */
+@keyframes gymproDrawLine {
+  from {
+    stroke-dashoffset: 1600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gymproFadeInArea {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gymproBarGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes gymproProgressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes gymproPulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0.25;
+  }
+}
+
+@keyframes gymproSlideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chart-line-draw {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  animation: gymproDrawLine 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.chart-area-fade {
+  opacity: 0;
+  animation: gymproFadeInArea 0.9s ease-out 0.25s forwards;
+}
+
+.chart-bar-grow {
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  animation: gymproBarGrow 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.chart-progress-fill {
+  transform-origin: right center;
+  transform: scaleX(0);
+  animation: gymproProgressFill 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.chart-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gymproPulseDot 2s ease-in-out infinite;
+}
+
+.card-animate-in {
+  animation: gymproSlideUpFade 0.5s ease-out backwards;
+}

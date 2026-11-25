@@ -15,7 +15,7 @@ export const getCoaches = async (req: Request, res: Response): Promise<any> => {
 
 export const createCoach = async (req: Request, res: Response): Promise<any> => {
   try {
-    const { name, salary } = req.body;
+    const { name, salary, specialty, schedule, phone } = req.body;
     if (!name || salary === undefined) {
       return res.status(400).json({ success: false, message: 'الاسم والراتب مطلوبين' });
     }
@@ -24,7 +24,7 @@ export const createCoach = async (req: Request, res: Response): Promise<any> => 
       return res.status(400).json({ success: false, message: 'الراتب لا يمكن أن يكون سالباً' });
     }
 
-    const coach = await Coach.create({ name, salary });
+    const coach = await Coach.create({ name, salary, specialty, schedule, phone });
     res.status(201).json({ success: true, data: coach });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -89,11 +89,9 @@ export const paySalary = async (req: Request, res: Response): Promise<any> => {
     const coach = await Coach.findById(coachId);
     if (!coach) return res.status(404).json({ success: false, message: 'الكابتن غير موجود' });
 
-    // Find or create monthly salary record
     let salaryRecord = await CoachSalary.findOne({ coach: coachId, month });
 
     if (salaryRecord) {
-      // If updating an existing record, we pay an additional amount
       const newPaid = salaryRecord.paidAmount + paidAmount;
       if (newPaid > salaryRecord.salaryAmount) {
         return res.status(400).json({ success: false, message: 'المبلغ الإجمالي المدفوع يتجاوز الراتب المستحق' });
@@ -123,7 +121,6 @@ export const paySalary = async (req: Request, res: Response): Promise<any> => {
       });
     }
 
-    // Log the expense transaction (only if paidAmount > 0)
     if (paidAmount > 0) {
       await Transaction.create({
         type: 'expense',

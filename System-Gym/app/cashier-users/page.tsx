@@ -2,7 +2,9 @@
 import React, { useState, useMemo } from 'react';
 import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
+import { useAuth } from '../../context/AuthContext';
 import ConfirmModal from '../../components/ConfirmModal';
+import { AnimatedNumber } from '../../components/AnimatedCharts';
 import {
   PlusIcon,
   MagnifyingGlassIcon,
@@ -11,8 +13,31 @@ import {
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 
+const isOnlineNow = (lastActiveAt?: string | null, isCurrentUser?: boolean) => {
+  if (isCurrentUser) return true;
+  if (!lastActiveAt) return false;
+  const diffMs = Date.now() - new Date(lastActiveAt).getTime();
+  return diffMs <= 15 * 60 * 1000;
+};
+
+const formatLastActivity = (c: any, currentUserId?: string) => {
+  const isMe = currentUserId && String(c._id) === String(currentUserId);
+  if (isMe) return 'متصل الآن';
+  if (!c.lastActiveAt) {
+    return c.updatedAt ? new Date(c.updatedAt).toLocaleDateString('ar-EG') : 'لم يسجل دخول بعد';
+  }
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(c.lastActiveAt).getTime()) / 1000));
+  if (diffSec < 60) return 'متصل الآن';
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `منذ ${mins} ${mins <= 2 ? 'دقيقة' : mins <= 10 ? 'دقائق' : 'دقيقة'}`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `منذ ${hrs} ${hrs <= 2 ? 'ساعة' : hrs <= 10 ? 'ساعات' : 'ساعة'}`;
+  return new Date(c.lastActiveAt).toLocaleDateString('ar-EG');
+};
+
 const CashierUsersPage = () => {
-  const { data: cashiersData, mutate: mutateCashiers } = useFastQuery('/auth/cashiers');
+  const { cashier: currentCashier } = useAuth();
+  const { data: cashiersData, mutate: mutateCashiers } = useFastQuery('/auth/cashiers', { refreshInterval: 30000 });
   const cashiers: any[] = Array.isArray(cashiersData) ? cashiersData : [];
 
   const [errorMessage, setErrorMessage] = useState('');
@@ -22,7 +47,6 @@ const CashierUsersPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
-  // Add Modal
   const [showAddModal, setShowAddModal] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -32,11 +56,9 @@ const CashierUsersPage = () => {
     shiftType: 'BOYS',
   });
 
-  // Permissions / Manage Modal
   const [manageCashier, setManageCashier] = useState<any>(null);
   const [newPasswordInput, setNewPasswordInput] = useState('');
 
-  // Confirm Modal
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'create' | 'toggleActive' | 'resetPassword'>('create');
 
@@ -91,13 +113,15 @@ const CashierUsersPage = () => {
     }
   };
 
+  const currentCashierId = currentCashier?.id || currentCashier?._id;
   const exportExcel = () => {
     if (cashiers.length === 0) return;
     const rows = cashiers.map(c => ({
-      الموظف: c.name,
+      الاسم: c.name,
       اسم_المستخدم: c.username,
       الدور: c.role === 'admin' ? 'أدمن' : c.role === 'trainer' ? 'مدرب' : 'كاشير',
-      الوردية: c.shiftType || '-',
+      الوردية: c.shiftType || 'جميع الورديات',
+      آخر_نشاط: formatLastActivity(c, currentCashierId),
       الحالة: c.active !== false ? 'نشط' : 'معطل',
     }));
     const csv = [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).join(','))].join('\n');
@@ -110,8 +134,15 @@ const CashierUsersPage = () => {
   };
 
   const totalCount = cashiers.length;
-  const activeNow = cashiers.filter(c => c.active !== false).length;
-  const uniqueShifts = new Set(cashiers.map(c => c.shiftType).filter(Boolean)).size || 2;
+  const activeNow = cashiers.filter(c =>
+    c.active !== false && isOnlineNow(c.lastActiveAt, Boolean(currentCashierId && String(c._id) === String(currentCashierId)))
+  ).length;
+  const shiftTypesSet = new Set(cashiers.map(c => c.shiftType).filter(Boolean));
+  const uniqueShifts = shiftTypesSet.size || (cashiers.length > 0 ? 1 : 0);
+  const currentHour = new Date().getHours();
+  const activeShiftLabel = currentCashier?.shiftType
+    ? `وردية ${currentCashier.shiftType === 'GIRLS' ? 'البنات · GIRLS' : 'الأولاد · BOYS'}`
+    : currentHour >= 16 ? 'الفترة المسائية' : 'الفترة الصباحية';
 
   const filtered = useMemo(() => {
     return cashiers.filter(c => {
@@ -136,7 +167,7 @@ const CashierUsersPage = () => {
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: 0 }}>فريقك، بصلاحيات واضحة</h1>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-            أدر حسابات الموظفين ووردياتهم وصلاحيات الوصول.
+            أدر حسابات الموظفين ووردياتهم وصلاحيات الوصول بشكل مباشر.
           </p>
         </div>
         <button
@@ -161,7 +192,7 @@ const CashierUsersPage = () => {
 
       {/* 3 KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 20 }}>
-        <div style={{
+        <div className="card-animate-in" style={{
           background: '#151622',
           border: '1px solid var(--border-color)',
           borderRadius: 14,
@@ -174,10 +205,10 @@ const CashierUsersPage = () => {
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>إجمالي الحسابات</div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 600 }}>حسابات إدارية وتشغيلية</div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>{totalCount}</div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}><AnimatedNumber value={totalCount} /></div>
         </div>
 
-        <div style={{
+        <div className="card-animate-in" style={{
           background: '#151622',
           border: '1px solid var(--border-color)',
           borderRadius: 14,
@@ -185,15 +216,16 @@ const CashierUsersPage = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          animationDelay: '70ms',
         }}>
           <div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>متصلون الآن</div>
-            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>وردية الأولاد · BOYS</div>
+            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>{activeShiftLabel}</div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>{activeNow}</div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}><AnimatedNumber value={activeNow} /></div>
         </div>
 
-        <div style={{
+        <div className="card-animate-in" style={{
           background: '#151622',
           border: '1px solid var(--border-color)',
           borderRadius: 14,
@@ -201,12 +233,15 @@ const CashierUsersPage = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          animationDelay: '140ms',
         }}>
           <div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>وردات اليوم</div>
-            <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 600 }}>صباحية ومسائية</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>ورديات النظام</div>
+            <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 600 }}>
+              {Array.from(shiftTypesSet).join(' · ') || 'الإدارة العامة'}
+            </div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>{uniqueShifts}</div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}><AnimatedNumber value={uniqueShifts} /></div>
         </div>
       </div>
 
@@ -327,10 +362,12 @@ const CashierUsersPage = () => {
             <tbody>
               {paged.map((c) => {
                 const isActive = c.active !== false;
+                const activityText = formatLastActivity(c, currentCashier?.id);
                 return (
                   <tr key={c._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                     <td style={{ padding: '14px 14px', fontSize: 13, fontWeight: 700, color: '#fff' }}>
-                      {c.name}
+                      <div>{c.name}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 400 }}>@{c.username}</div>
                     </td>
                     <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
                       {c.role === 'admin' ? 'أدمن' : c.role === 'trainer' ? 'مدرب' : 'كاشير'}
@@ -338,8 +375,8 @@ const CashierUsersPage = () => {
                     <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
                       {c.shiftType === 'GIRLS' ? 'مسائية · GIRLS' : c.shiftType === 'BOYS' ? 'صباحية · BOYS' : 'جميع الورديات'}
                     </td>
-                    <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
-                      {isActive ? 'منذ دقيقة' : new Date(c.updatedAt || c.createdAt || Date.now()).toLocaleDateString('ar-EG')}
+                    <td style={{ fontSize: 12, color: activityText === 'متصل الآن' ? '#22c55e' : 'var(--text-muted)', padding: '14px 14px', fontWeight: activityText === 'متصل الآن' ? 700 : 400 }}>
+                      {activityText}
                     </td>
                     <td style={{ padding: '14px 14px', textAlign: 'center' }}>
                       <span style={{
@@ -460,13 +497,15 @@ const CashierUsersPage = () => {
                     <option value="trainer">مدرب</option>
                   </select>
                 </div>
-                <div>
-                  <label>الوردية</label>
-                  <select value={form.shiftType} onChange={e => setForm({ ...form, shiftType: e.target.value })}>
-                    <option value="BOYS">صباحية · BOYS</option>
-                    <option value="GIRLS">مسائية · GIRLS</option>
-                  </select>
-                </div>
+                {form.role === 'cashier' && (
+                  <div>
+                    <label>الوردية</label>
+                    <select value={form.shiftType} onChange={e => setForm({ ...form, shiftType: e.target.value })}>
+                      <option value="BOYS">صباحية · BOYS</option>
+                      <option value="GIRLS">مسائية · GIRLS</option>
+                    </select>
+                  </div>
+                )}
               </div>
               <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: 14, padding: 12, borderRadius: 10, fontWeight: 700 }}>
                 إنشاء الحساب

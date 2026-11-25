@@ -1,6 +1,5 @@
 'use client';
 import React, { useState } from 'react';
-import Link from 'next/link';
 import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
 import { useAuth } from '../../context/AuthContext';
@@ -12,11 +11,12 @@ import {
   PencilSquareIcon,
   PlusIcon,
   MagnifyingGlassIcon,
+  ReceiptPercentIcon,
 } from '@heroicons/react/24/outline';
 
-const BASE_CATEGORIES = ['كل المنتجات', 'ملابس رياضية', 'كرياتين', 'بروتين', 'بروتين بار', 'شيك بروتين', 'شيكر', 'سبلمينت', 'عام'];
+const BASE_CATEGORIES = ['كل المنتجات', 'مكملات غذائية', 'مشروبات', 'إكسسوارات', 'ملابس رياضية', 'كرياتين', 'بروتين', 'بروتين بار', 'شيك بروتين', 'شيكر', 'عام'];
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
-const emptyForm = { name: '', category: 'بروتين', price: '', costPrice: '', stock: '' };
+const emptyForm = { name: '', category: 'مكملات غذائية', price: '', costPrice: '', stock: '' };
 
 interface CartItem {
   productId: string;
@@ -33,23 +33,31 @@ const Cashier = () => {
   const [search, setSearch] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [discount, setDiscount] = useState(0);
-  const [customerType, setCustomerType] = useState('عميل نقدي');
+  const [selectedMemberId, setSelectedMemberId] = useState('');
 
   const prodParams = new URLSearchParams();
   if (activeCategory !== 'كل المنتجات') prodParams.set('category', activeCategory);
   if (search) prodParams.set('search', search);
   const prodUrl = `/products${prodParams.toString() ? `?${prodParams.toString()}` : ''}`;
+
   const { data: prodsData, mutate: mutateProducts } = useFastQuery(prodUrl);
+  const { data: membersData } = useFastQuery('/members');
+  const { data: todaySalesData, mutate: mutateSales } = useFastQuery('/sales?date=today');
+
   const products: any[] = Array.isArray(prodsData) ? prodsData : [];
+  const members: any[] = Array.isArray(membersData) ? membersData : [];
+  const todaySales: any[] = Array.isArray(todaySalesData) ? todaySalesData : [];
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [message, setMessage] = useState('');
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [showSalesHistory, setShowSalesHistory] = useState(false);
   const [editProduct, setEditProduct] = useState<any>(null);
   const [productForm, setProductForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState('');
   const [productToDelete, setProductToDelete] = useState<any>(null);
+  const [saleToDelete, setSaleToDelete] = useState<any>(null);
 
   const loadProducts = () => mutateProducts();
 
@@ -81,14 +89,17 @@ const Cashier = () => {
     try {
       await api.post('/sales', {
         items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        notes: `${customerType} - ${paymentMethod === 'cash' ? 'نقدي' : paymentMethod === 'card' ? 'بطاقة' : 'محفظة'}`,
+        memberId: selectedMemberId || undefined,
+        notes: `${selectedMemberId ? 'عضو مسجل' : 'عميل نقدي'} - ${paymentMethod === 'cash' ? 'نقدي' : paymentMethod === 'card' ? 'بطاقة' : 'محفظة'}`,
         paymentMethod,
         discount,
       });
       setMessage('✅ تمت عملية البيع بنجاح');
       setCart([]);
       setDiscount(0);
+      setSelectedMemberId('');
       loadProducts();
+      mutateSales();
       setTimeout(() => setMessage(''), 3000);
     } catch (err: any) {
       setMessage('❌ ' + (err.response?.data?.message || 'حصل خطأ'));
@@ -154,10 +165,25 @@ const Cashier = () => {
     }
   };
 
+  const handleConfirmDeleteSale = async () => {
+    if (!saleToDelete) return;
+    try {
+      await api.delete(`/sales/${saleToDelete._id}`);
+      setSaleToDelete(null);
+      mutateSales();
+      loadProducts();
+    } catch (err: any) {
+      console.error('Error deleting sale', err);
+    }
+  };
+
   const allCategories = ['كل المنتجات', ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))];
   if (allCategories.length === 1) {
     allCategories.push('مكملات غذائية', 'مشروبات', 'إكسسوارات');
   }
+
+  const orderCode = `#POS-${1000 + todaySales.length + 1}`;
+  const todaySalesTotal = todaySales.reduce((s, sale) => s + (sale.total || 0), 0);
 
   return (
     <div className="page" style={{ direction: 'rtl' }}>
@@ -187,8 +213,8 @@ const Cashier = () => {
             <PlusIcon style={{ width: 15, height: 15 }} />
             منتج جديد
           </button>
-          <Link
-            href="/reports"
+          <button
+            onClick={() => setShowSalesHistory(true)}
             style={{
               background: '#1e2030',
               border: '1px solid var(--border-color)',
@@ -197,17 +223,18 @@ const Cashier = () => {
               borderRadius: 10,
               fontWeight: 700,
               fontSize: 12,
-              textDecoration: 'none',
               display: 'flex',
               alignItems: 'center',
+              gap: 6,
             }}
           >
-            سجل المبيعات
-          </Link>
+            <ReceiptPercentIcon style={{ width: 15, height: 15 }} />
+            سجل المبيعات ({todaySales.length})
+          </button>
         </div>
       </div>
 
-      {/* Main Grid: Right = Products, Left = Order Panel */}
+      {/* Main Grid */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr) 340px',
@@ -260,10 +287,10 @@ const Cashier = () => {
             })}
           </div>
 
-          {/* Products Grid (2 columns like screenshot) */}
+          {/* Products Grid */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
             gap: 16,
           }}>
             {products.map((p) => {
@@ -283,7 +310,6 @@ const Cashier = () => {
                     opacity: isOutOfStock ? 0.6 : 1,
                   }}
                 >
-                  {/* Small Edit/Delete in top-left corner */}
                   <div style={{ position: 'absolute', top: 22, left: 22, zIndex: 3, display: 'flex', gap: 6 }}>
                     <button
                       onClick={() => openEditForm(p)}
@@ -321,7 +347,6 @@ const Cashier = () => {
                     </button>
                   </div>
 
-                  {/* Image Container */}
                   <div style={{
                     height: 145,
                     borderRadius: 12,
@@ -338,7 +363,6 @@ const Cashier = () => {
                     )}
                   </div>
 
-                  {/* Product Info */}
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: '#fff', marginBottom: 4 }}>{p.name}</div>
                     <div style={{ fontSize: 11, fontWeight: 600, color: isOutOfStock ? '#ef4444' : '#22c55e' }}>
@@ -346,7 +370,6 @@ const Cashier = () => {
                     </div>
                   </div>
 
-                  {/* Bottom Price & Add Button */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 4 }}>
                     <div style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>
                       {p.price} <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>ج.م</span>
@@ -403,13 +426,13 @@ const Cashier = () => {
           <div>
             <div style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>الطلب الحالي</div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-              كاشير: {cashier?.name || 'النظام'} · #POS-1942
+              كاشير: {cashier?.name || 'النظام'} · {orderCode}
             </div>
           </div>
 
           <select
-            value={customerType}
-            onChange={(e) => setCustomerType(e.target.value)}
+            value={selectedMemberId}
+            onChange={(e) => setSelectedMemberId(e.target.value)}
             style={{
               width: '100%',
               padding: '10px 14px',
@@ -421,8 +444,10 @@ const Cashier = () => {
               fontFamily: 'Cairo, sans-serif',
             }}
           >
-            <option value="عميل نقدي">عميل نقدي</option>
-            <option value="عضو مسجل">عضو مسجل</option>
+            <option value="">عميل نقدي</option>
+            {members.map((m) => (
+              <option key={m._id} value={m._id}>{m.name}</option>
+            ))}
           </select>
 
           {message && (
@@ -490,8 +515,9 @@ const Cashier = () => {
                 <input
                   type="number"
                   min="0"
+                  max={subtotal}
                   value={discount || ''}
-                  onChange={(e) => setDiscount(Number(e.target.value) || 0)}
+                  onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))}
                   placeholder="0"
                   style={{
                     width: 60,
@@ -563,7 +589,7 @@ const Cashier = () => {
               تأكيد الدفع · {total.toLocaleString()} ج.م
             </button>
             <div style={{ textAlign: 'center', fontSize: 10, color: 'var(--text-muted)', marginTop: 8 }}>
-              سيتم طباعة الإيصال بعد إتمام الدفع
+              سيتم تحديث المخزون وتسجيل الفاتورة مباشرة
             </div>
           </div>
         </div>
@@ -629,7 +655,60 @@ const Cashier = () => {
         </div>
       )}
 
-      {/* Confirm Delete */}
+      {/* Today's Sales History Modal */}
+      {showSalesHistory && (
+        <div className="modal-overlay" onClick={() => setShowSalesHistory(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640 }}>
+            <div className="modal-header">
+              <h3>سجل مبيعات اليوم ({todaySales.length} فاتورة · {todaySalesTotal.toLocaleString()} ج.م)</h3>
+              <button className="modal-close" onClick={() => setShowSalesHistory(false)}>✕</button>
+            </div>
+            <div style={{ padding: '0 20px 20px', maxHeight: '65vh', overflowY: 'auto' }}>
+              {todaySales.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
+                  لا توجد مبيعات مسجلة اليوم حتى الآن
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {todaySales.map((s) => (
+                    <div key={s._id} style={{
+                      background: '#151622',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 12,
+                      padding: '12px 14px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 12,
+                    }}>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>
+                          {s.items?.map((i: any) => `${i.name} ×${i.quantity}`).join('، ')}
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>
+                          {s.member?.name || 'عميل نقدي'} · {s.cashier?.name || 'كاشير'} · {new Date(s.createdAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span style={{ fontSize: 14, fontWeight: 800, color: '#22c55e' }}>{s.total} ج.م</span>
+                        <button
+                          onClick={() => setSaleToDelete(s)}
+                          title="إلغاء واسترجاع للمخزون"
+                          style={{ padding: 6, borderRadius: 8, background: 'rgba(239,68,68,0.12)', color: '#f87171' }}
+                        >
+                          <TrashIcon style={{ width: 15, height: 15 }} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Delete Product */}
       <ConfirmModal
         open={!!productToDelete}
         type="danger"
@@ -639,6 +718,18 @@ const Cashier = () => {
         cancelText="إلغاء"
         onConfirm={handleConfirmDeleteProduct}
         onCancel={() => setProductToDelete(null)}
+      />
+
+      {/* Confirm Delete Sale */}
+      <ConfirmModal
+        open={!!saleToDelete}
+        type="danger"
+        title="تأكيد إلغاء الفاتورة"
+        message="سيتم استرجاع الكميات للمخزون وخصم المبلغ من إيراد اليوم، هل أنت متأكد؟"
+        confirmText="نعم، ألغِ الفاتورة"
+        cancelText="إلغاء"
+        onConfirm={handleConfirmDeleteSale}
+        onCancel={() => setSaleToDelete(null)}
       />
     </div>
   );
