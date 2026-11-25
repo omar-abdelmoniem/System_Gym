@@ -4,407 +4,378 @@ import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
 import ConfirmModal from '../../components/ConfirmModal';
 import {
-  UserPlusIcon,
-  KeyIcon,
-  UserGroupIcon,
-  ShieldCheckIcon,
+  PlusIcon,
   MagnifyingGlassIcon,
   ArrowDownTrayIcon,
+  KeyIcon,
+  ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 
 const CashierUsersPage = () => {
   const { data: cashiersData, mutate: mutateCashiers } = useFastQuery('/auth/cashiers');
   const cashiers: any[] = Array.isArray(cashiersData) ? cashiersData : [];
+
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'cashier' | 'trainer'>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
-  const [showAddForm, setShowAddForm] = useState(false);
 
+  // Add Modal
+  const [showAddModal, setShowAddModal] = useState(false);
   const [form, setForm] = useState({
-    name: '', username: '', password: '', role: 'cashier', shiftType: 'GIRLS',
+    name: '',
+    username: '',
+    password: '',
+    role: 'cashier',
+    shiftType: 'BOYS',
   });
 
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [selectedCashier, setSelectedCashier] = useState<any>(null);
-  const [actionType, setActionType] = useState<'create' | 'toggleActive' | 'resetPassword'>('create');
+  // Permissions / Manage Modal
+  const [manageCashier, setManageCashier] = useState<any>(null);
   const [newPasswordInput, setNewPasswordInput] = useState('');
 
-  const loadCashiers = () => mutateCashiers();
+  // Confirm Modal
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'create' | 'toggleActive' | 'resetPassword'>('create');
+
+  const showSuccess = (msg: string) => {
+    setSuccessMessage(msg);
+    setTimeout(() => setSuccessMessage(''), 3500);
+  };
+
+  const showError = (msg: string) => {
+    setErrorMessage(msg);
+    setTimeout(() => setErrorMessage(''), 3500);
+  };
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.username || !form.password) {
-      setErrorMessage('جميع الحقول مطلوبة');
+      showError('جميع الحقول مطلوبة');
       return;
     }
-    setActionType('create');
-    setConfirmOpen(true);
-  };
-
-  const handleToggleActive = (cashier: any) => {
-    setSelectedCashier(cashier);
-    setActionType('toggleActive');
-    setConfirmOpen(true);
-  };
-
-  const handleOpenResetPassword = (cashier: any) => {
-    setSelectedCashier(cashier);
-    setNewPasswordInput('');
-    setActionType('resetPassword');
+    setConfirmAction('create');
     setConfirmOpen(true);
   };
 
   const executeConfirmedAction = async () => {
-    setErrorMessage('');
-    setSuccessMessage('');
-
-    if (actionType === 'resetPassword' && !newPasswordInput.trim()) {
-      setErrorMessage('يرجى كتابة كلمة المرور الجديدة');
-      return;
-    }
-
     setConfirmOpen(false);
-
     try {
-      if (actionType === 'create') {
+      if (confirmAction === 'create') {
         await api.post('/auth/register', form);
-        setSuccessMessage(`✅ تم إنشاء حساب الكاشير (${form.name}) بنجاح!`);
-        setForm({ name: '', username: '', password: '', role: 'cashier', shiftType: 'GIRLS' });
-        setShowAddForm(false);
-        await loadCashiers();
-      } else if (actionType === 'toggleActive' && selectedCashier) {
-        const nextActiveState = !selectedCashier.active;
-        await api.put(`/auth/cashiers/${selectedCashier._id}`, { active: nextActiveState });
-        setSuccessMessage(`✅ تم ${nextActiveState ? 'تفعيل' : 'تعطيل'} حساب (${selectedCashier.name}) بنجاح`);
-        await loadCashiers();
-      } else if (actionType === 'resetPassword' && selectedCashier) {
-        await api.put(`/auth/cashiers/${selectedCashier._id}`, { password: newPasswordInput });
-        setSuccessMessage(`✅ تم تغيير كلمة المرور للحساب (${selectedCashier.name}) بنجاح`);
+        showSuccess(`✅ تم إنشاء حساب (${form.name}) بنجاح`);
+        setForm({ name: '', username: '', password: '', role: 'cashier', shiftType: 'BOYS' });
+        setShowAddModal(false);
+        mutateCashiers();
+      } else if (confirmAction === 'toggleActive' && manageCashier) {
+        const nextActiveState = !(manageCashier.active !== false);
+        await api.put(`/auth/cashiers/${manageCashier._id}`, { active: nextActiveState });
+        showSuccess(`✅ تم ${nextActiveState ? 'تفعيل' : 'تعطيل'} حساب (${manageCashier.name}) بنجاح`);
+        setManageCashier(null);
+        mutateCashiers();
+      } else if (confirmAction === 'resetPassword' && manageCashier) {
+        if (!newPasswordInput.trim()) {
+          showError('يرجى إدخال كلمة المرور الجديدة');
+          return;
+        }
+        await api.put(`/auth/cashiers/${manageCashier._id}`, { password: newPasswordInput });
+        showSuccess(`✅ تم تغيير كلمة المرور للحساب (${manageCashier.name}) بنجاح`);
         setNewPasswordInput('');
-        await loadCashiers();
+        setManageCashier(null);
+        mutateCashiers();
       }
     } catch (err: any) {
-      setErrorMessage(err.response?.data?.message || 'حدث خطأ أثناء تنفيذ العملية');
+      showError(err.response?.data?.message || 'حدث خطأ أثناء تنفيذ العملية');
     }
   };
 
   const exportExcel = () => {
+    if (cashiers.length === 0) return;
     const rows = cashiers.map(c => ({
-      الاسم: c.name, المستخدم: c.username, الدور: c.role, الوردية: c.shiftType || '-', الحالة: c.active !== false ? 'نشط' : 'معطل',
+      الموظف: c.name,
+      اسم_المستخدم: c.username,
+      الدور: c.role === 'admin' ? 'أدمن' : c.role === 'trainer' ? 'مدرب' : 'كاشير',
+      الوردية: c.shiftType || '-',
+      الحالة: c.active !== false ? 'نشط' : 'معطل',
     }));
     const csv = [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).join(','))].join('\n');
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'cashier-accounts.csv'; a.click();
+    a.href = url;
+    a.download = 'cashier-accounts.csv';
+    a.click();
   };
 
-  // Derived stats
   const totalCount = cashiers.length;
   const activeNow = cashiers.filter(c => c.active !== false).length;
-  const boysShift = cashiers.filter(c => c.shiftType === 'BOYS').length;
-  const girlsShift = cashiers.filter(c => c.shiftType === 'GIRLS').length;
+  const uniqueShifts = new Set(cashiers.map(c => c.shiftType).filter(Boolean)).size || 2;
 
-  // Filter & search
-  const filtered = useMemo(() => cashiers.filter(c => {
-    const matchRole = roleFilter === 'all' || c.role === roleFilter;
-    const matchSearch = !search || c.name?.toLowerCase().includes(search.toLowerCase()) || c.username?.toLowerCase().includes(search.toLowerCase());
-    return matchRole && matchSearch;
-  }), [cashiers, roleFilter, search]);
+  const filtered = useMemo(() => {
+    return cashiers.filter(c => {
+      const matchRole = roleFilter === 'all' || c.role === roleFilter;
+      const matchSearch =
+        !search ||
+        c.name?.toLowerCase().includes(search.toLowerCase()) ||
+        c.username?.toLowerCase().includes(search.toLowerCase());
+      return matchRole && matchSearch;
+    });
+  }, [cashiers, roleFilter, search]);
 
-  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
   const paged = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-
-  const confirmMessage = () => {
-    if (actionType === 'create') return <span>هل أنت متأكد من إنشاء حساب جديد باسم <strong className="confirm-highlight">"{form.name}"</strong>؟</span>;
-    if (actionType === 'toggleActive') return <span>هل أنت متأكد من {selectedCashier?.active !== false ? 'تعطيل' : 'تفعيل'} حساب <strong className="confirm-highlight">"{selectedCashier?.name}"</strong>؟</span>;
-    if (actionType === 'resetPassword') return (
-      <div>
-        <span>أدخل كلمة المرور الجديدة للحساب <strong className="confirm-highlight">"{selectedCashier?.name}"</strong>:</span>
-        <input
-          type="password"
-          value={newPasswordInput}
-          onChange={e => setNewPasswordInput(e.target.value)}
-          placeholder="كلمة المرور الجديدة"
-          style={{ width: '100%', marginTop: 12, padding: '10px 14px', borderRadius: 10, background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#fff', fontSize: 14, fontFamily: 'Cairo, sans-serif' }}
-          autoFocus
-        />
-      </div>
-    );
-    return '';
-  };
+  const startIdx = filtered.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+  const endIdx = Math.min(currentPage * itemsPerPage, filtered.length);
 
   return (
-    <div className="page">
-      {/* ─── Header ─── */}
-      <div className="page-header" style={{ marginBottom: 32 }}>
+    <div className="page" style={{ direction: 'rtl' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
+        <div>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: 0 }}>فريقك، بصلاحيات واضحة</h1>
+          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
+            أدر حسابات الموظفين ووردياتهم وصلاحيات الوصول.
+          </p>
+        </div>
         <button
-          className="btn-primary"
-          onClick={() => setShowAddForm(!showAddForm)}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 20px', borderRadius: 12, fontWeight: 700, fontSize: 14 }}
+          onClick={() => setShowAddModal(true)}
+          style={{
+            background: '#6366f1',
+            color: '#fff',
+            padding: '10px 22px',
+            borderRadius: 10,
+            fontWeight: 700,
+            fontSize: 13,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
+          }}
         >
-          <UserPlusIcon style={{ width: 18, height: 18 }} />
+          <PlusIcon style={{ width: 16, height: 16 }} />
           إضافة حساب
         </button>
-        <div style={{ textAlign: 'right' }}>
-          <h1 style={{ margin: 0 }}>حسابات الكاشير</h1>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-            فريقك، بصلاحيات واضحة · إدارة حسابات الموظفين والكاشير والمدربين
+      </div>
+
+      {/* 3 KPI Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 20 }}>
+        <div style={{
+          background: '#151622',
+          border: '1px solid var(--border-color)',
+          borderRadius: 14,
+          padding: '18px 22px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}>
+          <div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>إجمالي الحسابات</div>
+            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 600 }}>حسابات إدارية وتشغيلية</div>
           </div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>{totalCount}</div>
+        </div>
+
+        <div style={{
+          background: '#151622',
+          border: '1px solid var(--border-color)',
+          borderRadius: 14,
+          padding: '18px 22px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}>
+          <div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>متصلون الآن</div>
+            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>وردية الأولاد · BOYS</div>
+          </div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>{activeNow}</div>
+        </div>
+
+        <div style={{
+          background: '#151622',
+          border: '1px solid var(--border-color)',
+          borderRadius: 14,
+          padding: '18px 22px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}>
+          <div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>وردات اليوم</div>
+            <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 600 }}>صباحية ومسائية</div>
+          </div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>{uniqueShifts}</div>
         </div>
       </div>
 
-      {/* ─── Stat Cards ─── */}
-      <div className="cards-grid" style={{ marginBottom: 24 }}>
-        <div className="stat-card" style={{ borderRight: '3px solid var(--primary)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <UserGroupIcon style={{ width: 22, height: 22, color: 'var(--primary)' }} />
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 700 }}>إجمالي الحسابات</div>
-          </div>
-          <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--primary)' }}>{totalCount}</div>
-          <div style={{ fontSize: 12, color: '#10b981', marginTop: 6 }}>حسابات إدارية وتشغيلية</div>
-        </div>
-
-        <div className="stat-card" style={{ borderRight: '3px solid #10b981' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ShieldCheckIcon style={{ width: 22, height: 22, color: '#10b981' }} />
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 700 }}>متصلون الآن</div>
-          </div>
-          <div style={{ fontSize: 32, fontWeight: 900, color: '#10b981' }}>{activeNow}</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>وردية الأفور: BOYS</div>
-        </div>
-
-        <div className="stat-card" style={{ borderRight: '3px solid #f59e0b' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'rgba(245,158,11,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <UserGroupIcon style={{ width: 22, height: 22, color: '#f59e0b' }} />
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 700 }}>وردات اليوم</div>
-          </div>
-          <div style={{ fontSize: 32, fontWeight: 900, color: '#f59e0b' }}>{boysShift + girlsShift}</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>صباحية ومسائية</div>
-        </div>
-      </div>
-
-      {/* ─── Add Form ─── */}
-      {showAddForm && (
-        <form className="form-card" onSubmit={handleCreateSubmit} style={{ marginBottom: 24 }}>
-          <h3 style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, color: 'var(--primary)' }}>
-            <UserPlusIcon style={{ width: 20 }} />
-            إنشاء حساب جديد
-          </h3>
-          <div className="form-row">
-            <div>
-              <label>الاسم الحقيقي</label>
-              <input
-                value={form.name}
-                onChange={e => setForm({ ...form, name: e.target.value })}
-                placeholder="مثال: محمد علي"
-                required
-              />
-            </div>
-            <div>
-              <label>اسم المستخدم</label>
-              <input
-                value={form.username}
-                onChange={e => setForm({ ...form, username: e.target.value })}
-                placeholder="مثال: cashier01"
-                required
-              />
-            </div>
-            <div>
-              <label>كلمة المرور</label>
-              <input
-                type="password"
-                value={form.password}
-                onChange={e => setForm({ ...form, password: e.target.value })}
-                placeholder="كلمة مرور قوية"
-                required
-              />
-            </div>
-            <div>
-              <label>الدور</label>
-              <select value={form.role} onChange={e => setForm({ ...form, role: e.target.value })}>
-                <option value="cashier">كاشير</option>
-                <option value="admin">مدير</option>
-                <option value="trainer">مدرب</option>
-              </select>
-            </div>
-            <div>
-              <label>الوردية</label>
-              <select value={form.shiftType} onChange={e => setForm({ ...form, shiftType: e.target.value })}>
-                <option value="GIRLS">مسائية · GIRLS</option>
-                <option value="BOYS">صباحية · BOYS</option>
-              </select>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button type="button" onClick={() => setShowAddForm(false)} style={{ padding: '10px 20px', borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', color: 'var(--text-muted)', cursor: 'pointer', fontFamily: 'Cairo, sans-serif', fontWeight: 700, fontSize: 13 }}>
-              إلغاء
-            </button>
-            <button type="submit" className="btn-primary" style={{ padding: '10px 24px', borderRadius: 10, fontWeight: 700 }}>
-              + إنشاء الحساب
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* ─── Messages ─── */}
+      {/* Messages */}
       {successMessage && (
-        <div style={{ padding: '12px 20px', borderRadius: 12, marginBottom: 16, background: 'rgba(16,185,129,0.15)', color: '#34d399', border: '1px solid rgba(16,185,129,0.3)', fontWeight: 700, textAlign: 'center' }}>
+        <div style={{ padding: '12px 20px', borderRadius: 12, marginBottom: 16, background: 'rgba(34,197,94,0.12)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)', fontWeight: 700, textAlign: 'center' }}>
           {successMessage}
         </div>
       )}
       {errorMessage && (
-        <div style={{ padding: '12px 20px', borderRadius: 12, marginBottom: 16, background: 'rgba(239,68,68,0.15)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', fontWeight: 700, textAlign: 'center' }}>
+        <div style={{ padding: '12px 20px', borderRadius: 12, marginBottom: 16, background: 'rgba(239,68,68,0.12)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', fontWeight: 700, textAlign: 'center' }}>
           {errorMessage}
         </div>
       )}
 
-      {/* ─── Table Card ─── */}
-      <div style={{ background: 'var(--bg-card)', borderRadius: 20, border: '1px solid var(--border-color)', padding: '0 0 20px' }}>
-        {/* Table Header */}
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>السجلات الأخيرة</span>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {(['all', 'admin', 'cashier', 'trainer'] as const).map(r => (
-                <button
-                  key={r}
-                  onClick={() => { setRoleFilter(r); setCurrentPage(1); }}
-                  style={{
-                    padding: '4px 12px', borderRadius: 20, border: 'none', cursor: 'pointer',
-                    fontFamily: 'Cairo, sans-serif', fontSize: 12, fontWeight: 700,
-                    background: roleFilter === r ? 'var(--primary)' : 'rgba(255,255,255,0.06)',
-                    color: roleFilter === r ? '#fff' : 'var(--text-muted)',
-                    transition: 'all 0.2s',
-                  }}
-                >
-                  {r === 'all' ? `كل الحسابات ${cashiers.length}` : r === 'admin' ? `الأدمن ${cashiers.filter(c => c.role === 'admin').length}` : r === 'cashier' ? `الكاشير ${cashiers.filter(c => c.role === 'cashier').length}` : `المدربون ${cashiers.filter(c => c.role === 'trainer').length}`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <div style={{ position: 'relative' }}>
-              <MagnifyingGlassIcon style={{ width: 15, height: 15, position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input
-                placeholder="بحث بالاسم أو اسم المستخدم"
-                value={search}
-                onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
-                style={{ padding: '8px 34px 8px 14px', borderRadius: 10, background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#fff', fontSize: 13, width: 220, fontFamily: 'Cairo, sans-serif' }}
-              />
-            </div>
+      {/* Filter & Search Bar */}
+      <div style={{
+        background: '#151622',
+        border: '1px solid var(--border-color)',
+        borderRadius: 14,
+        padding: '12px 18px',
+        marginBottom: 18,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 12,
+      }}>
+        <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
+          {[
+            { key: 'all', label: `كل الحسابات  ${cashiers.length}` },
+            { key: 'admin', label: `الأدمن  ${cashiers.filter(c => c.role === 'admin').length}` },
+            { key: 'cashier', label: `الكاشير  ${cashiers.filter(c => c.role === 'cashier').length}` },
+            { key: 'trainer', label: `المدربون  ${cashiers.filter(c => c.role === 'trainer').length}` },
+          ].map(tab => (
             <button
-              onClick={exportExcel}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, fontFamily: 'Cairo, sans-serif', fontWeight: 700 }}
+              key={tab.key}
+              onClick={() => { setRoleFilter(tab.key as any); setCurrentPage(1); }}
+              style={{
+                background: 'transparent',
+                color: roleFilter === tab.key ? '#fff' : 'var(--text-muted)',
+                fontWeight: roleFilter === tab.key ? 700 : 500,
+                fontSize: 12,
+                padding: '4px 2px',
+                borderBottom: roleFilter === tab.key ? '2px solid #6366f1' : '2px solid transparent',
+                borderRadius: 0,
+              }}
             >
-              <ArrowDownTrayIcon style={{ width: 15, height: 15 }} />
-              تصدير Excel
+              {tab.label}
             </button>
-          </div>
+          ))}
         </div>
 
-        {/* Table */}
-        <div className="table-container" style={{ margin: 0, border: 'none', borderRadius: 0 }}>
-          <table className="data-table">
+        <div style={{ position: 'relative' }}>
+          <MagnifyingGlassIcon style={{ width: 14, height: 14, position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+          <input
+            placeholder="بحث بالاسم أو اسم المستخدم"
+            value={search}
+            onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
+            style={{
+              background: '#0e0f18',
+              border: '1px solid var(--border-color)',
+              borderRadius: 8,
+              padding: '8px 14px 8px 34px',
+              color: '#fff',
+              fontSize: 12,
+              width: 220,
+              fontFamily: 'Cairo, sans-serif',
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Recent Records Table Card */}
+      <div style={{
+        background: '#151622',
+        border: '1px solid var(--border-color)',
+        borderRadius: 16,
+        overflow: 'hidden',
+        marginBottom: 16,
+      }}>
+        <div style={{
+          padding: '18px 22px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}>
+          <span style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>السجلات الأخيرة</span>
+          <button
+            onClick={exportExcel}
+            style={{
+              background: 'transparent',
+              color: 'var(--text-muted)',
+              fontSize: 12,
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            <ArrowDownTrayIcon style={{ width: 14, height: 14 }} />
+            تصدير Excel
+          </button>
+        </div>
+
+        <div style={{ overflowX: 'auto', padding: '0 14px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
             <thead>
-              <tr>
-                <th style={{ padding: '14px 20px' }}>الموظف</th>
-                <th>الدور</th>
-                <th>الوردية</th>
-                <th>آخر نشاط</th>
-                <th>الحالة</th>
-                <th>الإجراءات</th>
+              <tr style={{ background: '#1a1c2b', borderRadius: 8 }}>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>الموظف</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>الدور</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>الوردية</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>آخر نشاط</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center' }}>الحالة</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'left' }}>الإجراءات</th>
               </tr>
             </thead>
             <tbody>
-              {paged.map((c) => (
-                <tr key={c._id}>
-                  <td style={{ padding: '14px 20px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{
-                        width: 38, height: 38, borderRadius: '50%',
-                        background: c.role === 'admin' ? 'rgba(99,102,241,0.2)' : c.shiftType === 'GIRLS' ? 'rgba(236,72,153,0.2)' : 'rgba(59,130,246,0.2)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 15, fontWeight: 800,
-                        color: c.role === 'admin' ? 'var(--primary)' : c.shiftType === 'GIRLS' ? '#f472b6' : '#60a5fa',
-                        border: `1.5px solid ${c.role === 'admin' ? 'rgba(99,102,241,0.4)' : c.shiftType === 'GIRLS' ? 'rgba(236,72,153,0.4)' : 'rgba(59,130,246,0.4)'}`,
-                        flexShrink: 0,
+              {paged.map((c) => {
+                const isActive = c.active !== false;
+                return (
+                  <tr key={c._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                    <td style={{ padding: '14px 14px', fontSize: 13, fontWeight: 700, color: '#fff' }}>
+                      {c.name}
+                    </td>
+                    <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
+                      {c.role === 'admin' ? 'أدمن' : c.role === 'trainer' ? 'مدرب' : 'كاشير'}
+                    </td>
+                    <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
+                      {c.shiftType === 'GIRLS' ? 'مسائية · GIRLS' : c.shiftType === 'BOYS' ? 'صباحية · BOYS' : 'جميع الورديات'}
+                    </td>
+                    <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
+                      {isActive ? 'منذ دقيقة' : new Date(c.updatedAt || c.createdAt || Date.now()).toLocaleDateString('ar-EG')}
+                    </td>
+                    <td style={{ padding: '14px 14px', textAlign: 'center' }}>
+                      <span style={{
+                        display: 'inline-block',
+                        minWidth: 74,
+                        padding: '4px 14px',
+                        borderRadius: 6,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: isActive ? 'rgba(34, 197, 94, 0.16)' : 'rgba(239, 68, 68, 0.16)',
+                        color: isActive ? '#22c55e' : '#ef4444',
                       }}>
-                        {c.name?.charAt(0) || 'م'}
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: 700, color: '#fff', fontSize: 14 }}>{c.name}</div>
-                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>@{c.username}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`badge ${c.role === 'admin' ? 'badge-warning' : c.role === 'trainer' ? 'badge-info' : 'badge-secondary'}`} style={{ fontSize: 11 }}>
-                      {c.role === 'admin' ? 'ادمن' : c.role === 'cashier' ? 'كاشير' : 'مدرب'}
-                    </span>
-                  </td>
-                  <td>
-                    {c.role === 'admin' ? (
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>جميع</span>
-                    ) : c.shiftType === 'GIRLS' ? (
-                      <span style={{ fontSize: 12, color: '#f472b6', fontWeight: 700 }}>مسائية · GIRLS</span>
-                    ) : c.shiftType === 'BOYS' ? (
-                      <span style={{ fontSize: 12, color: '#60a5fa', fontWeight: 700 }}>صباحية · BOYS</span>
-                    ) : (
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>غير محدد</span>
-                    )}
-                  </td>
-                  <td style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    {c.active !== false ? 'منذ دقيقة' : new Date(c.updatedAt || c.createdAt || Date.now()).toLocaleDateString('ar-EG')}
-                  </td>
-                  <td>
-                    <span className={`badge ${c.active !== false ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: 11 }}>
-                      {c.active !== false ? 'نشط' : 'معطل'}
-                    </span>
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                        {isActive ? 'نشط' : 'معطل'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '14px 14px', textAlign: 'left' }}>
                       <button
-                        onClick={() => handleOpenResetPassword(c)}
+                        onClick={() => { setManageCashier(c); setNewPasswordInput(''); }}
                         style={{
-                          padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border-color)',
-                          background: 'rgba(255,255,255,0.04)', color: 'var(--text-muted)', cursor: 'pointer',
-                          fontSize: 12, fontFamily: 'Cairo, sans-serif', fontWeight: 700,
-                          display: 'flex', alignItems: 'center', gap: 4,
+                          background: 'transparent',
+                          color: '#818cf8',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          padding: '4px 8px',
                         }}
                       >
-                        <KeyIcon style={{ width: 13, height: 13 }} />
-                        تغيير كلمة المرور
+                        إدارة الصلاحيات
                       </button>
-                      <button
-                        onClick={() => handleToggleActive(c)}
-                        style={{
-                          padding: '6px 14px', borderRadius: 8, cursor: 'pointer',
-                          fontFamily: 'Cairo, sans-serif', fontSize: 12, fontWeight: 700,
-                          border: c.active !== false ? '1px solid rgba(239,68,68,0.3)' : '1px solid rgba(16,185,129,0.3)',
-                          background: c.active !== false ? 'rgba(239,68,68,0.08)' : 'rgba(16,185,129,0.08)',
-                          color: c.active !== false ? '#f87171' : '#34d399',
-                        }}
-                      >
-                        {c.active !== false ? 'تعطيل' : 'تفعيل'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                );
+              })}
               {paged.length === 0 && (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                    لا توجد نتائج
+                  <td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)', fontSize: 13 }}>
+                    لا توجد حسابات مطابقة
                   </td>
                 </tr>
               )}
@@ -412,45 +383,182 @@ const CashierUsersPage = () => {
           </table>
         </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div style={{ padding: '16px 24px', display: 'flex', justifyContent: 'center', gap: 8 }}>
+        {/* Footer Pagination */}
+        <div style={{
+          padding: '16px 22px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderTop: '1px solid rgba(255,255,255,0.04)',
+          marginTop: 8,
+        }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            عرض {startIdx}-{endIdx} من {filtered.length} سجل
+          </span>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
                 style={{
-                  width: 36, height: 36, borderRadius: 10, border: 'none', cursor: 'pointer',
-                  fontFamily: 'Cairo, sans-serif', fontSize: 13, fontWeight: 700,
-                  background: currentPage === page ? 'var(--primary)' : 'rgba(255,255,255,0.06)',
+                  width: 28,
+                  height: 28,
+                  borderRadius: 6,
+                  background: currentPage === page ? '#6366f1' : 'transparent',
                   color: currentPage === page ? '#fff' : 'var(--text-muted)',
+                  fontSize: 12,
+                  fontWeight: 700,
                 }}
               >
                 {page}
               </button>
             ))}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* ─── Confirm Modal ─── */}
+      {/* Bottom Security Note */}
+      <div style={{
+        background: '#151622',
+        border: '1px solid var(--border-color)',
+        borderRadius: 12,
+        padding: '14px 20px',
+        textAlign: 'center',
+        fontSize: 12,
+        color: 'var(--text-muted)',
+      }}>
+        الصلاحيات آمنة: يمكن للكاشير إدارة المبيعات، ولا يمكنه تعديل التقارير المالية أو حذف الأعضاء.
+      </div>
+
+      {/* Add Account Modal */}
+      {showAddModal && (
+        <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
+          <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 460 }}>
+            <div className="modal-header">
+              <h3>إضافة حساب موظف جديد</h3>
+              <button className="modal-close" onClick={() => setShowAddModal(false)}>✕</button>
+            </div>
+            <form onSubmit={handleCreateSubmit} style={{ padding: '0 20px 20px' }}>
+              <div className="form-row">
+                <div>
+                  <label>الاسم الكامل</label>
+                  <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="مثال: محمد علي" required />
+                </div>
+                <div>
+                  <label>اسم المستخدم</label>
+                  <input value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} placeholder="مثال: cashier01" required />
+                </div>
+                <div>
+                  <label>كلمة المرور</label>
+                  <input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="كلمة مرور قوية" required />
+                </div>
+                <div>
+                  <label>الدور</label>
+                  <select value={form.role} onChange={e => setForm({ ...form, role: e.target.value })}>
+                    <option value="cashier">كاشير</option>
+                    <option value="admin">أدمن</option>
+                    <option value="trainer">مدرب</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الوردية</label>
+                  <select value={form.shiftType} onChange={e => setForm({ ...form, shiftType: e.target.value })}>
+                    <option value="BOYS">صباحية · BOYS</option>
+                    <option value="GIRLS">مسائية · GIRLS</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: 14, padding: 12, borderRadius: 10, fontWeight: 700 }}>
+                إنشاء الحساب
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Manage Permissions Modal */}
+      {manageCashier && (
+        <div className="modal-overlay" onClick={() => setManageCashier(null)}>
+          <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 420 }}>
+            <div className="modal-header">
+              <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <ShieldCheckIcon style={{ width: 20, height: 20, color: '#6366f1' }} />
+                إدارة حساب: {manageCashier.name}
+              </h3>
+              <button className="modal-close" onClick={() => setManageCashier(null)}>✕</button>
+            </div>
+            <div style={{ padding: '0 20px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>تغيير كلمة المرور</label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    type="password"
+                    value={newPasswordInput}
+                    onChange={e => setNewPasswordInput(e.target.value)}
+                    placeholder="كلمة المرور الجديدة"
+                    style={{ flex: 1, padding: '9px 12px', borderRadius: 8, background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#fff', fontSize: 13 }}
+                  />
+                  <button
+                    onClick={() => { setConfirmAction('resetPassword'); setConfirmOpen(true); }}
+                    style={{ padding: '9px 14px', borderRadius: 8, background: '#6366f1', color: '#fff', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
+                  >
+                    <KeyIcon style={{ width: 14, height: 14 }} />
+                    حفظ
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ height: 1, background: 'var(--border-color)' }} />
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>حالة الحساب</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    {manageCashier.active !== false ? 'الحساب نشط حالياً ويمكنه تسجيل الدخول' : 'الحساب معطل حالياً'}
+                  </div>
+                </div>
+                <button
+                  onClick={() => { setConfirmAction('toggleActive'); setConfirmOpen(true); }}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: 8,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    background: manageCashier.active !== false ? 'rgba(239,68,68,0.15)' : 'rgba(34,197,94,0.15)',
+                    color: manageCashier.active !== false ? '#ef4444' : '#22c55e',
+                    border: `1px solid ${manageCashier.active !== false ? 'rgba(239,68,68,0.35)' : 'rgba(34,197,94,0.35)'}`,
+                  }}
+                >
+                  {manageCashier.active !== false ? 'تعطيل الحساب' : 'تفعيل الحساب'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Modal */}
       <ConfirmModal
         open={confirmOpen}
-        type={actionType === 'toggleActive' && selectedCashier?.active !== false ? 'danger' : 'info'}
+        type={confirmAction === 'toggleActive' && manageCashier?.active !== false ? 'danger' : 'info'}
         title={
-          actionType === 'create' ? 'تأكيد إنشاء الحساب' :
-          actionType === 'toggleActive' ? 'تأكيد تغيير الحالة' :
-          'إعادة تعيين كلمة المرور'
+          confirmAction === 'create'
+            ? 'تأكيد إنشاء الحساب'
+            : confirmAction === 'toggleActive'
+            ? 'تأكيد تغيير الحالة'
+            : 'تأكيد تغيير كلمة المرور'
         }
-        message={confirmMessage()}
-        confirmText={
-          actionType === 'create' ? 'نعم، أنشئ الحساب' :
-          actionType === 'toggleActive' ? (selectedCashier?.active !== false ? 'نعم، عطّل' : 'نعم، فعّل') :
-          'نعم، غيّر كلمة المرور'
+        message={
+          confirmAction === 'create'
+            ? `هل أنت متأكد من إنشاء حساب جديد باسم "${form.name}"؟`
+            : confirmAction === 'toggleActive'
+            ? `هل أنت متأكد من ${manageCashier?.active !== false ? 'تعطيل' : 'تفعيل'} حساب "${manageCashier?.name}"؟`
+            : `هل أنت متأكد من تغيير كلمة مرور "${manageCashier?.name}"؟`
         }
+        confirmText="نعم، تأكيد"
         cancelText="إلغاء"
         onConfirm={executeConfirmedAction}
-        onCancel={() => { setConfirmOpen(false); setNewPasswordInput(''); }}
+        onCancel={() => setConfirmOpen(false)}
       />
     </div>
   );
