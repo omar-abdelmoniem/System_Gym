@@ -14,9 +14,9 @@ import {
   ReceiptPercentIcon,
 } from '@heroicons/react/24/outline';
 
-const BASE_CATEGORIES = ['كل المنتجات', 'مكملات غذائية', 'مشروبات', 'إكسسوارات', 'ملابس رياضية', 'كرياتين', 'بروتين', 'بروتين بار', 'شيك بروتين', 'شيكر', 'عام'];
+const BASE_CATEGORIES = ['كل المنتجات', 'ملابس رياضية', 'كرياتين', 'بروتين', 'بروتين بار', 'شيك بروتين', 'شيكر', 'سبلمينت', 'عام'];
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
-const emptyForm = { name: '', category: 'مكملات غذائية', price: '', costPrice: '', stock: '' };
+const emptyForm = { name: '', category: 'بروتين', price: '', costPrice: '', stock: '' };
 
 interface CartItem {
   productId: string;
