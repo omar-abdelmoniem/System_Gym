@@ -5,7 +5,13 @@ import api from '../../lib/axios';
 import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
 import { AnimatedNumber } from '../../components/AnimatedCharts';
-import { XMarkIcon, TrashIcon, BanknotesIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
+import {
+  XMarkIcon,
+  BanknotesIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  UserGroupIcon,
+} from '@heroicons/react/24/outline';
 
 export default function CoachesPage() {
   const now = new Date();
@@ -14,57 +20,57 @@ export default function CoachesPage() {
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingCoach, setEditingCoach] = useState<any>(null);
-  const [showPayModal, setShowPayModal] = useState<any>(null);
-  const [coachToDelete, setCoachToDelete] = useState<any>(null);
+  const [deleteTarget, setDeleteTarget] = useState<any>(null);
+  const [salaryCoach, setSalaryCoach] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
     salary: '',
-    specialty: 'قوة وبناء عضلات',
-    schedule: 'السبت - الخميس: 8 ص - 4 م',
+    specialty: '',
+    schedule: '',
     phone: '',
   });
 
-  const [payForm, setPayForm] = useState({
+  const [salaryForm, setSalaryForm] = useState({
     paidAmount: '',
     paymentMethod: 'CASH',
     notes: '',
   });
 
-  const { data: coachData, mutate: mutateCoaches } = useFastQuery('/coaches');
-  const { data: salariesData, mutate: mutateSalaries } = useFastQuery(`/coaches/salaries?month=${selectedMonth}`);
+  const { data: coachRes, mutate: mutateCoaches } = useFastQuery('/coaches');
+  const { data: salariesRes, mutate: mutateSalaries } = useFastQuery(`/coaches/salaries?month=${selectedMonth}`);
 
-  const coaches: any[] = Array.isArray(coachData?.data) ? coachData.data : (Array.isArray(coachData) ? coachData : []);
-  const salaries: any[] = Array.isArray(salariesData?.data) ? salariesData.data : [];
+  const coaches: any[] = coachRes?.data || (Array.isArray(coachRes) ? coachRes : []);
+  const salaries: any[] = Array.isArray(salariesRes?.data) ? salariesRes.data : [];
 
   const totalBaseSalaries = useMemo(() => coaches.reduce((s, c) => s + (c.salary || 0), 0), [coaches]);
-  const totalPaidThisMonth = useMemo(() => salaries.reduce((s, sal) => s + (sal.paidAmount || 0), 0), [salaries]);
-  const totalRemainingThisMonth = Math.max(0, totalBaseSalaries - totalPaidThisMonth);
+  const totalPaidThisMonth = useMemo(() => salaries.reduce((s, r) => s + (r.paidAmount || 0), 0), [salaries]);
+  const remainingThisMonth = Math.max(0, totalBaseSalaries - totalPaidThisMonth);
 
-  const salaryMap = useMemo(() => {
+  const salaryByCoachId = useMemo(() => {
     const map = new Map<string, any>();
-    salaries.forEach((sal) => {
-      const cId = String(sal.coach?._id || sal.coach);
-      map.set(cId, sal);
+    salaries.forEach((s: any) => {
+      const id = String(s.coach?._id || s.coach);
+      map.set(id, s);
     });
     return map;
   }, [salaries]);
 
-  const openAdd = () => {
+  const openAddModal = () => {
     setEditingCoach(null);
-    setForm({ name: '', salary: '', specialty: 'قوة وبناء عضلات', schedule: 'السبت - الخميس: 8 ص - 4 م', phone: '' });
+    setForm({ name: '', salary: '', specialty: '', schedule: 'السبت - الخميس', phone: '' });
     setShowAddModal(true);
   };
 
-  const openEdit = (coach: any) => {
-    setEditingCoach(coach);
+  const openEditModal = (c: any) => {
+    setEditingCoach(c);
     setForm({
-      name: coach.name || '',
-      salary: String(coach.salary ?? ''),
-      specialty: coach.specialty || 'تدريب لياقة وبناء عضلات',
-      schedule: coach.schedule || 'السبت - الخميس',
-      phone: coach.phone || '',
+      name: c.name || '',
+      salary: String(c.salary ?? ''),
+      specialty: c.specialty || '',
+      schedule: c.schedule || '',
+      phone: c.phone || '',
     });
     setShowAddModal(true);
   };
@@ -75,11 +81,11 @@ export default function CoachesPage() {
     setIsSubmitting(true);
     try {
       const payload = {
-        name: form.name,
+        name: form.name.trim(),
         salary: Number(form.salary || 0),
-        specialty: form.specialty,
-        schedule: form.schedule,
-        phone: form.phone,
+        specialty: form.specialty.trim() || 'تدريب لياقة وبناء عضلات',
+        schedule: form.schedule.trim() || 'السبت - الخميس',
+        phone: form.phone.trim(),
       };
       if (editingCoach) {
         await api.put(`/coaches/${editingCoach._id}`, payload);
@@ -96,22 +102,22 @@ export default function CoachesPage() {
   };
 
   const handleDeleteCoach = async () => {
-    if (!coachToDelete) return;
+    if (!deleteTarget) return;
     try {
-      await api.delete(`/coaches/${coachToDelete._id}`);
-      setCoachToDelete(null);
+      await api.delete(`/coaches/${deleteTarget._id}`);
+      setDeleteTarget(null);
       mutateCoaches();
     } catch (err: any) {
       alert(err.response?.data?.message || 'فشل حذف الكابتن');
     }
   };
 
-  const openPayModal = (coach: any) => {
-    const sal = salaryMap.get(String(coach._id));
-    const rem = sal ? sal.remainingAmount : (coach.salary || 0);
-    setShowPayModal(coach);
-    setPayForm({
-      paidAmount: String(Math.max(0, rem)),
+  const openSalaryModal = (coach: any) => {
+    const rec = salaryByCoachId.get(String(coach._id));
+    const defaultRemaining = rec ? rec.remainingAmount : coach.salary;
+    setSalaryCoach(coach);
+    setSalaryForm({
+      paidAmount: String(Math.max(0, defaultRemaining || 0)),
       paymentMethod: 'CASH',
       notes: '',
     });
@@ -119,21 +125,21 @@ export default function CoachesPage() {
 
   const handlePaySalary = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!showPayModal) return;
+    if (!salaryCoach) return;
     setIsSubmitting(true);
     try {
       await api.post('/coaches/salaries', {
-        coachId: showPayModal._id,
+        coachId: salaryCoach._id,
         month: selectedMonth,
-        salaryAmount: showPayModal.salary || 0,
-        paidAmount: Number(payForm.paidAmount || 0),
-        paymentMethod: payForm.paymentMethod,
-        notes: payForm.notes,
+        salaryAmount: Number(salaryCoach.salary || 0),
+        paidAmount: Number(salaryForm.paidAmount || 0),
+        paymentMethod: salaryForm.paymentMethod,
+        notes: salaryForm.notes,
       });
-      setShowPayModal(null);
+      setSalaryCoach(null);
       mutateSalaries();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'حدث خطأ أثناء صرف الراتب');
+      alert(err.response?.data?.message || 'فشل صرف الراتب');
     } finally {
       setIsSubmitting(false);
     }
@@ -148,11 +154,11 @@ export default function CoachesPage() {
           <div>
             <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>فريق التدريب الذي يصنع الفارق</div>
             <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
-              أدر الكباتن، تخصصاتهم، أوقات العمل، وصرف الرواتب الشهرية.
+              أدر الكباتن والتخصصات والرواتب الشهرية وأوقات العمل.
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <input
               type="month"
               value={selectedMonth}
@@ -160,20 +166,20 @@ export default function CoachesPage() {
               style={{
                 background: '#151622',
                 border: '1px solid rgba(255,255,255,0.08)',
-                color: '#fff',
                 borderRadius: 8,
                 padding: '9px 14px',
+                color: '#fff',
                 fontSize: 12,
                 width: 'auto',
               }}
             />
             <button
-              onClick={openAdd}
+              onClick={openAddModal}
               style={{
                 background: '#6366f1',
                 color: '#ffffff',
                 borderRadius: 8,
-                padding: '10px 24px',
+                padding: '10px 22px',
                 fontWeight: 700,
                 fontSize: 13,
                 boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
@@ -185,24 +191,35 @@ export default function CoachesPage() {
         </div>
 
         {/* 3 Dynamic KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16, marginBottom: 24 }}>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gap: 16,
+          marginBottom: 24,
+        }}>
           <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
             <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>كباتن نشطون</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={coaches.length} /></div>
-            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>مسجلين في النظام</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <AnimatedNumber value={coaches.length} />
+            </div>
+            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>مسجلون في النظام</div>
           </div>
 
           <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
             <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إجمالي الرواتب الشهرية</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={totalBaseSalaries} /></div>
-            <div style={{ fontSize: 11, color: '#818cf8', fontWeight: 700, marginTop: 12 }}>ج.م · عن شهر {selectedMonth}</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <AnimatedNumber value={totalBaseSalaries} />
+            </div>
+            <div style={{ fontSize: 11, color: '#818cf8', fontWeight: 700, marginTop: 12 }}>ج.م · التزام شهري</div>
           </div>
 
           <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>الرواتب المدفوعة</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={totalPaidThisMonth} /></div>
-            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>
-              متبقي للصرف: {totalRemainingThisMonth.toLocaleString()} ج.م
+            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>المنصرف هذا الشهر</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <AnimatedNumber value={totalPaidThisMonth} />
+            </div>
+            <div style={{ fontSize: 11, color: remainingThisMonth === 0 ? '#22c55e' : '#f59e0b', fontWeight: 700, marginTop: 12 }}>
+              متبقي: {remainingThisMonth.toLocaleString()} ج.م
             </div>
           </div>
         </div>
@@ -213,12 +230,13 @@ export default function CoachesPage() {
             background: '#151622',
             border: '1px dashed rgba(255,255,255,0.1)',
             borderRadius: 16,
-            padding: '60px 20px',
+            padding: '50px 20px',
             textAlign: 'center',
             color: '#8c90a4',
             marginBottom: 24,
           }}>
-            لا يوجد كباتن مسجلين حتى الآن — اضغط "+ إضافة كابتن" لإضافة أول مدرب.
+            <UserGroupIcon style={{ width: 44, height: 44, margin: '0 auto 10px', opacity: 0.4 }} />
+            <div>لا يوجد كباتن مسجلين حالياً، اضغط "+ إضافة كابتن" للبدء</div>
           </div>
         ) : (
           <div style={{
@@ -227,19 +245,19 @@ export default function CoachesPage() {
             gap: 16,
             marginBottom: 24,
           }}>
-            {coaches.map((coach, idx) => {
-              const sal = salaryMap.get(String(coach._id));
-              const paidAmt = sal?.paidAmount || 0;
-              const isPaidFull = sal?.status === 'PAID';
+            {coaches.map((c, idx) => {
+              const salaryRec = salaryByCoachId.get(String(c._id));
+              const paidAmt = salaryRec?.paidAmount ?? 0;
+              const isPaidFull = salaryRec?.status === 'PAID' || (c.salary > 0 && paidAmt >= c.salary);
               return (
                 <div
-                  key={coach._id}
+                  key={c._id}
                   className="card-animate-in"
                   style={{
                     background: '#151622',
                     border: '1px solid rgba(255, 255, 255, 0.06)',
                     borderRadius: 16,
-                    padding: '22px',
+                    padding: 22,
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -250,17 +268,23 @@ export default function CoachesPage() {
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 18 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         <div style={{
-                          width: 44, height: 44, borderRadius: 12,
+                          width: 44,
+                          height: 44,
+                          borderRadius: 12,
                           background: 'linear-gradient(135deg, #2a2c42, #1f2133)',
                           border: '1px solid rgba(99, 102, 241, 0.3)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 16, fontWeight: 800, color: '#fff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: 16,
+                          fontWeight: 800,
+                          color: '#fff',
                         }}>
-                          {coach.name?.charAt(0) || 'ك'}
+                          {c.name?.charAt(0) || 'ك'}
                         </div>
                         <div>
-                          <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{coach.name}</div>
-                          <div style={{ fontSize: 12, color: '#8c90a4', marginTop: 2 }}>{coach.specialty || 'مدرب لياقة'}</div>
+                          <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{c.name}</div>
+                          <div style={{ fontSize: 12, color: '#8c90a4', marginTop: 2 }}>{c.specialty || 'تدريب لياقة وبناء عضلات'}</div>
                         </div>
                       </div>
 
@@ -288,27 +312,23 @@ export default function CoachesPage() {
                     }}>
                       <div style={{ textAlign: 'center' }}>
                         <div style={{ fontSize: 11, color: '#8c90a4' }}>الراتب الأساسي</div>
-                        <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff', marginTop: 2 }}>
-                          {(coach.salary || 0).toLocaleString()} ج.م
-                        </div>
+                        <div style={{ fontSize: 17, fontWeight: 800, color: '#ffffff', marginTop: 2 }}>{(c.salary || 0).toLocaleString()} ج.م</div>
                       </div>
                       <div style={{ width: 1, height: 24, background: 'rgba(255,255,255,0.06)' }} />
                       <div style={{ textAlign: 'center' }}>
                         <div style={{ fontSize: 11, color: '#8c90a4' }}>المدفوع ({selectedMonth})</div>
-                        <div style={{ fontSize: 16, fontWeight: 800, color: '#22c55e', marginTop: 2 }}>
-                          {paidAmt.toLocaleString()} ج.م
-                        </div>
+                        <div style={{ fontSize: 17, fontWeight: 800, color: '#22c55e', marginTop: 2 }}>{paidAmt.toLocaleString()} ج.م</div>
                       </div>
                     </div>
 
                     <div style={{ fontSize: 11, color: '#8c90a4', textAlign: 'center', marginBottom: 16 }}>
-                      {coach.schedule || 'السبت - الخميس'}
+                      {c.schedule || 'السبت - الخميس'} {c.phone ? `· ${c.phone}` : ''}
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button
-                      onClick={() => openPayModal(coach)}
+                      onClick={() => openSalaryModal(c)}
                       style={{
                         flex: 2,
                         background: '#6366f1',
@@ -327,7 +347,7 @@ export default function CoachesPage() {
                       صرف راتب
                     </button>
                     <button
-                      onClick={() => openEdit(coach)}
+                      onClick={() => openEditModal(c)}
                       title="تعديل"
                       style={{
                         background: '#202330',
@@ -339,7 +359,7 @@ export default function CoachesPage() {
                       <PencilSquareIcon style={{ width: 15, height: 15 }} />
                     </button>
                     <button
-                      onClick={() => setCoachToDelete(coach)}
+                      onClick={() => setDeleteTarget(c)}
                       title="حذف"
                       style={{
                         background: 'rgba(239,68,68,0.12)',
@@ -357,11 +377,16 @@ export default function CoachesPage() {
           </div>
         )}
 
-        {/* Salaries Log Table */}
-        <div style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px' }}>
+        {/* Salaries Table */}
+        <div style={{
+          background: '#151622',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderRadius: 16,
+          padding: '24px 26px',
+        }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>سجل الرواتب المدفوعة</div>
-            <div style={{ fontSize: 12, color: '#8c90a4' }}>شهر {selectedMonth}</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>سجل رواتب الكباتن</div>
+            <div style={{ fontSize: 12, color: '#8c90a4' }}>شهر: {selectedMonth}</div>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
@@ -376,27 +401,27 @@ export default function CoachesPage() {
                 </tr>
               </thead>
               <tbody>
-                {salaries.map((sal, idx) => (
-                  <tr key={sal._id || idx} style={{ borderBottom: idx < salaries.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}>
-                    <td style={{ padding: '14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{sal.coach?.name || 'كابتن'}</td>
-                    <td style={{ padding: '14px', fontSize: 12, color: '#8c90a4' }}>{(sal.salaryAmount || 0).toLocaleString()} ج.م</td>
-                    <td style={{ padding: '14px', fontSize: 12, color: '#22c55e', fontWeight: 700 }}>{(sal.paidAmount || 0).toLocaleString()} ج.م</td>
-                    <td style={{ padding: '14px', fontSize: 12, color: '#f59e0b' }}>{(sal.remainingAmount || 0).toLocaleString()} ج.م</td>
+                {salaries.map((s: any, idx: number) => (
+                  <tr key={s._id || idx} style={{ borderBottom: idx < salaries.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}>
+                    <td style={{ padding: '14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{s.coach?.name || 'كابتن'}</td>
+                    <td style={{ padding: '14px', fontSize: 12, color: '#8c90a4' }}>{(s.salaryAmount || 0).toLocaleString()} ج.م</td>
+                    <td style={{ padding: '14px', fontSize: 12, color: '#22c55e', fontWeight: 700 }}>{(s.paidAmount || 0).toLocaleString()} ج.م</td>
+                    <td style={{ padding: '14px', fontSize: 12, color: '#f59e0b' }}>{(s.remainingAmount || 0).toLocaleString()} ج.م</td>
                     <td style={{ padding: '14px', textAlign: 'left' }}>
                       <span style={{
-                        color: sal.status === 'PAID' ? '#22c55e' : sal.status === 'PARTIAL' ? '#f59e0b' : '#f87171',
+                        color: s.status === 'PAID' ? '#22c55e' : s.status === 'PARTIAL' ? '#f59e0b' : '#f87171',
                         fontSize: 12,
                         fontWeight: 700,
                       }}>
-                        {sal.status === 'PAID' ? 'مدفوع بالكامل' : sal.status === 'PARTIAL' ? 'مدفوع جزئياً' : 'غير مدفوع'}
+                        {s.status === 'PAID' ? 'مدفوع بالكامل' : s.status === 'PARTIAL' ? 'مدفوع جزئياً' : 'غير مدفوع'}
                       </span>
                     </td>
                   </tr>
                 ))}
                 {salaries.length === 0 && (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: 32, color: '#8c90a4', fontSize: 13 }}>
-                      لا توجد مدفوعات رواتب مسجلة لشهر {selectedMonth}
+                    <td colSpan={5} style={{ textAlign: 'center', padding: 28, color: '#8c90a4', fontSize: 13 }}>
+                      لم يتم صرف رواتب مسجلة لشهر {selectedMonth} بعد
                     </td>
                   </tr>
                 )}
@@ -421,27 +446,29 @@ export default function CoachesPage() {
 
             <form onSubmit={handleSaveCoach}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>اسم الكابتن *</label>
+                <label>اسم الكابتن *</label>
                 <input required placeholder="مثال: كابتن أحمد محمود" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
               </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
-                <div>
-                  <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>الراتب الأساسي (ج.م) *</label>
-                  <input required type="number" min="0" placeholder="5000" value={form.salary} onChange={e => setForm({ ...form, salary: e.target.value })} />
-                </div>
-                <div>
-                  <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>التخصص</label>
-                  <input placeholder="قوة ولياقة" value={form.specialty} onChange={e => setForm({ ...form, specialty: e.target.value })} />
-                </div>
-              </div>
-
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>مواعيد العمل</label>
-                <input placeholder="السبت - الخميس: 8 ص - 4 م" value={form.schedule} onChange={e => setForm({ ...form, schedule: e.target.value })} />
+                <label>الراتب الأساسي (ج.م) *</label>
+                <input required type="number" min="0" placeholder="مثال: 5000" value={form.salary} onChange={e => setForm({ ...form, salary: e.target.value })} />
+              </div>
+              <div style={{ marginBottom: 14 }}>
+                <label>التخصص</label>
+                <input placeholder="مثال: قوة وبناء عضلات" value={form.specialty} onChange={e => setForm({ ...form, specialty: e.target.value })} />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+                <div>
+                  <label>أيام العمل</label>
+                  <input placeholder="السبت - الخميس" value={form.schedule} onChange={e => setForm({ ...form, schedule: e.target.value })} />
+                </div>
+                <div>
+                  <label>رقم الهاتف</label>
+                  <input placeholder="010..." value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+                </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
+              <div style={{ display: 'flex', gap: 10 }}>
                 <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}>
                   {isSubmitting ? 'جاري الحفظ...' : editingCoach ? 'حفظ التعديلات' : 'إضافة الكابتن'}
                 </button>
@@ -455,30 +482,44 @@ export default function CoachesPage() {
       )}
 
       {/* Pay Salary Modal */}
-      {showPayModal && (
-        <div className="modal-overlay" onClick={() => setShowPayModal(null)}>
+      {salaryCoach && (
+        <div className="modal-overlay" onClick={() => setSalaryCoach(null)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 440, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>صرف راتب: {showPayModal.name}</h3>
-              <button onClick={() => setShowPayModal(null)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>صرف راتب: {salaryCoach.name}</h3>
+              <button onClick={() => setSalaryCoach(null)} style={{ background: 'transparent', color: '#8c90a4' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
             <form onSubmit={handlePaySalary}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>المبلغ المدفوع (ج.م) *</label>
-                <input required type="number" min="1" value={payForm.paidAmount} onChange={e => setPayForm({ ...payForm, paidAmount: e.target.value })} />
+                <label>الشهر</label>
+                <input value={selectedMonth} disabled />
               </div>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>طريقة الدفع</label>
-                <select value={payForm.paymentMethod} onChange={e => setPayForm({ ...payForm, paymentMethod: e.target.value })}>
+                <label>المبلغ المصروف الآن (ج.م) *</label>
+                <input
+                  required
+                  type="number"
+                  min="1"
+                  value={salaryForm.paidAmount}
+                  onChange={e => setSalaryForm({ ...salaryForm, paidAmount: e.target.value })}
+                />
+              </div>
+              <div style={{ marginBottom: 14 }}>
+                <label>طريقة الدفع</label>
+                <select value={salaryForm.paymentMethod} onChange={e => setSalaryForm({ ...salaryForm, paymentMethod: e.target.value })}>
                   <option value="CASH">نقدي</option>
                   <option value="BANK_TRANSFER">تحويل بنكي</option>
                   <option value="CARD">بطاقة</option>
                 </select>
               </div>
-              <button type="submit" disabled={isSubmitting} style={{ width: '100%', background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700, marginTop: 10 }}>
-                {isSubmitting ? 'جاري التنفيذ...' : 'تأكيد صرف الراتب'}
+              <div style={{ marginBottom: 16 }}>
+                <label>ملاحظات</label>
+                <input value={salaryForm.notes} onChange={e => setSalaryForm({ ...salaryForm, notes: e.target.value })} placeholder="اختياري..." />
+              </div>
+              <button type="submit" disabled={isSubmitting} style={{ width: '100%', background: '#6366f1', color: '#fff', borderRadius: 8, padding: 12, fontWeight: 700 }}>
+                {isSubmitting ? 'جاري التسجيل...' : 'تأكيد صرف الراتب'}
               </button>
             </form>
           </div>
@@ -486,14 +527,14 @@ export default function CoachesPage() {
       )}
 
       <ConfirmModal
-        open={!!coachToDelete}
+        open={!!deleteTarget}
         type="danger"
-        title="تأكيد إيقاف الكابتن"
-        message={<span>هل أنت متأكد من حذف الكابتن <strong style={{ color: '#fff' }}>"{coachToDelete?.name}"</strong>؟</span>}
+        title="تأكيد حذف الكابتن"
+        message={`هل أنت متأكد من إيقاف/حذف الكابتن "${deleteTarget?.name}"؟`}
         confirmText="نعم، احذف"
         cancelText="إلغاء"
         onConfirm={handleDeleteCoach}
-        onCancel={() => setCoachToDelete(null)}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

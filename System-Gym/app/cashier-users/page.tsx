@@ -113,15 +113,15 @@ const CashierUsersPage = () => {
     }
   };
 
-  const currentCashierId = currentCashier?.id || currentCashier?._id;
+  const currentUserId = currentCashier?.id || currentCashier?._id;
   const exportExcel = () => {
     if (cashiers.length === 0) return;
     const rows = cashiers.map(c => ({
-      الاسم: c.name,
+      الموظف: c.name,
       اسم_المستخدم: c.username,
       الدور: c.role === 'admin' ? 'أدمن' : c.role === 'trainer' ? 'مدرب' : 'كاشير',
       الوردية: c.shiftType || 'جميع الورديات',
-      آخر_نشاط: formatLastActivity(c, currentCashierId),
+      آخر_نشاط: formatLastActivity(c, currentUserId),
       الحالة: c.active !== false ? 'نشط' : 'معطل',
     }));
     const csv = [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).join(','))].join('\n');
@@ -135,7 +135,7 @@ const CashierUsersPage = () => {
 
   const totalCount = cashiers.length;
   const activeNow = cashiers.filter(c =>
-    c.active !== false && isOnlineNow(c.lastActiveAt, Boolean(currentCashierId && String(c._id) === String(currentCashierId)))
+    c.active !== false && isOnlineNow(c.lastActiveAt, Boolean(currentUserId && String(c._id) === String(currentUserId)))
   ).length;
   const shiftTypesSet = new Set(cashiers.map(c => c.shiftType).filter(Boolean));
   const uniqueShifts = shiftTypesSet.size || (cashiers.length > 0 ? 1 : 0);
@@ -362,7 +362,7 @@ const CashierUsersPage = () => {
             <tbody>
               {paged.map((c) => {
                 const isActive = c.active !== false;
-                const activityText = formatLastActivity(c, currentCashier?.id);
+                const activityText = formatLastActivity(c, currentUserId);
                 return (
                   <tr key={c._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                     <td style={{ padding: '14px 14px', fontSize: 13, fontWeight: 700, color: '#fff' }}>

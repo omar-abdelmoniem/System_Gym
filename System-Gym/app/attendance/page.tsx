@@ -3,14 +3,14 @@ import React, { useState, useMemo } from 'react';
 import { useFastQuery } from '../../lib/swr';
 import api from '../../lib/axios';
 import { cleanScanCode, getLocalDateString } from '../../lib/qrUtils';
-import CameraQRScanner from '../../components/CameraQRScanner';
 import TopHeader from '../../components/TopHeader';
+import CameraQRScanner from '../../components/CameraQRScanner';
 import { AnimatedNumber } from '../../components/AnimatedCharts';
 import {
   MagnifyingGlassIcon,
   QrCodeIcon,
   CameraIcon,
-  ArrowRightOnRectangleIcon,
+  ArrowRightStartOnRectangleIcon,
 } from '@heroicons/react/24/outline';
 
 export default function AttendancePage() {
@@ -21,26 +21,25 @@ export default function AttendancePage() {
   const [selectedMemberId, setSelectedMemberId] = useState('');
   const [showCamera, setShowCamera] = useState(false);
   const [checkInSuccess, setCheckInSuccess] = useState<any>(null);
-  const [checkInError, setCheckInError] = useState('');
+  const [scanError, setScanError] = useState('');
 
-  const { data: recData, mutate: mutateRec } = useFastQuery(`/attendance?date=${today}`);
-  const { data: attStatsData, mutate: mutateStats } = useFastQuery('/attendance/stats');
+  const { data: recData, mutate: mutateRec } = useFastQuery(`/attendance?date=${today}`, { refreshInterval: 15000 });
+  const { data: attStatsData, mutate: mutateStats } = useFastQuery('/attendance/stats', { refreshInterval: 15000 });
   const { data: memData } = useFastQuery('/members');
 
   const rawRecords: any[] = Array.isArray(recData) ? recData : [];
   const members: any[] = Array.isArray(memData) ? memData : [];
   const stats = attStatsData?.stats || {};
 
-  const todayCount = stats.today ?? rawRecords.length;
-  const activeNowCount = stats.activeNow ?? rawRecords.filter((r: any) => !r.checkOutTime).length;
-  const avgDuration = stats.avgDurationMinutes ?? 0;
-  const growthPct = stats.growthPct ?? 0;
-  const capacityPct = Math.min(100, Math.round((activeNowCount / 120) * 100));
+  const todayCount: number = stats.today ?? rawRecords.length;
+  const activeNowCount: number = stats.activeNow ?? rawRecords.filter(r => !r.checkOutTime).length;
+  const avgDuration: number = stats.avgDurationMinutes ?? 0;
+  const growthPct: number = stats.growthPct ?? 0;
 
   const displayRecords = useMemo(() => {
     return rawRecords.map((r: any, idx: number) => ({
-      _id: r._id || `rec-${idx}`,
-      memberId: r.member?._id,
+      _id: r._id || `real-${idx}`,
+      memberId: r.member?._id || r.member,
       name: r.member?.name || 'عضو غير معروف',
       checkInTime: r.checkInTime ? new Date(r.checkInTime).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '—',
       checkOutTime: r.checkOutTime ? new Date(r.checkOutTime).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '—',
@@ -54,44 +53,51 @@ export default function AttendancePage() {
     return displayRecords.filter(r => r.name.toLowerCase().includes(q));
   }, [displayRecords, search]);
 
+  const refreshAll = () => {
+    mutateRec();
+    mutateStats();
+  };
+
   const handleCheckInByCode = async (code: string) => {
     if (!code.trim()) return;
-    setCheckInError('');
+    setScanError('');
     try {
       const clean = cleanScanCode(code);
       const res = await api.post('/attendance/scan', { qrToken: clean });
       const data = res.data;
       setCheckInSuccess({
         name: data.member?.name || 'عضو مسجل',
-        plan: data.sessionInfo ? `باقة حصص (${data.sessionInfo.sessionsRemaining} متبقية)` : 'اشتراك نشط',
+        plan: data.sessionInfo?.sessionsLimit
+          ? `متبقي ${data.sessionInfo.sessionsRemaining} من ${data.sessionInfo.sessionsLimit} حصة`
+          : 'اشتراك نشط',
         time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        message: data.message || 'تم تسجيل الدخول بنجاح',
       });
-      mutateRec();
-      mutateStats();
+      refreshAll();
       setMemberCodeInput('');
     } catch (err: any) {
-      setCheckInSuccess(null);
-      setCheckInError(err.response?.data?.message || 'كود غير صالح أو اشتراك منتهي');
+      setScanError(err.response?.data?.message || 'كود غير صالح أو اشتراك منتهي');
     }
   };
 
-  const handleManualMemberCheckIn = async () => {
+  const handleManualCheckIn = async () => {
     if (!selectedMemberId) return;
-    setCheckInError('');
+    setScanError('');
     try {
       const res = await api.post('/attendance/check-in', { memberId: selectedMemberId });
       const mem = members.find(m => m._id === selectedMemberId);
       setCheckInSuccess({
         name: mem?.name || 'عضو مسجل',
-        plan: res.data?.sessionInfo ? `متبقي ${res.data.sessionInfo.sessionsRemaining} حصة` : 'تم تسجيل الحضور يدوياً',
+        plan: res.data?.sessionInfo?.sessionsLimit
+          ? `متبقي ${res.data.sessionInfo.sessionsRemaining} حصة`
+          : 'دخول يدوي',
         time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        message: 'تم تسجيل الحضور بنجاح',
       });
       setSelectedMemberId('');
-      mutateRec();
-      mutateStats();
+      refreshAll();
     } catch (err: any) {
-      setCheckInSuccess(null);
-      setCheckInError(err.response?.data?.message || 'فشل تسجيل الحضور');
+      setScanError(err.response?.data?.message || 'تعذر تسجيل الحضور');
     }
   };
 
@@ -99,8 +105,7 @@ export default function AttendancePage() {
     if (!memberId) return;
     try {
       await api.post('/attendance/check-out', { memberId });
-      mutateRec();
-      mutateStats();
+      refreshAll();
     } catch (err: any) {
       alert(err.response?.data?.message || 'تعذر تسجيل الخروج');
     }
@@ -115,54 +120,42 @@ export default function AttendancePage() {
           <div>
             <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>كل دخول، محسوب</div>
             <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
-              سجّل حضور الأعضاء عبر QR أو ابحث بالاسم أو سجل يدوياً.
+              سجّل حضور الأعضاء عبر QR أو ابحث بالاسم ورقم العضوية.
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button
-              onClick={() => setShowCamera(true)}
-              style={{
-                background: '#6366f1',
-                color: '#ffffff',
-                borderRadius: 8,
-                padding: '10px 20px',
-                fontWeight: 700,
-                fontSize: 13,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
-              }}
-            >
-              <CameraIcon style={{ width: 16, height: 16 }} />
-              فتح الكاميرا للمسح
-            </button>
-            <button
-              onClick={() => {
-                const el = document.getElementById('live-attendance-card');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              style={{
-                background: '#202330',
-                color: '#ffffff',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: 8,
-                padding: '10px 20px',
-                fontWeight: 600,
-                fontSize: 13,
-              }}
-            >
-              سجل الحضور ↓
-            </button>
-          </div>
+          <button
+            onClick={() => setShowCamera(true)}
+            style={{
+              background: '#6366f1',
+              color: '#ffffff',
+              borderRadius: 8,
+              padding: '10px 20px',
+              fontWeight: 700,
+              fontSize: 13,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
+            }}
+          >
+            <CameraIcon style={{ width: 17, height: 17 }} />
+            فتح كاميرا المسح
+          </button>
         </div>
 
         {/* 3 Dynamic KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16, marginBottom: 24 }}>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gap: 16,
+          marginBottom: 24,
+        }}>
           <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
             <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>حضور اليوم</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={todayCount} /></div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <AnimatedNumber value={todayCount} />
+            </div>
             <div style={{ fontSize: 11, color: growthPct >= 0 ? '#22c55e' : '#f87171', fontWeight: 700, marginTop: 12 }}>
               {growthPct >= 0 ? '↑' : '↓'} {Math.abs(growthPct)}% عن نفس اليوم الأسبوع الماضي
             </div>
@@ -170,24 +163,32 @@ export default function AttendancePage() {
 
           <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
             <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>داخل الجيم الآن</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={activeNowCount} /></div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <AnimatedNumber value={activeNowCount} />
+            </div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
-              السعة الحالية {capacityPct}% من 120
+              نشطون حالياً بدون تسجيل خروج
             </div>
           </div>
 
           <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
             <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>متوسط وقت التمرين</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={avgDuration} /></div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <AnimatedNumber value={avgDuration} />
+            </div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
-              {avgDuration > 0 ? 'دقيقة لكل زيارة مكتملة' : 'يُحسب عند تسجيل الخروج'}
+              {avgDuration > 0 ? 'دقيقة لكل زيارة مكتملة' : 'يُحسب بعد تسجيل الخروج'}
             </div>
           </div>
         </div>
 
         {/* Two Columns: Live Log + Quick Scanner */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.7fr) minmax(280px, 1fr)', gap: 16 }}>
-          {/* Right Column: Live Log */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.7fr) minmax(290px, 1fr)',
+          gap: 16,
+        }}>
+          {/* Live Log */}
           <div
             id="live-attendance-card"
             style={{
@@ -202,10 +203,10 @@ export default function AttendancePage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>سجل الحضور المباشر ({filteredRecords.length})</div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>سجل الحضور المباشر ({today})</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#22c55e', fontWeight: 700 }}>
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 6px #22c55e' }} />
-                  مباشر
+                  مباشر ({displayRecords.length})
                 </div>
               </div>
 
@@ -240,10 +241,7 @@ export default function AttendancePage() {
                   </thead>
                   <tbody>
                     {filteredRecords.map((r, idx) => (
-                      <tr
-                        key={r._id || idx}
-                        style={{ borderBottom: idx < filteredRecords.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}
-                      >
+                      <tr key={r._id || idx} style={{ borderBottom: idx < filteredRecords.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}>
                         <td style={{ padding: '13px 12px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{r.name}</td>
                         <td style={{ padding: '13px 12px', fontSize: 12, color: '#8c90a4' }}>{r.checkInTime}</td>
                         <td style={{ padding: '13px 12px', fontSize: 12, color: '#8c90a4' }}>{r.checkOutTime}</td>
@@ -251,25 +249,23 @@ export default function AttendancePage() {
                           {r.status === 'inside' ? (
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                               <span style={{ color: '#22c55e', fontSize: 12, fontWeight: 700 }}>داخل الجيم</span>
-                              {r.memberId && (
-                                <button
-                                  onClick={() => handleCheckOut(r.memberId)}
-                                  title="تسجيل خروج"
-                                  style={{
-                                    background: 'rgba(255,255,255,0.06)',
-                                    color: '#cbd5e1',
-                                    fontSize: 11,
-                                    padding: '3px 9px',
-                                    borderRadius: 6,
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: 4,
-                                  }}
-                                >
-                                  <ArrowRightOnRectangleIcon style={{ width: 13, height: 13 }} />
-                                  خروج
-                                </button>
-                              )}
+                              <button
+                                onClick={() => handleCheckOut(r.memberId)}
+                                title="تسجيل خروج"
+                                style={{
+                                  background: 'rgba(255,255,255,0.06)',
+                                  color: '#cbd5e1',
+                                  padding: '4px 8px',
+                                  borderRadius: 6,
+                                  fontSize: 11,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                }}
+                              >
+                                <ArrowRightStartOnRectangleIcon style={{ width: 13, height: 13 }} />
+                                خروج
+                              </button>
                             </div>
                           ) : (
                             <span style={{ color: '#60637a', fontSize: 12, fontWeight: 700 }}>غادر</span>
@@ -280,7 +276,7 @@ export default function AttendancePage() {
                     {filteredRecords.length === 0 && (
                       <tr>
                         <td colSpan={4} style={{ textAlign: 'center', padding: 36, color: '#8c90a4', fontSize: 13 }}>
-                          لا توجد تسجيلات حضور اليوم حتى الآن
+                          لا توجد عمليات حضور مسجلة اليوم حتى الآن
                         </td>
                       </tr>
                     )}
@@ -290,7 +286,7 @@ export default function AttendancePage() {
             </div>
           </div>
 
-          {/* Left Column: Quick Scanner & Manual Check-in */}
+          {/* Left Column: Quick Scanner + Manual Check-in */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{
               background: '#151622',
@@ -300,14 +296,14 @@ export default function AttendancePage() {
               textAlign: 'center',
             }}>
               <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff', marginBottom: 4 }}>تسجيل دخول سريع</div>
-              <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 18 }}>اضغط على الإطار لفتح الكاميرا أو أدخل الكود</div>
+              <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 18 }}>وجّه QR الخاص بالعضو إلى الكاميرا أو الماسح</div>
 
               <div
                 onClick={() => setShowCamera(true)}
                 style={{
                   position: 'relative',
                   width: '100%',
-                  height: 160,
+                  height: 165,
                   background: '#0d0e15',
                   borderRadius: 12,
                   border: '1px solid rgba(255, 255, 255, 0.04)',
@@ -323,13 +319,13 @@ export default function AttendancePage() {
                 <div style={{ position: 'absolute', top: 14, left: 14, width: 20, height: 20, borderTop: '2px solid #818cf8', borderLeft: '2px solid #818cf8' }} />
                 <div style={{ position: 'absolute', bottom: 14, right: 14, width: 20, height: 20, borderBottom: '2px solid #818cf8', borderRight: '2px solid #818cf8' }} />
                 <div style={{ position: 'absolute', bottom: 14, left: 14, width: 20, height: 20, borderBottom: '2px solid #818cf8', borderLeft: '2px solid #818cf8' }} />
-                <QrCodeIcon style={{ width: 52, height: 52, color: '#4f46e5', opacity: 0.7 }} />
+                <QrCodeIcon style={{ width: 52, height: 52, color: '#3b3e5b' }} />
               </div>
 
-              <div style={{ marginBottom: 12 }}>
+              <div style={{ marginBottom: 10 }}>
                 <input
                   type="text"
-                  placeholder="ادخل كود الـ QR واضغط Enter..."
+                  placeholder="أدخل كود QR أو اضغط Enter..."
                   value={memberCodeInput}
                   onChange={e => setMemberCodeInput(e.target.value)}
                   onKeyDown={e => {
@@ -352,35 +348,36 @@ export default function AttendancePage() {
                 disabled={!memberCodeInput.trim()}
                 style={{
                   width: '100%',
-                  background: '#202330',
+                  background: '#6366f1',
                   color: '#fff',
-                  padding: '9px 0',
+                  padding: '9px 14px',
                   borderRadius: 8,
                   fontSize: 12,
                   fontWeight: 700,
-                  marginBottom: 16,
+                  marginBottom: 14,
                 }}
               >
-                تسجيل بالكود ←
+                تسجيل بالكود
               </button>
 
+              {/* Direct Member Select */}
               <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 14 }}>
-                <div style={{ fontSize: 11, color: '#8c90a4', marginBottom: 8 }}>أو تسجيل يدوي باختيار العضو</div>
+                <div style={{ fontSize: 11, color: '#8c90a4', marginBottom: 8 }}>أو اختر العضو يدوياً</div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <select
                     value={selectedMemberId}
-                    onChange={(e) => setSelectedMemberId(e.target.value)}
-                    style={{ flex: 1, fontSize: 12, padding: '8px 10px' }}
+                    onChange={e => setSelectedMemberId(e.target.value)}
+                    style={{ flex: 1, background: '#10111a', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '8px 10px', color: '#fff', fontSize: 12 }}
                   >
-                    <option value="">-- اختر عضو --</option>
-                    {members.map((m) => (
-                      <option key={m._id} value={m._id}>{m.name}</option>
+                    <option value="">-- اختر عضواً --</option>
+                    {members.map(m => (
+                      <option key={m._id} value={m._id}>{m.name} ({m.phone})</option>
                     ))}
                   </select>
                   <button
-                    onClick={handleManualMemberCheckIn}
+                    onClick={handleManualCheckIn}
                     disabled={!selectedMemberId}
-                    style={{ background: '#6366f1', color: '#fff', padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700 }}
+                    style={{ background: '#202330', color: '#fff', padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700 }}
                   >
                     دخول
                   </button>
@@ -388,17 +385,18 @@ export default function AttendancePage() {
               </div>
             </div>
 
-            {checkInError && (
+            {scanError && (
               <div style={{
-                background: 'rgba(239, 68, 68, 0.14)',
+                background: 'rgba(239, 68, 68, 0.12)',
                 border: '1px solid rgba(239, 68, 68, 0.35)',
                 borderRadius: 12,
-                padding: '14px 18px',
+                padding: '14px 16px',
                 color: '#f87171',
                 fontSize: 12,
                 fontWeight: 700,
+                textAlign: 'center',
               }}>
-                {checkInError}
+                {scanError}
               </div>
             )}
 
@@ -411,16 +409,11 @@ export default function AttendancePage() {
                 textAlign: 'right',
               }}>
                 <div style={{ fontSize: 13, color: '#22c55e', fontWeight: 800, marginBottom: 8 }}>
-                  ✓ تم تسجيل الدخول بنجاح
+                  ✓ {checkInSuccess.message}
                 </div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#ffffff', marginBottom: 4 }}>
-                  {checkInSuccess.name}
-                </div>
-                <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6 }}>
-                  {checkInSuccess.plan}
-                </div>
-                <div style={{ fontSize: 11, color: '#55586d' }}>
-                  وقت الدخول: {checkInSuccess.time}
+                <div style={{ fontSize: 17, fontWeight: 800, color: '#ffffff', marginBottom: 4 }}>{checkInSuccess.name}</div>
+                <div style={{ fontSize: 12, color: '#8c90a4' }}>
+                  {checkInSuccess.plan} · الساعة {checkInSuccess.time}
                 </div>
               </div>
             )}
