@@ -28,11 +28,18 @@ export const getQrPage = async (req: Request, res: Response) => {
     return res.redirect('/api/whatsapp/qr');
   }
 
-  const statusInfo = getWhatsAppStatus();
+  let statusInfo = getWhatsAppStatus();
   let qrDataUrl = getLatestQrDataUrl();
 
   if (!statusInfo.connected && !qrDataUrl) {
     initWhatsAppClient();
+    // Wait briefly (up to 4s) for QR generation so user doesn't even see a loading screen
+    for (let i = 0; i < 16; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      qrDataUrl = getLatestQrDataUrl();
+      statusInfo = getWhatsAppStatus();
+      if (qrDataUrl || statusInfo.connected) break;
+    }
   }
 
   if (statusInfo.connected) {
@@ -92,11 +99,23 @@ const STATUS_POLL_SCRIPT = `
           return;
         }
 
+        // Automatically reload waiting page once QR is ready
+        if (!qrBox && data.status === 'qr_ready') {
+          window.location.reload();
+          return;
+        }
+
         if (statusEl && data.status) {
-          statusEl.textContent = data.status === 'qr_ready' ? 'بانتظار المسح...' : data.status;
+          const labels = {
+            qr_ready: 'بانتظار المسح من الهاتف...',
+            connecting: 'جاري الاتصال بسيرفرات واتساب...',
+            mock_mode: 'وضع التجربة مفعل (WHATSAPP_PROVIDER=mock)',
+            disconnected: data.lastError ? 'تعذر الاتصال: ' + data.lastError : 'جاري إعادة المحاولة...'
+          };
+          statusEl.textContent = labels[data.status] || data.status;
         }
       } catch (_) { /* ignore */ }
-      setTimeout(poll, 2500);
+      setTimeout(poll, 2000);
     }
 
     poll();
@@ -244,4 +263,3 @@ function renderQrPage(qrDataUrl: string): string {
     </div>
   `);
 }
-

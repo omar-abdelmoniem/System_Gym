@@ -1,11 +1,17 @@
 import axios from 'axios';
 import fs from 'fs';
-import makeWASocket, { DisconnectReason, useMultiFileAuthState } from '@whiskeysockets/baileys';
+import mongoose from 'mongoose';
+import makeWASocket, {
+  DisconnectReason,
+  fetchLatestBaileysVersion,
+  Browsers,
+} from '@whiskeysockets/baileys';
 import pino from 'pino';
 import qrcode from 'qrcode';
 import { Boom } from '@hapi/boom';
 
 import { useMongoDBAuthState, AuthModel } from './mongoAuthState';
+import { decryptPhone } from '../utils/crypto';
 
 const PROVIDER = process.env.WHATSAPP_PROVIDER || 'local'; // default to local now
 
@@ -15,15 +21,27 @@ let currentQrDataUrl: string | null = null;
 let isConnected = false;
 let isInitializing = false;
 let bootstrapRequested = false;
+let reconnectTimer: NodeJS.Timeout | null = null;
+let lastErrorMsg: string | null = null;
 
 const logger = pino({ level: 'silent' });
 
 // Status exports
 export const getWhatsAppStatus = () => {
   return {
-    status: isConnected ? 'connected' : (currentQrDataUrl ? 'qr_ready' : 'disconnected'),
-    provider: 'baileys_local',
+    status:
+      PROVIDER !== 'local'
+        ? 'mock_mode'
+        : isConnected
+        ? 'connected'
+        : currentQrDataUrl
+        ? 'qr_ready'
+        : isInitializing
+        ? 'connecting'
+        : 'disconnected',
+    provider: PROVIDER === 'local' ? 'baileys_local' : PROVIDER,
     connected: isConnected,
+    lastError: lastErrorMsg,
   };
 };
 
@@ -35,19 +53,38 @@ export const getLatestQrDataUrl = () => {
 export async function initWhatsAppClient() {
   if (PROVIDER !== 'local') return;
   if (isInitializing || isConnected) return;
-  
+
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+
   isInitializing = true;
   bootstrapRequested = true;
+  lastErrorMsg = null;
   console.log('[WhatsApp] Starting Baileys (Lightweight)...');
 
   try {
-    const { state, saveCreds } = await useMongoDBAuthState('gym-system');
+    // Ensure MongoDB is connected before reading stored Baileys credentials
+    if (mongoose.connection.readyState !== 1) {
+      await mongoose.connection.asPromise();
+    }
+
+    const [{ state, saveCreds }, versionInfo] = await Promise.all([
+      useMongoDBAuthState('gym-system'),
+      fetchLatestBaileysVersion().catch(() => null),
+    ]);
+
+    if (versionInfo?.version) {
+      console.log('[WhatsApp] Using WA Web version:', versionInfo.version.join('.'));
+    }
 
     waSocket = makeWASocket({
+      ...(versionInfo?.version ? { version: versionInfo.version } : {}),
       auth: state,
       printQRInTerminal: false,
       logger,
-      browser: ['Gym System', 'Chrome', '1.0.0'],
+      browser: Browsers.ubuntu('Chrome'),
     });
 
     waSocket.ev.on('creds.update', saveCreds);
@@ -58,15 +95,19 @@ export async function initWhatsAppClient() {
       if (qr) {
         console.log('[WhatsApp] QR Code received. Awaiting scan...');
         currentQrDataUrl = await qrcode.toDataURL(qr);
+        isInitializing = false;
+        lastErrorMsg = null;
       }
 
       if (connection === 'close') {
         isConnected = false;
         currentQrDataUrl = null;
         isInitializing = false;
-        
-        const statusCode = (lastDisconnect?.error as Boom)?.output?.statusCode;
-        console.log('[WhatsApp] Connection closed. Status code:', statusCode);
+
+        const errObj = lastDisconnect?.error as Boom | undefined;
+        const statusCode = errObj?.output?.statusCode;
+        lastErrorMsg = errObj?.message || (statusCode ? `Disconnected (${statusCode})` : 'Disconnected');
+        console.log('[WhatsApp] Connection closed. Status code:', statusCode, lastErrorMsg);
 
         if (statusCode === DisconnectReason.loggedOut) {
           // WhatsApp server explicitly rejected our session (401).
@@ -75,30 +116,41 @@ export async function initWhatsAppClient() {
           await AuthModel.deleteMany({ sessionId: 'gym-system' }).catch(console.error);
         }
 
-        // Always attempt reconnect after 5 seconds.
-        // If credentials were cleared above, initWhatsAppClient will generate a new QR.
-        setTimeout(initWhatsAppClient, 5000);
+        // Always attempt reconnect after 5 seconds (single guarded timer).
+        if (!reconnectTimer) {
+          reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            initWhatsAppClient();
+          }, 5000);
+        }
       }
 
       if (connection === 'open') {
         isConnected = true;
         currentQrDataUrl = null;
         isInitializing = false;
+        lastErrorMsg = null;
         console.log('[WhatsApp] Connection opened successfully!');
       }
     });
 
-  } catch (err) {
+  } catch (err: any) {
     console.error('[WhatsApp] Initialization error:', err);
+    lastErrorMsg = err?.message || 'Initialization failed';
     isInitializing = false;
   }
 }
 
 export async function restartWhatsApp() {
   console.log('[WhatsApp] Restarting session...');
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
   isConnected = false;
   currentQrDataUrl = null;
   isInitializing = false;
+  lastErrorMsg = null;
   if (waSocket) {
     try {
       waSocket.ev.removeAllListeners('connection.update');
@@ -112,8 +164,6 @@ export async function restartWhatsApp() {
   await AuthModel.deleteMany({ sessionId: 'gym-system' }).catch(console.error);
   return initWhatsAppClient();
 }
-
-import { decryptPhone } from '../utils/crypto';
 
 // Helpers
 // Convert Arabic-Indic numerals (٠-٩) to standard ASCII digits (0-9)
@@ -224,4 +274,3 @@ export const templates = {
   checkInSuccess: (name: string, time: string) =>
     `أهلاً يا ${name}،\n\nتم تسجيل حضورك اليوم في VACUUM GYM بنجاح في تمام الساعة ${time}.`,
 };
-
