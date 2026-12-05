@@ -16,7 +16,7 @@ import {
 
 const BASE_CATEGORIES = ['كل المنتجات', 'ملابس رياضية', 'كرياتين', 'بروتين', 'بروتين بار', 'شيك بروتين', 'شيكر', 'سبلمينت', 'عام'];
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
-const emptyForm = { name: '', category: 'بروتين', price: '', costPrice: '', stock: '' };
+const emptyForm = { name: '', category: 'بروتين', price: '', costPrice: '', stock: '', imageUrl: '' };
 
 interface CartItem {
   productId: string;
@@ -122,9 +122,10 @@ const Cashier = () => {
       price: product.price,
       costPrice: product.costPrice || '',
       stock: product.stock,
+      imageUrl: product.image?.startsWith('http') ? product.image : '',
     });
     setImageFile(null);
-    setImagePreview(product.image ? `${API_BASE}${product.image}` : '');
+    setImagePreview(product.image ? (product.image.startsWith('http') ? product.image : `${API_BASE}${product.image}`) : '');
     setShowAddProduct(true);
   };
 
@@ -132,26 +133,37 @@ const Cashier = () => {
     const file = e.target.files?.[0];
     if (file) {
       setImageFile(file);
+      setProductForm((prev) => ({ ...prev, imageUrl: '' }));
       setImagePreview(URL.createObjectURL(file));
     }
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    const fd = new FormData();
-    Object.entries(productForm).forEach(([k, v]) => fd.append(k, String(v)));
-    if (imageFile) fd.append('image', imageFile);
-    if (editProduct) {
-      await api.put(`/products/${editProduct._id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-    } else {
-      await api.post('/products', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+    try {
+      const fd = new FormData();
+      Object.entries(productForm).forEach(([k, v]) => {
+        if (k !== 'imageUrl') fd.append(k, String(v));
+      });
+      if (imageFile) {
+        fd.append('image', imageFile);
+      } else if (productForm.imageUrl.trim()) {
+        fd.append('imageUrl', productForm.imageUrl.trim());
+      }
+      if (editProduct) {
+        await api.put(`/products/${editProduct._id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      } else {
+        await api.post('/products', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      }
+      setShowAddProduct(false);
+      setEditProduct(null);
+      setProductForm(emptyForm);
+      setImageFile(null);
+      setImagePreview('');
+      loadProducts();
+    } catch (err: any) {
+      setMessage('❌ ' + (err.response?.data?.message || 'فشل حفظ المنتج'));
     }
-    setShowAddProduct(false);
-    setEditProduct(null);
-    setProductForm(emptyForm);
-    setImageFile(null);
-    setImagePreview('');
-    loadProducts();
   };
 
   const handleConfirmDeleteProduct = async () => {
@@ -161,7 +173,8 @@ const Cashier = () => {
       setProductToDelete(null);
       loadProducts();
     } catch (err: any) {
-      console.error('Error deleting product', err);
+      setProductToDelete(null);
+      setMessage('❌ ' + (err.response?.data?.message || 'فشل حذف المنتج'));
     }
   };
 
@@ -173,7 +186,8 @@ const Cashier = () => {
       mutateSales();
       loadProducts();
     } catch (err: any) {
-      console.error('Error deleting sale', err);
+      setSaleToDelete(null);
+      setMessage('❌ ' + (err.response?.data?.message || 'فشل حذف عملية البيع'));
     }
   };
 
@@ -357,7 +371,12 @@ const Cashier = () => {
                     justifyContent: 'center',
                   }}>
                     {p.image ? (
-                      <img src={`${API_BASE}${p.image}`} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img
+                        src={p.image.startsWith('http') ? p.image : `${API_BASE}${p.image}`}
+                        alt={p.name}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 10 }}
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                      />
                     ) : (
                       <ShoppingBagIcon style={{ width: 42, height: 42, color: '#475569' }} />
                     )}
@@ -645,6 +664,25 @@ const Cashier = () => {
                 <div>
                   <label>الكمية بالمخزن</label>
                   <input type="number" min="0" value={productForm.stock} onChange={(e) => setProductForm({ ...productForm, stock: e.target.value })} required />
+                </div>
+                <div style={{ flex: '1 1 100%' }}>
+                  <label>أو رابط الصورة (URL)</label>
+                  <input
+                    type="url"
+                    placeholder="https://example.com/product.jpg"
+                    value={productForm.imageUrl}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setProductForm({ ...productForm, imageUrl: val });
+                      if (val.trim()) {
+                        setImageFile(null);
+                        setImagePreview(val.trim());
+                      } else if (!imageFile) {
+                        setImagePreview('');
+                      }
+                    }}
+                    style={{ direction: 'ltr', textAlign: 'left' }}
+                  />
                 </div>
               </div>
               <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: 12, padding: 12, borderRadius: 10, fontWeight: 700 }}>

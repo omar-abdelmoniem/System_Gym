@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import Subscription from '../models/Subscription';
 import SubscriptionPlan from '../models/SubscriptionPlan';
 import Member from '../models/Member';
@@ -37,10 +38,31 @@ export const createPlan = async (req: Request, res: Response): Promise<any> => {
     if (!body.durationInDays && body.durationMonths) {
       body.durationInDays = Number(body.durationMonths) * 30;
     }
-    const { name, durationInDays, price } = body;
-    if (!name || (!durationInDays && body.subscriptionType !== 'sessions') || price === undefined || price === '') {
+    const { name, durationInDays, price, subscriptionType, sessionsLimit, shiftType } = body;
+    if (!name || (!durationInDays && subscriptionType !== 'sessions') || price === undefined || price === '') {
       return res.status(400).json({ message: 'الاسم والمدة والسعر مطلوبين' });
     }
+    const numPrice = Number(price);
+    if (isNaN(numPrice) || numPrice < 0) {
+      return res.status(400).json({ message: 'السعر يجب أن يكون رقماً موجباً أو صفراً' });
+    }
+    if (subscriptionType !== 'sessions') {
+      const numDur = Number(durationInDays);
+      if (isNaN(numDur) || numDur <= 0) {
+        return res.status(400).json({ message: 'مدة الخطة يجب أن تكون أكبر من صفر' });
+      }
+      body.durationInDays = numDur;
+    }
+    if (subscriptionType === 'sessions') {
+      const numSessions = Number(sessionsLimit);
+      if (!sessionsLimit || isNaN(numSessions) || numSessions <= 0) {
+        return res.status(400).json({ message: 'عدد الحصص يجب أن يكون أكبر من صفر لخطط الحصص' });
+      }
+    }
+    if (shiftType && !['GIRLS', 'BOYS', 'BOTH'].includes(shiftType)) {
+      return res.status(400).json({ message: 'نوع الشفت غير صالح' });
+    }
+    body.price = numPrice;
     const plan = await SubscriptionPlan.create(body);
     res.status(201).json(plan);
   } catch (err: any) {
@@ -50,9 +72,29 @@ export const createPlan = async (req: Request, res: Response): Promise<any> => {
 
 export const updatePlan = async (req: Request, res: Response): Promise<any> => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ message: 'معرف غير صالح' });
+    }
     const body = { ...req.body };
     if (!body.durationInDays && body.durationMonths) {
       body.durationInDays = Number(body.durationMonths) * 30;
+    }
+    if (body.price !== undefined) {
+      const numPrice = Number(body.price);
+      if (isNaN(numPrice) || numPrice < 0) {
+        return res.status(400).json({ message: 'السعر يجب أن يكون رقماً موجباً أو صفراً' });
+      }
+      body.price = numPrice;
+    }
+    if (body.durationInDays !== undefined) {
+      const numDur = Number(body.durationInDays);
+      if (isNaN(numDur) || numDur <= 0) {
+        return res.status(400).json({ message: 'مدة الخطة يجب أن تكون أكبر من صفر' });
+      }
+      body.durationInDays = numDur;
+    }
+    if (body.shiftType && !['GIRLS', 'BOYS', 'BOTH'].includes(body.shiftType)) {
+      return res.status(400).json({ message: 'نوع الشفت غير صالح' });
     }
     const plan = await SubscriptionPlan.findByIdAndUpdate(req.params.id, body, { new: true });
     if (!plan) return res.status(404).json({ message: 'الخطة مش موجودة' });
@@ -63,6 +105,9 @@ export const updatePlan = async (req: Request, res: Response): Promise<any> => {
 };
 
 export const deletePlan = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ message: 'معرف غير صالح' });
+  }
   try {
     const plan = await SubscriptionPlan.findByIdAndUpdate(
       req.params.id,
@@ -155,6 +200,16 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       return res.status(400).json({ message: 'معرّف العضو والخطة مطلوبين' });
     }
 
+    if (!mongoose.Types.ObjectId.isValid(String(memberId)) || !mongoose.Types.ObjectId.isValid(String(planId))) {
+      return res.status(400).json({ message: 'معرف غير صالح' });
+    }
+
+    const normalizedPM = paymentMethod ? String(paymentMethod).toUpperCase() : 'CASH';
+    const VALID_PM = ['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE', 'OTHER'];
+    if (paymentMethod && !VALID_PM.includes(normalizedPM)) {
+      return res.status(400).json({ message: 'طريقة الدفع غير صالحة' });
+    }
+
     const [member, plan] = await Promise.all([
       Member.findById(memberId),
       SubscriptionPlan.findById(planId),
@@ -171,7 +226,7 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
     const totalAmount = customPricePaid !== undefined ? Number(customPricePaid) : plan.price;
     const paidAmount = customPaidAmount !== undefined ? Number(customPaidAmount) : plan.price;
 
-    if (totalAmount < 0 || paidAmount < 0) {
+    if (isNaN(totalAmount) || isNaN(paidAmount) || totalAmount < 0 || paidAmount < 0) {
       return res.status(400).json({ message: 'المبالغ المالية لا يمكن أن تكون سالبة' });
     }
 
@@ -199,7 +254,7 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       subscription.startDate = startDate;
       subscription.endDate = endDate;
       subscription.pricePaid = totalAmount;
-      subscription.paymentMethod = paymentMethod || 'CASH';
+      subscription.paymentMethod = normalizedPM;
       subscription.createdBy = (req as any).cashier.id || (req as any).cashier._id;
       subscription.notes = req.body.notes || '';
       subscription.subscriptionType = plan.subscriptionType || 'days';
@@ -216,7 +271,7 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
         startDate,
         endDate,
         pricePaid: totalAmount,
-        paymentMethod: paymentMethod || 'CASH',
+        paymentMethod: normalizedPM as any,
         createdBy: (req as any).cashier.id || (req as any).cashier._id,
         notes: req.body.notes || '',
         subscriptionType: plan.subscriptionType || 'days',
@@ -241,7 +296,7 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
       amount: totalAmount,
       paidAmount,
       remainingAmount,
-      paymentMethod: paymentMethod || 'CASH',
+      paymentMethod: normalizedPM as any,
       status: paymentStatus,
       paymentDate: startDate,
       createdBy: (req as any).cashier.id || (req as any).cashier._id,
@@ -258,7 +313,7 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
         shiftType: member.shiftType,
         subscriptionId: subscription._id,
         paymentId: payment._id,
-        paymentMethod: paymentMethod || 'CASH',
+        paymentMethod: normalizedPM as any,
         createdBy: (req as any).cashier.id || (req as any).cashier._id,
         notes: req.body.notes || '',
       });
@@ -287,6 +342,9 @@ export const createSubscription = async (req: Request, res: Response): Promise<a
 };
 
 export const updateSubscription = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ message: 'معرف غير صالح' });
+  }
   try {
     const subscription = await Subscription.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
@@ -302,6 +360,9 @@ export const updateSubscription = async (req: Request, res: Response): Promise<a
 };
 
 export const deleteSubscription = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ message: 'معرف غير صالح' });
+  }
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const sub = await Subscription.findById(req.params.id).populate('member');
@@ -325,9 +386,19 @@ export const deleteSubscription = async (req: Request, res: Response): Promise<a
 };
 
 export const freezeSubscription = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ message: 'معرف غير صالح' });
+  }
   try {
+    const cashier: AuthCashier = (req as any).cashier;
     const sub = await Subscription.findById(req.params.id).populate<{ member: any }>('member');
     if (!sub) return res.status(404).json({ message: 'الاشتراك مش موجود' });
+
+    // Shift IDOR check
+    if (sub.member && sub.member.shiftType && !canAccessShift(cashier, sub.member.shiftType)) {
+      return res.status(403).json({ message: 'هذا الاشتراك لا ينتمي لشفتك' });
+    }
+
     if (sub.status !== 'active') {
       return res.status(400).json({ message: 'يمكن فقط تجميد الاشتراكات النشطة' });
     }
@@ -354,9 +425,19 @@ export const freezeSubscription = async (req: Request, res: Response): Promise<a
 };
 
 export const unfreezeSubscription = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ message: 'معرف غير صالح' });
+  }
   try {
+    const cashier: AuthCashier = (req as any).cashier;
     const sub = await Subscription.findById(req.params.id).populate<{ member: any }>('member');
     if (!sub) return res.status(404).json({ message: 'الاشتراك مش موجود' });
+
+    // Shift IDOR check
+    if (sub.member && sub.member.shiftType && !canAccessShift(cashier, sub.member.shiftType)) {
+      return res.status(403).json({ message: 'هذا الاشتراك لا ينتمي لشفتك' });
+    }
+
     if (sub.status !== 'frozen') {
       return res.status(400).json({ message: 'الاشتراك ليس في حالة تجميد' });
     }

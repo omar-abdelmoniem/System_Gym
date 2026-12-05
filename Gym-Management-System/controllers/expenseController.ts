@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import Expense from '../models/Expense';
 import Transaction from '../models/Transaction';
 import { getShiftFilter, canAccessShift, AuthCashier } from '../middleware/auth';
@@ -13,13 +14,24 @@ export const createExpense = async (req: Request, res: Response): Promise<any> =
       return res.status(400).json({ success: false, message: 'اسم المصروف والمبلغ مطلوبان' });
     }
 
+    if (typeof title !== 'string' || !title.trim()) {
+      return res.status(400).json({ success: false, message: 'اسم المصروف لا يمكن أن يكون فارغاً' });
+    }
+
     const numAmount = Number(amount);
     if (isNaN(numAmount) || numAmount <= 0) {
       return res.status(400).json({ success: false, message: 'المبلغ يجب أن يكون رقماً موجباً' });
     }
 
+    if (date && isNaN(new Date(date).getTime())) {
+      return res.status(400).json({ success: false, message: 'صيغة التاريخ غير صالحة' });
+    }
+
     const expenseDate = date ? new Date(date) : new Date();
     const effectiveShift = cashier?.shiftType || (shiftType === 'GIRLS' || shiftType === 'BOYS' ? shiftType : undefined);
+    if (paymentMethod && !['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE', 'OTHER'].includes(String(paymentMethod).toUpperCase())) {
+      return res.status(400).json({ success: false, message: 'طريقة الدفع غير صالحة' });
+    }
     const effectivePaymentMethod = paymentMethod && ['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE', 'OTHER'].includes(paymentMethod.toUpperCase())
       ? paymentMethod.toUpperCase()
       : 'CASH';
@@ -102,6 +114,9 @@ export const deleteExpense = async (req: Request, res: Response): Promise<any> =
   try {
     const cashier = (req as any).cashier as AuthCashier;
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      return res.status(400).json({ success: false, message: 'معرف المصروف غير صالح' });
+    }
 
     const expense = await Expense.findById(id);
     if (!expense) {

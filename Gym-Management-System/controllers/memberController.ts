@@ -14,6 +14,10 @@ import { sendMemberQrWhatsApp as sendQrViaWhatsApp } from '../services/notificat
 
 // ─── Helper: verify a member belongs to the cashier's shift ───────────────────
 const assertShiftAccess = async (cashier: AuthCashier, memberId: any, res: Response): Promise<any | null> => {
+  if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+    res.status(400).json({ message: 'معرف غير صالح' });
+    return null;
+  }
   const member = await Member.findById(memberId);
   if (!member) {
     res.status(404).json({ message: 'العضو مش موجود' });
@@ -58,6 +62,9 @@ export const getMembers = async (req: Request, res: Response): Promise<any> => {
 
 // ─── GET /api/members/:id ─────────────────────────────────────────────────────
 export const getMemberById = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ message: 'معرف غير صالح' });
+  }
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const member = await Member.findById(req.params.id);
@@ -89,6 +96,7 @@ export const createMember = async (req: Request, res: Response): Promise<any> =>
 
     if (name.trim().length < 3) {
       return res.status(400).json({ message: 'الاسم يجب أن يكون مكون من 3 حروف على الأقل' });
+
     }
 
     const phoneRegex = /^01[0125]\d{8}$/;
@@ -114,7 +122,10 @@ export const createMember = async (req: Request, res: Response): Promise<any> =>
     }
 
     // Security: backend always sets shiftType from JWT — NEVER from request body
-    const assignedShiftType = cashier.shiftType || 'unassigned';
+    let assignedShiftType = cashier.shiftType || 'unassigned';
+    if (cashier.role === 'admin' && req.body.shiftType && ['BOYS', 'GIRLS'].includes(req.body.shiftType)) {
+      assignedShiftType = req.body.shiftType;
+    }
 
     // Strip shiftType from body (never trust client)
     const { shiftType: _ignored, ...safeBody } = req.body;
@@ -142,11 +153,17 @@ export const updateMember = async (req: Request, res: Response): Promise<any> =>
     const member = await assertShiftAccess(cashier, req.params.id, res);
     if (!member) return;
 
-    if (name && name.trim().length < 3) {
-      return res.status(400).json({ message: 'الاسم يجب أن يكون مكون من 3 حروف على الأقل' });
+    if (name !== undefined) {
+      if (typeof name !== 'string' || name.trim().length < 3) {
+        return res.status(400).json({ message: 'الاسم يجب أن يكون مكون من 3 حروف على الأقل' });
+  
+      }
     }
 
-    if (phone) {
+    if (phone !== undefined) {
+      if (typeof phone !== 'string' || phone.trim() === '') {
+        return res.status(400).json({ message: 'رقم الموبايل لا يمكن أن يكون فارغاً' });
+      }
       const phoneRegex = /^01[0125]\d{8}$/;
       if (!phoneRegex.test(phone.trim())) {
         return res.status(400).json({ message: 'رقم الموبايل غير صحيح. يجب أن يكون رقم مصري مكون من 11 رقم يبدأ بـ 01' });
@@ -384,6 +401,9 @@ export const getMemberProfile = async (req: Request, res: Response): Promise<any
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      return res.status(400).json({ success: false, message: 'معرف غير صالح' });
+    }
 
     const member = await Member.findById(id).select('-__v');
     if (!member) return res.status(404).json({ success: false, message: 'Member not found' });

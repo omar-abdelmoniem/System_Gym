@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import Cashier from '../models/Cashier';
@@ -78,6 +79,14 @@ export const register = async (req: Request, res: Response): Promise<any> => {
       return res.status(400).json({ message: 'الاسم واليوزرنيم والباسورد مطلوبين' });
     }
 
+    if (password.length < 4) {
+      return res.status(400).json({ message: 'كلمة المرور يجب أن تكون 4 أحرف على الأقل' });
+    }
+
+    if (role && !['admin', 'cashier', 'trainer'].includes(role)) {
+      return res.status(400).json({ message: 'نوع الحساب غير صالح' });
+    }
+
     const existing = await Cashier.findOne({ username: username.trim() });
     if (existing) return res.status(400).json({ message: 'اليوزرنيم ده مستخدم قبل كده' });
 
@@ -89,10 +98,14 @@ export const register = async (req: Request, res: Response): Promise<any> => {
         return res.status(403).json({ message: 'يرجى تسجيل الدخول أولاً لإضافة كاشير جديد' });
       }
       const token = authHeader.split(' ')[1];
+      let decoded: any;
       try {
-        jwt.verify(token, JWT_SECRET);
+        decoded = jwt.verify(token, JWT_SECRET);
       } catch {
         return res.status(401).json({ message: 'الجلسة منتهية، يرجى إعادة تسجيل الدخول' });
+      }
+      if (decoded.role !== 'admin') {
+        return res.status(403).json({ message: 'غير مصرح لك بإضافة مستخدمين جدد (للأدمن فقط)' });
       }
     }
 
@@ -141,7 +154,18 @@ export const getAllCashiers = async (req: Request, res: Response): Promise<any> 
 
 export const updateCashier = async (req: Request, res: Response): Promise<any> => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ message: 'معرف غير صالح' });
+    }
+
     const { name, role, active, password, shiftType } = req.body;
+    if (role && !['admin', 'cashier', 'trainer'].includes(role)) {
+      return res.status(400).json({ message: 'نوع الحساب غير صالح' });
+    }
+    if (password && password.length < 4) {
+      return res.status(400).json({ message: 'كلمة المرور يجب أن تكون 4 أحرف على الأقل' });
+    }
+
     const updates: any = {};
     if (name) updates.name = name;
     if (role) updates.role = role;

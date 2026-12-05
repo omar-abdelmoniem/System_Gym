@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import DietPlan from '../models/DietPlan';
 import Member from '../models/Member';
 import { sendNotification } from '../services/notification.service';
@@ -9,8 +10,17 @@ export const createDietPlan = async (req: Request, res: Response): Promise<any> 
     const cashier: AuthCashier = (req as any).cashier;
     const { memberId, planName, goal, calories, protein, carbs, fats, startDate, endDate, meals, notes } = req.body;
 
-    if (!memberId || !planName) {
-      return res.status(400).json({ success: false, message: 'Member and planName are required' });
+    if (!memberId || !planName || typeof planName !== 'string' || !planName.trim()) {
+      return res.status(400).json({ success: false, message: 'معرّف العضو واسم الخطة الغذائية مطلوبان' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ success: false, message: 'معرّف العضو غير صالح' });
+    }
+    if (calories !== undefined && (isNaN(Number(calories)) || Number(calories) < 0)) {
+      return res.status(400).json({ success: false, message: 'السعرات الحرارية غير صالحة' });
+    }
+    if ((startDate && isNaN(new Date(startDate).getTime())) || (endDate && isNaN(new Date(endDate).getTime()))) {
+      return res.status(400).json({ success: false, message: 'صيغة التاريخ غير صالحة' });
     }
 
     const member = await Member.findById(memberId);
@@ -53,6 +63,9 @@ export const getMemberDietPlans = async (req: Request, res: Response): Promise<a
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const { memberId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ success: false, message: 'معرّف العضو غير صالح' });
+    }
 
     const member = await Member.findById(memberId);
     if (!member) {
@@ -76,6 +89,9 @@ export const getMemberDietPlans = async (req: Request, res: Response): Promise<a
 export const getDietPlan = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرّف الخطة غير صالح' });
+    }
     const plan = await DietPlan.findById(req.params.id)
       .populate('member', 'name shiftType')
       .populate('trainer', 'name');
@@ -96,6 +112,9 @@ export const getDietPlan = async (req: Request, res: Response): Promise<any> => 
 export const updateDietPlan = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرّف الخطة غير صالح' });
+    }
     const existing = await DietPlan.findById(req.params.id).populate('member');
     if (!existing) return res.status(404).json({ success: false, message: 'Diet plan not found' });
 
@@ -114,6 +133,9 @@ export const updateDietPlan = async (req: Request, res: Response): Promise<any> 
 export const deleteDietPlan = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرّف الخطة غير صالح' });
+    }
     const existing = await DietPlan.findById(req.params.id).populate('member');
     if (!existing) return res.status(404).json({ success: false, message: 'Diet plan not found' });
 

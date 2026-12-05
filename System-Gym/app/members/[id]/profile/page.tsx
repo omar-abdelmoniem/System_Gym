@@ -4,15 +4,87 @@ import { useParams, useRouter } from 'next/navigation';
 import api from '../../../../lib/axios';
 import { useFastQuery } from '../../../../lib/swr';
 import ConfirmModal from '../../../../components/ConfirmModal';
+import TopHeader from '../../../../components/TopHeader';
 
+/* ───────────── small helpers ───────────── */
+const initials = (name: string) =>
+  name
+    ? name
+        .split(' ')
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase()
+    : '؟';
+
+const daysLeft = (endDate: string) => {
+  if (!endDate) return 0;
+  const diff = new Date(endDate).getTime() - Date.now();
+  return Math.ceil(diff / 86400000);
+};
+
+const fmtDate = (d: string) =>
+  d ? new Date(d).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+
+/* ───────────── stat card ───────────── */
+const StatCard = ({
+  icon,
+  label,
+  value,
+  color = '#6366f1',
+  sub,
+}: {
+  icon: string;
+  label: string;
+  value: string | number;
+  color?: string;
+  sub?: string;
+}) => (
+  <div
+    className="card-animate-in"
+    style={{
+      background: '#151622',
+      border: '1px solid rgba(255,255,255,0.07)',
+      borderRadius: 14,
+      padding: '18px 20px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 14,
+    }}
+  >
+    <div
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: 12,
+        background: `${color}22`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 20,
+        flexShrink: 0,
+      }}
+    >
+      {icon}
+    </div>
+    <div>
+      <div style={{ fontSize: 11, color: '#8c90a4', marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 20, fontWeight: 800, color }}>{value}</div>
+      {sub && <div style={{ fontSize: 11, color: '#8c90a4', marginTop: 1 }}>{sub}</div>}
+    </div>
+  </div>
+);
+
+/* ───────────── main component ───────────── */
 const MemberProfile = () => {
   const params = useParams();
   const id = params?.id;
   const router = useRouter();
 
-  const { data: profile, mutate: fetchProfile, isLoading } = useFastQuery(id ? `/members/${id}/profile` : null);
+  const { data: profile, mutate: fetchProfile, isLoading } = useFastQuery(
+    id ? `/members/${id}/profile` : null
+  );
 
-  // Pay remaining modal state
   const [payTarget, setPayTarget] = useState<any>(null);
   const [payAmount, setPayAmount] = useState('');
   const [payMethod, setPayMethod] = useState('CASH');
@@ -32,7 +104,6 @@ const MemberProfile = () => {
       setAlertMessage('يرجى إدخال مبلغ صحيح لا يتجاوز المتبقي');
       return;
     }
-
     setConfirmOpen(true);
   };
 
@@ -51,236 +122,648 @@ const MemberProfile = () => {
     }
   };
 
-  if (isLoading && !profile) return <div className="page">جاري التحميل...</div>;
-  if (!profile?.member) return <div className="page">العضو غير موجود</div>;
+  if (isLoading && !profile)
+    return (
+      <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+        <TopHeader title="ملف العضو" />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', fontSize: 16, color: '#8c90a4' }}>
+          جاري التحميل...
+        </div>
+      </div>
+    );
+
+  if (!profile?.member)
+    return (
+      <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+        <TopHeader title="ملف العضو" />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', fontSize: 16, color: '#ef4444' }}>
+          ⚠️ العضو غير موجود
+        </div>
+      </div>
+    );
 
   const { member, subscription, attendance, payments, workoutPlan, dietPlan } = profile;
-
-  const cardStyle = { background: 'var(--bg-card)', borderRadius: '12px', padding: '20px', marginBottom: '16px' };
-  const labelStyle = { color: 'var(--text-muted)', fontSize: '13px', marginBottom: '4px' };
-  const valueStyle = { fontSize: '16px', fontWeight: 'bold' };
+  const remaining = daysLeft(subscription?.endDate);
+  const isExpired = subscription?.status === 'expired';
+  const isFrozen = subscription?.status === 'frozen';
+  const statusColor = isExpired ? '#ef4444' : isFrozen ? '#f59e0b' : '#22c55e';
+  const statusLabel = isExpired ? 'منتهي' : isFrozen ? 'مجمد' : 'نشط';
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <button onClick={() => router.push('/members')} style={{ fontSize: '14px' }}>← رجوع للأعضاء</button>
-        <h1>ملف العضو</h1>
-      </div>
+    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+      <TopHeader title="ملف العضو" />
 
-      {/* Member Info */}
-      <div style={cardStyle}>
-        <h3 style={{ marginBottom: '16px', color: 'var(--primary)' }}>👤 بيانات العضو</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '16px' }}>
-          <div><div style={labelStyle}>الاسم</div><div style={valueStyle}>{member.name}</div></div>
-          <div><div style={labelStyle}>الموبايل</div><div style={valueStyle}>{member.phone}</div></div>
-          <div><div style={labelStyle}>النوع</div><div style={valueStyle}>{member.gender === 'male' ? 'ذكر' : 'أنثى'}</div></div>
-          <div><div style={labelStyle}>الإيميل</div><div style={valueStyle}>{member.email || '-'}</div></div>
-        </div>
-      </div>
+      <main style={{ padding: '28px 36px 60px', maxWidth: 1200, margin: '0 auto' }}>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-        {/* Subscription */}
-        <div style={cardStyle}>
-          <h3 style={{ marginBottom: '16px', color: 'var(--primary)' }}>📋 الاشتراك</h3>
-          {subscription ? (
-            <div>
-              {subscription.status === 'expired' && (
-                <div style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid var(--danger)', color: 'var(--danger)', borderRadius: '8px', padding: '10px', marginBottom: '12px', textAlign: 'center', fontWeight: 'bold', fontSize: '13px' }}>
-                  ⚠️ تنبيه: الاشتراك منتهي، الـ QR الخاص بالعضو غير صالح للدخول.
-                </div>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={valueStyle}>{subscription.plan?.name || 'اشتراك'}</span>
-                <span className={'badge ' + (subscription.status === 'active' ? 'badge-success' : subscription.status === 'frozen' ? 'badge-warning' : 'badge-danger')}>
-                  {subscription.status === 'active' ? 'نشط' : subscription.status === 'frozen' ? 'مجمد' : 'منتهي'}
+        {/* ── Back button ── */}
+        <button
+          onClick={() => router.push('/members')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            borderRadius: 8,
+            color: '#8c90a4',
+            padding: '7px 14px',
+            fontSize: 13,
+            marginBottom: 24,
+            cursor: 'pointer',
+          }}
+        >
+          ← رجوع للأعضاء
+        </button>
+
+        {/* ══════════════════════════════════
+            HERO CARD
+        ══════════════════════════════════ */}
+        <div
+          className="card-animate-in"
+          style={{
+            background: 'linear-gradient(135deg, #151622 0%, #1a1b2e 100%)',
+            border: '1px solid rgba(99,102,241,0.2)',
+            borderRadius: 20,
+            padding: '32px 36px',
+            marginBottom: 20,
+            position: 'relative',
+            overflow: 'hidden',
+            boxShadow: '0 0 60px rgba(99,102,241,0.08)',
+          }}
+        >
+          {/* glow blob */}
+          <div style={{
+            position: 'absolute', top: -60, right: -60,
+            width: 220, height: 220,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          }} />
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 28, flexWrap: 'wrap' }}>
+            {/* Avatar */}
+            <div style={{
+              width: 88,
+              height: 88,
+              borderRadius: '50%',
+              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 30,
+              fontWeight: 800,
+              color: '#fff',
+              flexShrink: 0,
+              boxShadow: '0 0 24px rgba(99,102,241,0.4)',
+            }}>
+              {initials(member.name)}
+            </div>
+
+            {/* Info */}
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 6 }}>
+                <h1 style={{ fontSize: 26, fontWeight: 800, color: '#fff', margin: 0 }}>{member.name}</h1>
+                <span style={{
+                  background: `${statusColor}22`,
+                  color: statusColor,
+                  border: `1px solid ${statusColor}55`,
+                  borderRadius: 20,
+                  padding: '3px 12px',
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}>
+                  {statusLabel}
                 </span>
               </div>
-              <div style={labelStyle}>من: {new Date(subscription.startDate).toLocaleDateString('ar-EG')} — إلى: {new Date(subscription.endDate).toLocaleDateString('ar-EG')}</div>
-              {subscription.subscriptionType === 'sessions' && (
-                <div style={{ marginTop: '10px', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.25)', borderRadius: '8px', padding: '10px 14px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '13px', color: '#93c5fd', fontWeight: 'bold' }}>🏋️ رصيد الحصص:</span>
-                    <span style={{ fontSize: '15px', fontWeight: 'bold', color: '#60a5fa' }}>
-                      {subscription.sessionsUsed || 0} / {subscription.sessionsLimit || 0} حصة
-                      <span style={{ fontSize: '12px', color: 'var(--text-muted)', marginRight: '6px' }}>
-                        ({Math.max(0, (subscription.sessionsLimit || 0) - (subscription.sessionsUsed || 0))} متبقي)
-                      </span>
-                    </span>
-                  </div>
-                </div>
-              )}
-              {profile.subscriptionPayment && (
-                <div style={{ marginTop: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '10px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '4px' }}>
-                    <span style={labelStyle}>إجمالي سعر الاشتراك:</span>
-                    <span style={valueStyle}>{profile.subscriptionPayment.amount} ج.م</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '4px' }}>
-                    <span style={labelStyle}>المبلغ المدفوع:</span>
-                    <span style={{ ...valueStyle, color: 'var(--success)' }}>{profile.subscriptionPayment.paidAmount} ج.م</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '4px' }}>
-                    <span style={labelStyle}>المبلغ المتبقي:</span>
-                    <span style={{ ...valueStyle, color: profile.subscriptionPayment.remainingAmount > 0 ? 'var(--warning)' : 'var(--text-muted)' }}>
-                      {profile.subscriptionPayment.remainingAmount} ج.م
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', marginTop: '6px' }}>
-                    <span style={labelStyle}>حالة الدفع:</span>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      <span className={'badge ' + (profile.subscriptionPayment.status === 'PAID' ? 'badge-success' : profile.subscriptionPayment.status === 'PARTIAL' ? 'badge-warning' : 'badge-danger')}>
-                        {profile.subscriptionPayment.status === 'PAID' ? 'مدفوع بالكامل' : profile.subscriptionPayment.status === 'PARTIAL' ? 'مدفوع جزئياً' : 'معلق'}
-                      </span>
-                      {(profile.subscriptionPayment.remainingAmount > 0 || profile.subscriptionPayment.status === 'PARTIAL' || profile.subscriptionPayment.status === 'PENDING') && (
-                        <button className="btn-small" onClick={() => handleOpenPayRemaining(profile.subscriptionPayment)}>
-                          💵 سداد المتبقي
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : <div style={{ color: 'var(--text-muted)' }}>لا يوجد اشتراك نشط</div>}
-        </div>
 
-        {/* Attendance */}
-        <div style={cardStyle}>
-          <h3 style={{ marginBottom: '16px', color: 'var(--primary)' }}>✅ الحضور</h3>
-          {subscription ? (
-            <div>
-              <div style={{ ...valueStyle, fontSize: '30px', color: 'var(--success)', marginBottom: '4px' }}>
-                {attendance?.currentSubscription !== undefined ? attendance.currentSubscription : (subscription.sessionsUsed || 0)}
-                {subscription.subscriptionType === 'sessions' && subscription.sessionsLimit > 0 ? (
-                  <span style={{ fontSize: '18px', color: 'var(--text-muted)' }}> / {subscription.sessionsLimit} حصة</span>
-                ) : (
-                  <span style={{ fontSize: '16px', color: 'var(--text-muted)' }}> يوم بالاشتراك الحالي</span>
+              <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 4 }}>
+                <span style={{ color: '#8c90a4', fontSize: 14 }}>
+                  📱 {member.phone || '—'}
+                </span>
+                <span style={{ color: '#8c90a4', fontSize: 14 }}>
+                  {member.gender === 'male' ? '♂ ذكر' : '♀ أنثى'}
+                </span>
+                {member.email && (
+                  <span style={{ color: '#8c90a4', fontSize: 14 }}>✉️ {member.email}</span>
                 )}
               </div>
-              <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                {attendance?.thisMonth || 0} يوم في هذا الشهر الميلادي
+
+              {subscription && (
+                <div style={{ marginTop: 10, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 13, color: '#8c90a4' }}>
+                    🗓 من: <strong style={{ color: '#fff' }}>{fmtDate(subscription.startDate)}</strong>
+                  </span>
+                  <span style={{ fontSize: 13, color: '#8c90a4' }}>
+                    حتى: <strong style={{ color: '#fff' }}>{fmtDate(subscription.endDate)}</strong>
+                  </span>
+                  <span style={{ fontSize: 13, color: '#8c90a4' }}>
+                    الباقة: <strong style={{ color: '#6366f1' }}>{subscription.plan?.name || '—'}</strong>
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Days left badge */}
+            {subscription && (
+              <div style={{ textAlign: 'center', flexShrink: 0 }}>
+                <div style={{
+                  fontSize: 42,
+                  fontWeight: 900,
+                  color: remaining <= 0 ? '#ef4444' : remaining <= 7 ? '#f59e0b' : '#22c55e',
+                  lineHeight: 1,
+                }}>
+                  {remaining <= 0 ? '0' : remaining}
+                </div>
+                <div style={{ fontSize: 12, color: '#8c90a4', marginTop: 4 }}>
+                  {remaining <= 0 ? 'الاشتراك منتهي' : 'يوم متبقي'}
+                </div>
               </div>
-            </div>
-          ) : (
-            <div style={{ ...valueStyle, fontSize: '30px', color: 'var(--success)', marginBottom: '4px' }}>
-              {attendance?.thisMonth || 0} <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>يوم هذا الشهر</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Attendance History */}
-      {attendance?.recent?.length > 0 && (
-        <div style={cardStyle}>
-          <h3 style={{ marginBottom: '12px' }}>سجل الحضور ({attendance.recent.length})</h3>
-          <div className="table-container">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>التاريخ</th>
-                  <th>الدخول</th>
-                  <th>الخروج</th>
-                  <th>الاشتراك</th>
-                  <th>الطريقة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {attendance.recent.map((a: any) => {
-                  const isCurrentSub = subscription?.startDate && new Date(a.checkInTime) >= new Date(subscription.startDate);
-                  return (
-                    <tr key={a._id} style={isCurrentSub ? { background: 'rgba(34, 197, 94, 0.05)' } : undefined}>
-                      <td>{a.date}</td>
-                      <td>{new Date(a.checkInTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</td>
-                      <td>{a.checkOutTime ? new Date(a.checkOutTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '-'}</td>
-                      <td>
-                        {isCurrentSub ? (
-                          <span className="badge badge-success" style={{ fontSize: '11px', padding: '3px 8px' }}>الاشتراك الحالي</span>
-                        ) : (
-                          <span className="badge" style={{ fontSize: '11px', padding: '3px 8px', background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-muted)' }}>اشتراك سابق</span>
-                        )}
-                      </td>
-                      <td>{a.method || 'QR'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            )}
           </div>
         </div>
-      )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-        {/* Payments */}
-        <div style={cardStyle}>
-          <h3 style={{ marginBottom: '16px', color: 'var(--primary)' }}>المدفوعات</h3>
-          <div style={{ display: 'flex', gap: '24px', marginBottom: '16px' }}>
-            <div><div style={labelStyle}>إجمالي المدفوع</div><div style={{ ...valueStyle, color: 'var(--success)' }}>{payments?.totalPaid?.toLocaleString() || 0} ج.م</div></div>
-            <div><div style={labelStyle}>المتبقي</div><div style={{ ...valueStyle, color: payments?.totalRemaining > 0 ? 'var(--warning)' : 'var(--text-muted)' }}>{payments?.totalRemaining?.toLocaleString() || 0} ج.م</div></div>
-          </div>
-          {payments?.history?.length > 0 && (
-            <div className="table-container">
-              <table className="data-table">
-                <thead><tr><th>المبلغ</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>إجراء</th></tr></thead>
-                <tbody>
-                  {payments.history.slice(0, 5).map((p: any) => (
-                    <tr key={p._id}>
-                      <td>{p.amount?.toLocaleString()} ج.م</td>
-                      <td>{p.paidAmount?.toLocaleString()} ج.م</td>
-                      <td style={{ color: p.remainingAmount > 0 ? 'var(--warning)' : 'var(--text-muted)' }}>{p.remainingAmount?.toLocaleString()} ج.م</td>
-                      <td><span className={'badge ' + (p.status === 'PAID' ? 'badge-success' : p.status === 'PARTIAL' ? 'badge-warning' : 'badge-danger')}>{p.status === 'PAID' ? 'مكتمل' : 'جزئي'}</span></td>
-                      <td>
-                        {p.remainingAmount > 0 || p.status === 'PARTIAL' || p.status === 'PENDING' ? (
-                          <button
-                            className="btn-small"
-                            onClick={() => handleOpenPayRemaining(p)}
+        {/* ══════════════════════════════════
+            STATS ROW (4 cards)
+        ══════════════════════════════════ */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: 14,
+          marginBottom: 20,
+        }}>
+          <StatCard
+            icon="📅"
+            label="حضور الاشتراك الحالي"
+            value={attendance?.currentSubscription ?? (subscription?.sessionsUsed ?? 0)}
+            sub={subscription?.subscriptionType === 'sessions' ? `من ${subscription.sessionsLimit} حصة` : 'يوم حضور'}
+            color="#6366f1"
+          />
+          <StatCard
+            icon="⏱"
+            label="هذا الشهر"
+            value={attendance?.thisMonth ?? 0}
+            sub="يوم في الشهر الحالي"
+            color="#00d4ff"
+          />
+          <StatCard
+            icon="💰"
+            label="إجمالي المدفوع"
+            value={`${(payments?.totalPaid ?? 0).toLocaleString()} ج.م`}
+            color="#22c55e"
+          />
+          <StatCard
+            icon="⚠️"
+            label="المبلغ المتبقي"
+            value={`${(payments?.totalRemaining ?? 0).toLocaleString()} ج.م`}
+            color={(payments?.totalRemaining ?? 0) > 0 ? '#f59e0b' : '#8c90a4'}
+          />
+        </div>
+
+        {/* ══════════════════════════════════
+            MAIN TWO-COLUMN LAYOUT
+        ══════════════════════════════════ */}
+        <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 20 }}>
+
+          {/* ─── LEFT COLUMN ─── */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+            {/* Subscription card */}
+            <div
+              className="card-animate-in"
+              style={{
+                background: '#151622',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: 16,
+                padding: 24,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <span style={{ fontSize: 18 }}>📋</span>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>الاشتراك</h3>
+              </div>
+
+              {subscription ? (
+                <>
+                  {isExpired && (
+                    <div style={{
+                      background: 'rgba(239,68,68,0.1)',
+                      border: '1px solid rgba(239,68,68,0.3)',
+                      borderRadius: 10,
+                      padding: '10px 14px',
+                      color: '#ef4444',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      marginBottom: 14,
+                    }}>
+                      ⚠️ الاشتراك منتهي — الـ QR غير صالح للدخول
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                    <span style={{ fontSize: 17, fontWeight: 700, color: '#fff' }}>
+                      {subscription.plan?.name || 'اشتراك'}
+                    </span>
+                    <span style={{
+                      background: `${statusColor}22`,
+                      color: statusColor,
+                      border: `1px solid ${statusColor}44`,
+                      borderRadius: 20,
+                      padding: '4px 14px',
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}>
+                      {statusLabel}
+                    </span>
+                  </div>
+
+                  {subscription.subscriptionType === 'sessions' && subscription.sessionsLimit > 0 && (
+                    <div style={{
+                      background: 'rgba(59,130,246,0.08)',
+                      border: '1px solid rgba(59,130,246,0.2)',
+                      borderRadius: 10,
+                      padding: '10px 14px',
+                      marginBottom: 14,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}>
+                      <span style={{ fontSize: 13, color: '#93c5fd', fontWeight: 600 }}>🏋️ رصيد الحصص:</span>
+                      <span style={{ fontSize: 15, fontWeight: 800, color: '#60a5fa' }}>
+                        {subscription.sessionsUsed || 0} / {subscription.sessionsLimit}
+                        <span style={{ fontSize: 11, color: '#8c90a4', marginRight: 6 }}>
+                          ({Math.max(0, subscription.sessionsLimit - (subscription.sessionsUsed || 0))} متبقي)
+                        </span>
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Payment summary */}
+                  {profile.subscriptionPayment && (
+                    <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 14 }}>
+                      {[
+                        { label: 'سعر الاشتراك', value: `${profile.subscriptionPayment.amount} ج.م`, color: '#fff' },
+                        { label: 'المبلغ المدفوع', value: `${profile.subscriptionPayment.paidAmount} ج.م`, color: '#22c55e' },
+                        { label: 'المبلغ المتبقي', value: `${profile.subscriptionPayment.remainingAmount} ج.م`, color: profile.subscriptionPayment.remainingAmount > 0 ? '#f59e0b' : '#8c90a4' },
+                      ].map(({ label, value, color }) => (
+                        <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                          <span style={{ fontSize: 13, color: '#8c90a4' }}>{label}</span>
+                          <span style={{ fontSize: 14, fontWeight: 700, color }}>{value}</span>
+                        </div>
+                      ))}
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                        <span style={{ fontSize: 13, color: '#8c90a4' }}>حالة الدفع</span>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                          <span style={{
+                            background: profile.subscriptionPayment.status === 'PAID' ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)',
+                            color: profile.subscriptionPayment.status === 'PAID' ? '#22c55e' : '#f59e0b',
+                            border: `1px solid ${profile.subscriptionPayment.status === 'PAID' ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.3)'}`,
+                            borderRadius: 20,
+                            padding: '3px 10px',
+                            fontSize: 11,
+                            fontWeight: 700,
+                          }}>
+                            {profile.subscriptionPayment.status === 'PAID' ? 'مدفوع بالكامل' : profile.subscriptionPayment.status === 'PARTIAL' ? 'مدفوع جزئياً' : 'معلق'}
+                          </span>
+                          {(profile.subscriptionPayment.remainingAmount > 0 || profile.subscriptionPayment.status !== 'PAID') && (
+                            <button
+                              onClick={() => handleOpenPayRemaining(profile.subscriptionPayment)}
+                              style={{
+                                background: 'rgba(34,197,94,0.15)',
+                                color: '#4ade80',
+                                border: '1px solid rgba(34,197,94,0.3)',
+                                borderRadius: 8,
+                                padding: '5px 12px',
+                                fontSize: 12,
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              💵 سداد المتبقي
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا يوجد اشتراك نشط</div>
+              )}
+            </div>
+
+            {/* Payment history */}
+            <div
+              className="card-animate-in"
+              style={{
+                background: '#151622',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: 16,
+                padding: 24,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <span style={{ fontSize: 18 }}>💳</span>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>سجل المدفوعات</h3>
+              </div>
+
+              {payments?.history?.length > 0 ? (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                        {['المبلغ', 'المدفوع', 'المتبقي', 'الحالة', 'إجراء'].map((h) => (
+                          <th key={h} style={{ padding: '8px 12px', color: '#8c90a4', fontWeight: 600, textAlign: 'right' }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {payments.history.slice(0, 6).map((p: any) => (
+                        <tr key={p._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+                          <td style={{ padding: '10px 12px', color: '#fff' }}>{p.amount?.toLocaleString()} ج.م</td>
+                          <td style={{ padding: '10px 12px', color: '#22c55e', fontWeight: 700 }}>{p.paidAmount?.toLocaleString()} ج.م</td>
+                          <td style={{ padding: '10px 12px', color: p.remainingAmount > 0 ? '#f59e0b' : '#8c90a4', fontWeight: 700 }}>
+                            {p.remainingAmount?.toLocaleString()} ج.م
+                          </td>
+                          <td style={{ padding: '10px 12px' }}>
+                            <span style={{
+                              background: p.status === 'PAID' ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)',
+                              color: p.status === 'PAID' ? '#22c55e' : '#f59e0b',
+                              border: `1px solid ${p.status === 'PAID' ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.3)'}`,
+                              borderRadius: 20,
+                              padding: '2px 8px',
+                              fontSize: 11,
+                              fontWeight: 700,
+                            }}>
+                              {p.status === 'PAID' ? 'مكتمل' : 'جزئي'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '10px 12px' }}>
+                            {(p.remainingAmount > 0 || p.status !== 'PAID') ? (
+                              <button
+                                onClick={() => handleOpenPayRemaining(p)}
+                                style={{
+                                  background: 'rgba(34,197,94,0.1)',
+                                  color: '#4ade80',
+                                  border: '1px solid rgba(34,197,94,0.25)',
+                                  borderRadius: 6,
+                                  padding: '4px 10px',
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                سداد
+                              </button>
+                            ) : (
+                              <span style={{ color: '#22c55e', fontSize: 14 }}>✓</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا توجد مدفوعات مسجلة</div>
+              )}
+            </div>
+
+            {/* Attendance history */}
+            {attendance?.recent?.length > 0 && (
+              <div
+                className="card-animate-in"
+                style={{
+                  background: '#151622',
+                  border: '1px solid rgba(255,255,255,0.07)',
+                  borderRadius: 16,
+                  padding: 24,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                  <span style={{ fontSize: 18 }}>✅</span>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>
+                    سجل الحضور ({attendance.recent.length})
+                  </h3>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                        {['التاريخ', 'الدخول', 'الخروج', 'الاشتراك', 'الطريقة'].map((h) => (
+                          <th key={h} style={{ padding: '8px 12px', color: '#8c90a4', fontWeight: 600, textAlign: 'right' }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {attendance.recent.map((a: any) => {
+                        const isCurrentSub =
+                          subscription?.startDate &&
+                          new Date(a.checkInTime) >= new Date(subscription.startDate);
+                        return (
+                          <tr
+                            key={a._id}
                             style={{
-                              background: 'linear-gradient(135deg, rgba(34,197,94,0.18), rgba(34,197,94,0.08))',
-                              color: '#4ade80',
-                              border: '1px solid rgba(34,197,94,0.35)',
-                              borderRadius: '6px',
-                              padding: '4px 10px',
-                              fontWeight: 600,
-                              cursor: 'pointer',
+                              borderBottom: '1px solid rgba(255,255,255,0.03)',
+                              background: isCurrentSub ? 'rgba(34,197,94,0.03)' : undefined,
                             }}
                           >
-                            سداد
-                          </button>
-                        ) : <span style={{ color: 'var(--success)', fontSize: '12px' }}>✓</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {(!payments?.history || payments.history.length === 0) && <div style={{ color: 'var(--text-muted)' }}>لا توجد مدفوعات</div>}
-        </div>
+                            <td style={{ padding: '10px 12px', color: '#fff' }}>{a.date}</td>
+                            <td style={{ padding: '10px 12px', color: '#8c90a4' }}>
+                              {new Date(a.checkInTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                            </td>
+                            <td style={{ padding: '10px 12px', color: '#8c90a4' }}>
+                              {a.checkOutTime
+                                ? new Date(a.checkOutTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                                : '—'}
+                            </td>
+                            <td style={{ padding: '10px 12px' }}>
+                              {isCurrentSub ? (
+                                <span style={{
+                                  background: 'rgba(34,197,94,0.15)',
+                                  color: '#22c55e',
+                                  border: '1px solid rgba(34,197,94,0.3)',
+                                  borderRadius: 20,
+                                  padding: '2px 8px',
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                }}>
+                                  الحالي
+                                </span>
+                              ) : (
+                                <span style={{
+                                  background: 'rgba(255,255,255,0.05)',
+                                  color: '#8c90a4',
+                                  border: '1px solid rgba(255,255,255,0.08)',
+                                  borderRadius: 20,
+                                  padding: '2px 8px',
+                                  fontSize: 11,
+                                }}>
+                                  سابق
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ padding: '10px 12px', color: '#8c90a4' }}>{a.method || 'QR'}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
 
-        {/* Workout & Diet */}
-        <div>
-          <div style={{ ...cardStyle, marginBottom: '16px' }}>
-            <h3 style={{ marginBottom: '12px', color: 'var(--primary)' }}>جدول التمرين</h3>
-            {workoutPlan ? (
-              <div>
-                <div style={valueStyle}>{workoutPlan.planName}</div>
-                <div style={labelStyle}>الهدف: {workoutPlan.goal || '-'} | المدة: {workoutPlan.duration || '-'} | الأيام: {workoutPlan.days?.length || 0}</div>
-                <span className={'badge ' + (workoutPlan.status === 'ACTIVE' ? 'badge-success' : 'badge-warning')} style={{ marginTop: '8px', display: 'inline-block' }}>{workoutPlan.status}</span>
+          {/* ─── RIGHT COLUMN ─── */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+            {/* Attendance summary card */}
+            <div
+              className="card-animate-in"
+              style={{
+                background: '#151622',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: 16,
+                padding: 24,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+                <span style={{ fontSize: 18 }}>📊</span>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>إحصائيات الحضور</h3>
               </div>
-            ) : <div style={{ color: 'var(--text-muted)' }}>لا يوجد جدول تمرين نشط</div>}
-          </div>
-          <div style={cardStyle}>
-            <h3 style={{ marginBottom: '12px', color: 'var(--primary)' }}>النظام الغذائي</h3>
-            {dietPlan ? (
-              <div>
-                <div style={valueStyle}>{dietPlan.planName}</div>
-                <div style={labelStyle}>الهدف: {dietPlan.goal || '-'} | السعرات: {dietPlan.calories || '-'}</div>
-                <div style={{ ...labelStyle, marginTop: '8px' }}>بروتين: {dietPlan.protein || '-'} | كربوهيدرات: {dietPlan.carbs || '-'} | دهون: {dietPlan.fats || '-'}</div>
-                <span className={'badge ' + (dietPlan.status === 'ACTIVE' ? 'badge-success' : 'badge-warning')} style={{ marginTop: '8px', display: 'inline-block' }}>{dietPlan.status}</span>
+
+              <div style={{ textAlign: 'center', marginBottom: 20 }}>
+                <div style={{ fontSize: 54, fontWeight: 900, color: '#22c55e', lineHeight: 1 }}>
+                  {attendance?.currentSubscription ?? (subscription?.sessionsUsed ?? 0)}
+                </div>
+                <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 6 }}>
+                  {subscription?.subscriptionType === 'sessions' && subscription.sessionsLimit > 0
+                    ? `من ${subscription.sessionsLimit} حصة`
+                    : 'يوم حضور بالاشتراك الحالي'}
+                </div>
               </div>
-            ) : <div style={{ color: 'var(--text-muted)' }}>لا يوجد نظام غذائي نشط</div>}
+
+              <div style={{
+                background: 'rgba(255,255,255,0.03)',
+                borderRadius: 10,
+                padding: '12px 16px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}>
+                <span style={{ fontSize: 13, color: '#8c90a4' }}>هذا الشهر</span>
+                <span style={{ fontSize: 16, fontWeight: 800, color: '#00d4ff' }}>
+                  {attendance?.thisMonth ?? 0} يوم
+                </span>
+              </div>
+            </div>
+
+            {/* Workout plan card */}
+            <div
+              className="card-animate-in"
+              style={{
+                background: '#151622',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: 16,
+                padding: 24,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <span style={{ fontSize: 18 }}>🏋️</span>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>جدول التمرين</h3>
+              </div>
+
+              {workoutPlan ? (
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 8 }}>
+                    {workoutPlan.planName}
+                  </div>
+                  {[
+                    { label: 'الهدف', value: workoutPlan.goal || '—' },
+                    { label: 'المدة', value: workoutPlan.duration || '—' },
+                    { label: 'أيام التمرين', value: `${workoutPlan.days?.length || 0} أيام` },
+                  ].map(({ label, value }) => (
+                    <div key={label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <span style={{ fontSize: 12, color: '#8c90a4' }}>{label}</span>
+                      <span style={{ fontSize: 12, color: '#fff', fontWeight: 600 }}>{value}</span>
+                    </div>
+                  ))}
+                  <span style={{
+                    display: 'inline-block',
+                    marginTop: 8,
+                    background: workoutPlan.status === 'ACTIVE' ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)',
+                    color: workoutPlan.status === 'ACTIVE' ? '#22c55e' : '#f59e0b',
+                    border: `1px solid ${workoutPlan.status === 'ACTIVE' ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.3)'}`,
+                    borderRadius: 20,
+                    padding: '3px 10px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}>
+                    {workoutPlan.status === 'ACTIVE' ? 'نشط' : workoutPlan.status}
+                  </span>
+                </div>
+              ) : (
+                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا يوجد جدول تمرين نشط</div>
+              )}
+            </div>
+
+            {/* Diet plan card */}
+            <div
+              className="card-animate-in"
+              style={{
+                background: '#151622',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: 16,
+                padding: 24,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <span style={{ fontSize: 18 }}>🥗</span>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>النظام الغذائي</h3>
+              </div>
+
+              {dietPlan ? (
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 8 }}>
+                    {dietPlan.planName}
+                  </div>
+                  {[
+                    { label: 'الهدف', value: dietPlan.goal || '—' },
+                    { label: 'السعرات', value: dietPlan.calories ? `${dietPlan.calories} سعرة` : '—' },
+                    { label: 'بروتين', value: dietPlan.protein || '—' },
+                    { label: 'كربوهيدرات', value: dietPlan.carbs || '—' },
+                    { label: 'دهون', value: dietPlan.fats || '—' },
+                  ].map(({ label, value }) => (
+                    <div key={label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <span style={{ fontSize: 12, color: '#8c90a4' }}>{label}</span>
+                      <span style={{ fontSize: 12, color: '#fff', fontWeight: 600 }}>{value}</span>
+                    </div>
+                  ))}
+                  <span style={{
+                    display: 'inline-block',
+                    marginTop: 8,
+                    background: dietPlan.status === 'ACTIVE' ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)',
+                    color: dietPlan.status === 'ACTIVE' ? '#22c55e' : '#f59e0b',
+                    border: `1px solid ${dietPlan.status === 'ACTIVE' ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.3)'}`,
+                    borderRadius: 20,
+                    padding: '3px 10px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}>
+                    {dietPlan.status === 'ACTIVE' ? 'نشط' : dietPlan.status}
+                  </span>
+                </div>
+              ) : (
+                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا يوجد نظام غذائي نشط</div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </main>
+
+      {/* ══════════════════════════════════
+          MODALS
+      ══════════════════════════════════ */}
 
       {/* Pay Remaining Modal */}
       {payTarget && (
@@ -294,21 +777,42 @@ const MemberProfile = () => {
           onConfirm={handleConfirmPay}
           onCancel={() => setPayTarget(null)}
         >
-          <div style={{ textAlign: 'right', marginTop: '12px' }}>
-            <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>المبلغ المراد سداده (ج.م)</label>
+          <div style={{ textAlign: 'right', marginTop: 12 }}>
+            <label style={{ display: 'block', marginBottom: 6, fontSize: 13, color: '#8c90a4' }}>
+              المبلغ المراد سداده (ج.م)
+            </label>
             <input
               type="number"
               min="1"
               max={payTarget.remainingAmount}
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#fff', marginBottom: '12px' }}
+              style={{
+                width: '100%',
+                padding: '10px',
+                borderRadius: 8,
+                background: '#181926',
+                border: '1px solid rgba(255,255,255,0.1)',
+                color: '#fff',
+                marginBottom: 12,
+                fontFamily: 'Cairo, sans-serif',
+              }}
             />
-            <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>طريقة الدفع</label>
+            <label style={{ display: 'block', marginBottom: 6, fontSize: 13, color: '#8c90a4' }}>
+              طريقة الدفع
+            </label>
             <select
               value={payMethod}
               onChange={(e) => setPayMethod(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#fff' }}
+              style={{
+                width: '100%',
+                padding: '10px',
+                borderRadius: 8,
+                background: '#181926',
+                border: '1px solid rgba(255,255,255,0.1)',
+                color: '#fff',
+                fontFamily: 'Cairo, sans-serif',
+              }}
             >
               <option value="CASH">كاش</option>
               <option value="CARD">بطاقة</option>
@@ -320,19 +824,25 @@ const MemberProfile = () => {
         </ConfirmModal>
       )}
 
-      {/* Confirmation Modal */}
+      {/* Confirm payment modal */}
       <ConfirmModal
         open={confirmOpen}
         type="success"
         title="تأكيد عملية السداد"
-        message={<span>هل أنت متأكد من سداد مبلغ بقيمة <strong className="confirm-highlight">{payAmount} ج.م</strong> لـ <strong className="confirm-highlight">{member?.name}</strong>؟</span>}
+        message={
+          <span>
+            هل أنت متأكد من سداد مبلغ بقيمة{' '}
+            <strong style={{ color: '#22c55e' }}>{payAmount} ج.م</strong> لـ{' '}
+            <strong style={{ color: '#6366f1' }}>{member?.name}</strong>؟
+          </span>
+        }
         confirmText="تأكيد ونقل المبلغ"
         cancelText="إلغاء"
         onConfirm={executePay}
         onCancel={() => setConfirmOpen(false)}
       />
 
-      {/* Alert Error Modal */}
+      {/* Error / Alert modal */}
       <ConfirmModal
         open={!!alertMessage}
         type="warning"

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { QRCodeCanvas } from 'qrcode.react';
 import api from '../../../../lib/axios';
-import { LOGO_BASE64 } from '../../../../lib/logoData';
+import BrandLogo from '../../../../components/BrandLogo';
 
 const PublicMemberQR = () => {
   const params = useParams();
@@ -41,15 +41,15 @@ const PublicMemberQR = () => {
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #070709 0%, #150d14 35%, #220b10 70%, #0a080c 100%)',
+        background: 'linear-gradient(135deg, #090a11 0%, #121324 50%, #0b0c16 100%)',
         color: '#fff',
         fontFamily: 'Cairo, sans-serif'
       }}>
         <div style={{
           width: '48px',
           height: '48px',
-          border: '4px solid rgba(255,87,70,0.2)',
-          borderTop: '4px solid #ff5746',
+          border: '4px solid rgba(99,102,241,0.2)',
+          borderTop: '4px solid #6366f1',
           borderRadius: '50%',
           animation: 'spin 0.8s linear infinite',
           marginBottom: '16px'
@@ -76,7 +76,7 @@ const PublicMemberQR = () => {
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #070709 0%, #150d14 35%, #220b10 70%, #0a080c 100%)',
+        background: 'linear-gradient(135deg, #090a11 0%, #121324 50%, #0b0c16 100%)',
         color: '#fff',
         fontFamily: 'Cairo, sans-serif',
         padding: '20px',
@@ -133,7 +133,7 @@ const PublicMemberQR = () => {
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #070709 0%, #150d14 35%, #220b10 70%, #0a080c 100%)',
+      background: 'linear-gradient(135deg, #090a11 0%, #121324 50%, #0b0c16 100%)',
       color: '#fff',
       fontFamily: 'Cairo, sans-serif',
       padding: '20px',
@@ -146,7 +146,7 @@ const PublicMemberQR = () => {
         width: '350px',
         height: '350px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(255,87,70,0.2) 0%, rgba(255,87,70,0) 70%)',
+        background: 'radial-gradient(circle, rgba(99,102,241,0.22) 0%, rgba(99,102,241,0) 70%)',
         top: '-80px',
         right: '-80px',
         pointerEvents: 'none'
@@ -156,7 +156,7 @@ const PublicMemberQR = () => {
         width: '300px',
         height: '300px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(255,87,70,0.15) 0%, rgba(255,87,70,0) 70%)',
+        background: 'radial-gradient(circle, rgba(0,212,255,0.14) 0%, rgba(0,212,255,0) 70%)',
         bottom: '-60px',
         left: '-60px',
         pointerEvents: 'none'
@@ -164,27 +164,28 @@ const PublicMemberQR = () => {
 
       {/* Main Glassmorphism Card */}
       <div style={{
-        background: 'linear-gradient(145deg, rgba(28,28,34,0.92) 0%, rgba(18,18,22,0.95) 100%)',
-        border: '1px solid rgba(255, 87, 70, 0.25)',
+        background: 'linear-gradient(145deg, rgba(25,27,42,0.94) 0%, rgba(15,16,26,0.96) 100%)',
+        border: '1px solid rgba(99, 102, 241, 0.28)',
         borderRadius: '24px',
         padding: '32px 20px',
         width: '100%',
         maxWidth: '380px',
         textAlign: 'center',
         backdropFilter: 'blur(20px)',
-        boxShadow: '0 30px 90px rgba(0,0,0,0.8), 0 0 50px rgba(255,87,70,0.12)',
+        boxShadow: '0 30px 90px rgba(0,0,0,0.8), 0 0 50px rgba(99,102,241,0.14)',
         position: 'relative',
         zIndex: 1
       }}>
         {/* Header Logo & Name */}
         <div style={{ marginBottom: '20px' }}>
-          <img
-            src={LOGO_BASE64}
-            alt="VACUUM GYM"
-            style={{ height: '52px', margin: '0 auto 12px', display: 'block', filter: 'drop-shadow(0 4px 12px rgba(255,87,70,0.4))' }}
-          />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px', filter: 'drop-shadow(0 6px 16px rgba(99,102,241,0.4))' }}>
+            <BrandLogo size={54} />
+          </div>
+          <div style={{ fontSize: '12px', fontWeight: '800', color: '#818cf8', letterSpacing: '1px', marginBottom: '10px' }}>
+            Gym Management System
+          </div>
           <h2 style={{ fontSize: '24px', fontWeight: '900', margin: '0 0 6px 0', letterSpacing: '0.5px' }}>{member.name}</h2>
-          
+
           <div style={{
             display: 'inline-block',
             padding: '6px 16px',
@@ -213,10 +214,10 @@ const PublicMemberQR = () => {
               overflow: 'hidden'
             }}>
               {/* Corner highlights */}
-              <span style={{ position: 'absolute', top: 0, right: 0, width: '22px', height: '22px', borderTop: '4px solid #ff5746', borderRight: '4px solid #ff5746', borderRadius: '0 12px 0 0' }} />
-              <span style={{ position: 'absolute', top: 0, left: 0, width: '22px', height: '22px', borderTop: '4px solid #ff5746', borderLeft: '4px solid #ff5746', borderRadius: '12px 0 0 0' }} />
-              <span style={{ position: 'absolute', bottom: 0, right: 0, width: '22px', height: '22px', borderBottom: '4px solid #ff5746', borderRight: '4px solid #ff5746', borderRadius: '0 0 12px 0' }} />
-              <span style={{ position: 'absolute', bottom: 0, left: 0, width: '22px', height: '22px', borderBottom: '4px solid #ff5746', borderLeft: '4px solid #ff5746', borderRadius: '0 0 0 12px' }} />
+              <span style={{ position: 'absolute', top: 0, right: 0, width: '22px', height: '22px', borderTop: '4px solid #6366f1', borderRight: '4px solid #6366f1', borderRadius: '0 12px 0 0' }} />
+              <span style={{ position: 'absolute', top: 0, left: 0, width: '22px', height: '22px', borderTop: '4px solid #6366f1', borderLeft: '4px solid #6366f1', borderRadius: '12px 0 0 0' }} />
+              <span style={{ position: 'absolute', bottom: 0, right: 0, width: '22px', height: '22px', borderBottom: '4px solid #00d4ff', borderRight: '4px solid #00d4ff', borderRadius: '0 0 12px 0' }} />
+              <span style={{ position: 'absolute', bottom: 0, left: 0, width: '22px', height: '22px', borderBottom: '4px solid #00d4ff', borderLeft: '4px solid #00d4ff', borderRadius: '0 0 0 12px' }} />
 
               <QRCodeCanvas
                 value={member.qrToken}
@@ -303,11 +304,11 @@ const PublicMemberQR = () => {
         )}
 
         {/* Refresh button */}
-        <button 
+        <button
           onClick={fetchMemberQR}
           style={{
             width: '100%',
-            background: 'linear-gradient(135deg, #ff5746 0%, #e04b3c 100%)',
+            background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
             color: '#fff',
             border: 'none',
             borderRadius: '12px',
@@ -317,7 +318,7 @@ const PublicMemberQR = () => {
             fontFamily: 'Cairo, sans-serif',
             cursor: 'pointer',
             marginBottom: '16px',
-            boxShadow: '0 8px 24px rgba(255,87,70,0.35)',
+            boxShadow: '0 8px 24px rgba(99,102,241,0.35)',
             transition: 'all 0.2s'
           }}
         >
@@ -326,12 +327,12 @@ const PublicMemberQR = () => {
 
         {/* Usage Instructions Box */}
         <div style={{
-          background: 'rgba(255, 87, 70, 0.06)',
-          border: '1px dashed rgba(255, 87, 70, 0.3)',
+          background: 'rgba(99, 102, 241, 0.08)',
+          border: '1px dashed rgba(99, 102, 241, 0.35)',
           borderRadius: '12px',
           padding: '12px 16px',
           fontSize: '12px',
-          color: '#ffa89e',
+          color: '#c7d2fe',
           lineHeight: '1.8',
           textAlign: 'right'
         }}>

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
-import { LOGO_BASE64 } from '../../lib/logoData';
+import BrandLogo from '../../components/BrandLogo';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -42,11 +42,11 @@ const Login = () => {
           <div className="login-logo-ring" />
           <div className="login-logo-ring-2" />
           <div className="login-logo-icon">
-            <img src={LOGO_BASE64} alt="VACUUM GYM" style={{ width: '84px', height: '84px', objectFit: 'contain' }} />
+            <BrandLogo size={84} />
           </div>
         </div>
 
-        <div className="login-gym-name">VACUUM GYM</div>
+        <div className="login-gym-name">Gym Management System</div>
         <div className="login-subtitle">نظام إدارة الجيم — تسجيل دخول</div>
 
         {error && <div className="error-msg">{error}</div>}
@@ -86,7 +86,9 @@ const Login = () => {
           ) : 'ENTER'}
         </button>
 
-        <div style={{ marginTop: '24px', fontSize: '11px', color: '#2a2a3a', letterSpacing: '1px' }}>VACUUM GYM MANAGEMENT SYSTEM v2.0</div>
+        <div style={{ marginTop: '24px', fontSize: '11px', color: '#4a4d66', letterSpacing: '1px' }}>
+          GYM MANAGEMENT SYSTEM v2.4
+        </div>
       </form>
     </div>
   );

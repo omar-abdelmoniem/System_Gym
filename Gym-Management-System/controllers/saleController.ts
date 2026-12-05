@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import Sale from '../models/Sale';
 import Product from '../models/Product';
 import Transaction from '../models/Transaction';
@@ -10,8 +11,11 @@ export const createSale = async (req: Request, res: Response): Promise<any> => {
     const cashier: AuthCashier = (req as any).cashier;
     const { items, paymentMethod, memberId, notes, shiftType, discount = 0 } = req.body;
 
-    if (!items || items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ message: 'لازم منتج واحد على الأقل' });
+    }
+    if (memberId && !mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ message: 'معرّف العضو غير صالح' });
     }
 
     let assignedShiftType: 'GIRLS' | 'BOYS' = 'BOYS';
@@ -21,40 +25,61 @@ export const createSale = async (req: Request, res: Response): Promise<any> => {
       assignedShiftType = cashier.shiftType;
     }
 
+    const numDiscount = Number(discount);
+    if (isNaN(numDiscount) || numDiscount < 0) {
+      return res.status(400).json({ message: 'الخصم يجب أن يكون رقماً موجباً أو صفراً' });
+    }
+
+    // --- Validation pass: check ALL items before touching DB ---
     let subtotal = 0;
-    const saleItems = [];
+    const resolvedItems: { product: any; quantity: number }[] = [];
+    const productCache = new Map<string, any>();
+    const requestedTotals = new Map<string, number>();
 
     for (const item of items) {
-      if (!item.productId || !item.quantity || item.quantity < 1) {
-        return res.status(400).json({ message: 'بيانات المنتج غلط' });
+      const qty = Number(item.quantity);
+      if (!item.productId || !mongoose.Types.ObjectId.isValid(item.productId) || !Number.isInteger(qty) || qty < 1) {
+        return res.status(400).json({ message: 'بيانات المنتج أو الكمية غير صحيحة' });
       }
 
-      const product = await Product.findById(item.productId);
+      const pid = String(item.productId);
+      let product = productCache.get(pid);
       if (!product) {
-        return res.status(404).json({ message: `منتج مش موجود: ${item.productId}` });
+        product = await Product.findById(pid);
+        if (!product) {
+          return res.status(404).json({ message: `منتج مش موجود: ${pid}` });
+        }
+        if (!product.active) {
+          return res.status(400).json({ message: `المنتج ده مش متاح: ${product.name}` });
+        }
+        productCache.set(pid, product);
       }
-      if (!product.active) {
-        return res.status(400).json({ message: `المنتج ده مش متاح: ${product.name}` });
-      }
-      if (product.stock < item.quantity) {
+
+      const newTotalReq = (requestedTotals.get(pid) || 0) + qty;
+      if (product.stock < newTotalReq) {
         return res.status(400).json({
           message: `الكمية مش كفاية من: ${product.name} (متاح: ${product.stock})`,
         });
       }
-
-      product.stock -= item.quantity;
-      await product.save();
-
-      saleItems.push({
-        product: product._id,
-        name: product.name,
-        price: product.price,
-        quantity: item.quantity,
-      });
-      subtotal += product.price * item.quantity;
+      requestedTotals.set(pid, newTotalReq);
+      resolvedItems.push({ product, quantity: qty });
+      subtotal += product.price * qty;
     }
 
-    const safeDiscount = Math.max(0, Math.min(subtotal, Number(discount) || 0));
+    // --- Mutation pass: now safely deduct stock ---
+    for (const [pid, totalQty] of requestedTotals.entries()) {
+      const product = productCache.get(pid);
+      product.stock -= totalQty;
+      await product.save();
+    }
+    const saleItems = resolvedItems.map(({ product, quantity }) => ({
+      product: product._id,
+      name: product.name,
+      price: product.price,
+      quantity,
+    }));
+
+    const safeDiscount = Math.max(0, Math.min(subtotal, numDiscount));
     const total = Math.max(0, subtotal - safeDiscount);
 
     const sale = await Sale.create({
@@ -143,12 +168,19 @@ export const getSales = async (req: Request, res: Response): Promise<any> => {
 
 export const getSaleById = async (req: Request, res: Response): Promise<any> => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ message: 'معرف عملية البيع غير صالح' });
+    }
+    const cashier: AuthCashier = (req as any).cashier;
     const sale = await Sale.findById(req.params.id)
       .populate('cashier', 'name')
       .populate('member', 'name')
       .populate('items.product', 'name category price barcode');
 
     if (!sale) return res.status(404).json({ message: 'عملية البيع مش موجودة' });
+    if (sale.shiftType && !canAccessShift(cashier, sale.shiftType)) {
+      return res.status(403).json({ message: 'ليس لديك صلاحية للوصول لمبيعات هذا الشفت' });
+    }
     res.json(sale);
   } catch (err: any) {
     res.status(500).json({ message: err.message });
@@ -157,6 +189,9 @@ export const getSaleById = async (req: Request, res: Response): Promise<any> => 
 
 export const deleteSale = async (req: Request, res: Response): Promise<any> => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرف عملية البيع غير صالح' });
+    }
     const cashier: AuthCashier = (req as any).cashier;
     const sale = await Sale.findById(req.params.id);
 

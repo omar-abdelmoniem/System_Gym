@@ -2,15 +2,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
-import { 
-  XMarkIcon, 
-  CheckCircleIcon, 
+import {
+  XMarkIcon,
+  CheckCircleIcon,
   PrinterIcon,
   SparklesIcon,
   CurrencyDollarIcon,
   UserIcon,
   PhoneIcon,
-  BanknotesIcon
+  BanknotesIcon,
+  BoltIcon,
 } from '@heroicons/react/24/outline';
 
 interface SingleVisitModalProps {
@@ -62,9 +63,19 @@ export default function SingleVisitModal({
     }
   }, [open, defaultAmount, cashier]);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const currentShift = cashier?.role === 'admin' ? adminShift : (cashier?.shiftType || 'BOYS');
+  const isGirls = currentShift === 'GIRLS';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,246 +131,320 @@ export default function SingleVisitModal({
     window.print();
   };
 
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    height: '44px',
+    padding: '0 14px',
+    borderRadius: '10px',
+    background: '#11121d',
+    border: '1px solid rgba(255, 255, 255, 0.09)',
+    color: '#f3f4f6',
+    fontSize: '14px',
+    fontFamily: 'Cairo, sans-serif',
+    outline: 'none',
+    boxSizing: 'border-box',
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontSize: '12.5px',
+    fontWeight: 700,
+    color: '#9ca3af',
+    marginBottom: '7px',
+  };
+
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(6px)',
-      zIndex: 9999,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '16px',
-      direction: 'rtl'
-    }}>
-      <div style={{
-        background: 'var(--bg-card, #1a1a24)',
-        border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-        borderRadius: '20px',
-        width: '100%',
-        maxWidth: '480px',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-        overflow: 'hidden',
-        position: 'relative',
-        animation: 'fadeIn 0.2s ease-out'
-      }}>
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(6, 7, 12, 0.78)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+        zIndex: 9999,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '16px',
+        direction: 'rtl',
+        animation: 'overlayFadeIn 0.2s ease-out forwards',
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: '#151622',
+          border: '1px solid rgba(99, 102, 241, 0.22)',
+          borderRadius: '20px',
+          width: '100%',
+          maxWidth: '470px',
+          maxHeight: '92vh',
+          overflowY: 'auto',
+          boxShadow: '0 32px 80px rgba(0, 0, 0, 0.78), 0 0 40px rgba(99, 102, 241, 0.1)',
+          position: 'relative',
+          animation: 'modalSlideIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+        }}
+      >
+        {/* Top Accent Strip */}
+        <div
+          style={{
+            height: '3px',
+            background: 'linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #00d4ff 100%)',
+          }}
+        />
+
         {/* Header */}
-        <div style={{
-          padding: '20px 24px',
-          borderBottom: '1px solid var(--border-color, rgba(255,255,255,0.08))',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'rgba(255,255,255,0.02)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff'
-            }}>
-              <SparklesIcon style={{ width: '22px', height: '22px' }} />
+        <div
+          style={{
+            padding: '18px 22px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            background: 'rgba(255, 255, 255, 0.015)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                background: successData
+                  ? 'linear-gradient(135deg, #22c55e, #16a34a)'
+                  : 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+                flexShrink: 0,
+                boxShadow: successData
+                  ? '0 6px 18px rgba(34, 197, 94, 0.35)'
+                  : '0 6px 18px rgba(99, 102, 241, 0.35)',
+              }}
+            >
+              {successData ? (
+                <CheckCircleIcon style={{ width: '22px', height: '22px' }} />
+              ) : (
+                <BoltIcon style={{ width: '21px', height: '21px' }} />
+              )}
             </div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#fff' }}>
+            <div style={{ textAlign: 'right' }}>
+              <h3 style={{ margin: 0, fontSize: '16.5px', fontWeight: 800, color: '#ffffff', lineHeight: 1.3 }}>
                 {successData ? 'إيصال الحصة الفردية' : 'تسجيل حصة فردية / Day Pass'}
               </h3>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted, #9ca3af)', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: '#8c90a4', marginTop: '2px' }}>
                 {successData ? 'تم تسجيل الدخول والدفع بنجاح' : 'دخول سريع بدون اشتراك أو QR كود'}
               </div>
             </div>
           </div>
+
           <button
+            type="button"
             onClick={onClose}
+            aria-label="إغلاق"
             style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--text-muted, #9ca3af)',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              color: '#8c90a4',
               cursor: 'pointer',
-              padding: '6px',
-              borderRadius: '8px'
+              width: '32px',
+              height: '32px',
+              borderRadius: '9px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
             }}
           >
-            <XMarkIcon style={{ width: '22px', height: '22px' }} />
+            <XMarkIcon style={{ width: '18px', height: '18px' }} />
           </button>
         </div>
 
         {/* Content */}
-        <div style={{ padding: '24px' }}>
+        <div style={{ padding: '20px 22px 22px' }}>
           {errorMsg && (
-            <div style={{
-              padding: '12px 16px',
-              background: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.25)',
-              color: '#ef4444',
-              borderRadius: '10px',
-              marginBottom: '16px',
-              fontSize: '13px',
-              fontWeight: 'bold',
-              textAlign: 'right'
-            }}>
+            <div
+              style={{
+                padding: '11px 14px',
+                background: 'rgba(239, 68, 68, 0.12)',
+                border: '1px solid rgba(239, 68, 68, 0.28)',
+                color: '#f87171',
+                borderRadius: '10px',
+                marginBottom: '16px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                textAlign: 'right',
+              }}
+            >
               ⚠️ {errorMsg}
             </div>
           )}
 
           {!successData ? (
-            /* Fast Form */
             <form onSubmit={handleSubmit}>
-              {/* Shift Badge & Info */}
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 14px',
-                background: currentShift === 'GIRLS' ? 'rgba(236, 72, 153, 0.1)' : 'rgba(59, 130, 246, 0.1)',
-                border: `1px solid ${currentShift === 'GIRLS' ? 'rgba(236, 72, 153, 0.25)' : 'rgba(59, 130, 246, 0.25)'}`,
-                borderRadius: '12px',
-                marginBottom: '18px'
-              }}>
-                <span style={{ fontSize: '13px', color: 'var(--text-muted, #9ca3af)' }}>
-                  الشفت الحالي:
+              {/* Shift Selector / Display */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  padding: '10px 14px',
+                  background: isGirls ? 'rgba(236, 72, 153, 0.08)' : 'rgba(99, 102, 241, 0.08)',
+                  border: `1px solid ${isGirls ? 'rgba(236, 72, 153, 0.25)' : 'rgba(99, 102, 241, 0.25)'}`,
+                  borderRadius: '12px',
+                  marginBottom: '18px',
+                }}
+              >
+                <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#9ca3af', whiteSpace: 'nowrap' }}>
+                  الشفت الحالي
                 </span>
+
                 {cashier?.role === 'admin' ? (
-                  <select
-                    value={adminShift}
-                    onChange={(e) => setAdminShift(e.target.value as any)}
+                  <div
                     style={{
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      background: 'var(--bg-input, #252533)',
-                      border: '1px solid var(--border-color, #444)',
-                      color: '#fff',
-                      fontSize: '12px',
-                      fontWeight: 'bold'
+                      display: 'flex',
+                      background: '#0e0f18',
+                      borderRadius: '9px',
+                      padding: '3px',
+                      border: '1px solid rgba(255, 255, 255, 0.07)',
+                      gap: '4px',
                     }}
                   >
-                    <option value="BOYS">🏋️‍♂️ شفت الشباب (BOYS)</option>
-                    <option value="GIRLS">🌸 شفت البنات (GIRLS)</option>
-                  </select>
+                    <button
+                      type="button"
+                      onClick={() => setAdminShift('BOYS')}
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: '7px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        background: adminShift === 'BOYS' ? '#2563eb' : 'transparent',
+                        color: adminShift === 'BOYS' ? '#ffffff' : '#8c90a4',
+                        border: 'none',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      🏋️‍♂️ الشباب · BOYS
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAdminShift('GIRLS')}
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: '7px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        background: adminShift === 'GIRLS' ? '#db2777' : 'transparent',
+                        color: adminShift === 'GIRLS' ? '#ffffff' : '#8c90a4',
+                        border: 'none',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      🌸 البنات · GIRLS
+                    </button>
+                  </div>
                 ) : (
-                  <span style={{
-                    fontWeight: 'bold',
-                    fontSize: '13px',
-                    color: currentShift === 'GIRLS' ? '#ec4899' : '#3b82f6'
-                  }}>
-                    {currentShift === 'GIRLS' ? '🌸 شفت البنات' : '🏋️‍♂️ شفت الشباب'}
+                  <span
+                    style={{
+                      fontWeight: 800,
+                      fontSize: '12.5px',
+                      padding: '4px 12px',
+                      borderRadius: '8px',
+                      background: isGirls ? 'rgba(236, 72, 153, 0.16)' : 'rgba(59, 130, 246, 0.16)',
+                      color: isGirls ? '#f472b6' : '#60a5fa',
+                    }}
+                  >
+                    {isGirls ? '🌸 شفت البنات' : '🏋️‍♂️ شفت الشباب'}
                   </span>
                 )}
               </div>
 
               {/* Name Field */}
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted, #9ca3af)', marginBottom: '6px' }}>
-                  <UserIcon style={{ width: '16px' }} />
-                  الاسم <span style={{ color: '#ef4444' }}>*</span>
+              <div style={{ marginBottom: '15px' }}>
+                <label style={labelStyle}>
+                  <UserIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                  <span>الاسم</span>
+                  <span style={{ color: '#ef4444' }}>*</span>
                 </label>
                 <input
                   ref={nameInputRef}
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="اسم اللاعب أو الزائر"
+                  placeholder="أدخل اسم اللاعب أو الزائر"
                   required
-                  style={{
-                    width: '100%',
-                    padding: '12px 14px',
-                    borderRadius: '10px',
-                    background: 'var(--bg-input, #252533)',
-                    border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-                    color: '#fff',
-                    fontSize: '14px',
-                    outline: 'none',
-                    boxSizing: 'border-box'
-                  }}
+                  style={inputStyle}
                 />
               </div>
 
               {/* Session / Class Name Field */}
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted, #9ca3af)', marginBottom: '6px' }}>
-                  <SparklesIcon style={{ width: '16px' }} />
-                  اسم / نوع الحصة
+              <div style={{ marginBottom: '15px' }}>
+                <label style={labelStyle}>
+                  <SparklesIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                  <span>اسم / نوع الحصة</span>
                 </label>
                 <input
                   type="text"
                   value={sessionName}
                   onChange={(e) => setSessionName(e.target.value)}
                   placeholder="مثال: حديد، كارديو، كلاسات، زومبا..."
-                  style={{
-                    width: '100%',
-                    padding: '10px 14px',
-                    borderRadius: '10px',
-                    background: 'var(--bg-input, #252533)',
-                    border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-                    color: '#fff',
-                    fontSize: '14px',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                    marginBottom: '8px'
-                  }}
+                  style={{ ...inputStyle, marginBottom: '9px' }}
                 />
                 {/* Quick selection pills */}
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {quickSessions.map((qs) => (
-                    <button
-                      key={qs}
-                      type="button"
-                      onClick={() => setSessionName(qs)}
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        border: '1px solid',
-                        borderColor: sessionName === qs ? '#f59e0b' : 'rgba(255,255,255,0.1)',
-                        background: sessionName === qs ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255,255,255,0.04)',
-                        color: sessionName === qs ? '#f59e0b' : 'var(--text-muted, #9ca3af)',
-                        fontSize: '11px',
-                        cursor: 'pointer',
-                        fontWeight: sessionName === qs ? 'bold' : 'normal'
-                      }}
-                    >
-                      {qs}
-                    </button>
-                  ))}
+                  {quickSessions.map((qs) => {
+                    const active = sessionName === qs;
+                    return (
+                      <button
+                        key={qs}
+                        type="button"
+                        onClick={() => setSessionName(qs)}
+                        style={{
+                          padding: '5px 11px',
+                          borderRadius: '8px',
+                          border: `1px solid ${active ? '#6366f1' : 'rgba(255,255,255,0.08)'}`,
+                          background: active ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.03)',
+                          color: active ? '#a5b4fc' : '#8c90a4',
+                          fontSize: '11.5px',
+                          fontWeight: active ? 800 : 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {qs}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Phone Field */}
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted, #9ca3af)', marginBottom: '6px' }}>
-                  <PhoneIcon style={{ width: '16px' }} />
-                  رقم الموبايل <span style={{ fontSize: '11px', color: 'var(--text-muted, #6b7280)' }}>(اختياري)</span>
+              <div style={{ marginBottom: '15px' }}>
+                <label style={labelStyle}>
+                  <PhoneIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                  <span>رقم الموبايل</span>
+                  <span style={{ fontSize: '11px', fontWeight: 500, color: '#6b7280' }}>(اختياري)</span>
                 </label>
                 <input
-                  type="text"
+                  type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="01xxxxxxxxx (اختياري)"
-                  style={{
-                    width: '100%',
-                    padding: '12px 14px',
-                    borderRadius: '10px',
-                    background: 'var(--bg-input, #252533)',
-                    border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-                    color: '#fff',
-                    fontSize: '14px',
-                    outline: 'none',
-                    boxSizing: 'border-box'
-                  }}
+                  placeholder="010xxxxxxxx"
+                  style={{ ...inputStyle, direction: 'ltr', textAlign: 'right' }}
                 />
               </div>
 
-              {/* Amount and Payment Method in one row */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+              {/* Amount and Payment Method in one aligned row */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '18px' }}>
                 <div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted, #9ca3af)', marginBottom: '6px' }}>
-                    <CurrencyDollarIcon style={{ width: '16px' }} />
-                    المبلغ (ج.م) <span style={{ color: '#ef4444' }}>*</span>
+                  <label style={labelStyle}>
+                    <CurrencyDollarIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                    <span>المبلغ (ج.م)</span>
+                    <span style={{ color: '#ef4444' }}>*</span>
                   </label>
                   <input
                     type="number"
@@ -368,39 +453,23 @@ export default function SingleVisitModal({
                     min="1"
                     required
                     style={{
-                      width: '100%',
-                      padding: '12px 14px',
-                      borderRadius: '10px',
-                      background: 'var(--bg-input, #252533)',
-                      border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-                      color: '#fff',
+                      ...inputStyle,
                       fontSize: '15px',
-                      fontWeight: 'bold',
-                      outline: 'none',
-                      boxSizing: 'border-box'
+                      fontWeight: 800,
+                      color: '#4ade80',
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted, #9ca3af)', marginBottom: '6px' }}>
-                    <BanknotesIcon style={{ width: '16px' }} />
-                    طريقة الدفع
+                  <label style={labelStyle}>
+                    <BanknotesIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                    <span>طريقة الدفع</span>
                   </label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as any)}
-                    style={{
-                      width: '100%',
-                      padding: '12px 14px',
-                      borderRadius: '10px',
-                      background: 'var(--bg-input, #252533)',
-                      border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-                      color: '#fff',
-                      fontSize: '14px',
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ ...inputStyle, padding: '0 10px', cursor: 'pointer' }}
                   >
                     <option value="CASH">💵 كاش (Cash)</option>
                     <option value="CARD">💳 بطاقة (Card)</option>
@@ -411,39 +480,44 @@ export default function SingleVisitModal({
               </div>
 
               {/* Submit Buttons */}
-              <div style={{ display: 'flex', gap: '10px', marginTop: '24px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
                 <button
                   type="submit"
                   disabled={loading}
                   style={{
                     flex: 2,
-                    padding: '14px',
+                    height: '46px',
                     borderRadius: '12px',
-                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
                     border: 'none',
-                    color: '#fff',
-                    fontWeight: 'bold',
-                    fontSize: '15px',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '14px',
                     cursor: loading ? 'not-allowed' : 'pointer',
-                    boxShadow: '0 4px 15px rgba(245, 158, 11, 0.3)',
-                    transition: 'all 0.2s',
-                    opacity: loading ? 0.7 : 1
+                    boxShadow: '0 6px 20px rgba(99, 102, 241, 0.35)',
+                    opacity: loading ? 0.7 : 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '7px',
                   }}
                 >
-                  {loading ? 'جاري التسجيل...' : '⚡ تأكيد الدفع والتسجيل'}
+                  <BoltIcon style={{ width: '17px', height: '17px' }} />
+                  <span>{loading ? 'جاري التسجيل...' : 'تأكيد الدفع والتسجيل'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
                   style={{
                     flex: 1,
-                    padding: '14px',
+                    height: '46px',
                     borderRadius: '12px',
-                    background: 'var(--bg-input, #252533)',
-                    border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-                    color: 'var(--text-muted, #9ca3af)',
-                    fontSize: '14px',
-                    cursor: 'pointer'
+                    background: 'rgba(255, 255, 255, 0.04)',
+                    border: '1px solid rgba(255, 255, 255, 0.09)',
+                    color: '#9ca3af',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
                   }}
                 >
                   إلغاء
@@ -453,75 +527,90 @@ export default function SingleVisitModal({
           ) : (
             /* Receipt / Success View */
             <div>
-              <div style={{
-                textAlign: 'center',
-                padding: '16px 0 20px',
-                borderBottom: '1px dashed var(--border-color, rgba(255,255,255,0.15))'
-              }}>
-                <CheckCircleIcon style={{ width: '56px', height: '56px', color: '#22c55e', margin: '0 auto 8px' }} />
-                <h4 style={{ margin: 0, fontSize: '18px', color: '#fff', fontWeight: 'bold' }}>
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '8px 0 18px',
+                  borderBottom: '1px dashed rgba(255, 255, 255, 0.12)',
+                }}
+              >
+                <CheckCircleIcon style={{ width: '54px', height: '54px', color: '#22c55e', margin: '0 auto 8px' }} />
+                <h4 style={{ margin: 0, fontSize: '17px', color: '#ffffff', fontWeight: 800 }}>
                   تم تسجيل الحصة الفردية بنجاح!
                 </h4>
-                <div style={{ fontSize: '13px', color: 'var(--text-muted, #9ca3af)', marginTop: '4px' }}>
-                  سجلت كعملية دخل وحضور مباشر في شفت {successData.shiftType === 'GIRLS' ? 'البنات' : 'الشباب'}
+                <div style={{ fontSize: '12.5px', color: '#8c90a4', marginTop: '4px' }}>
+                  سُجّلت كعملية دخل وحضور مباشر في شفت {successData.shiftType === 'GIRLS' ? 'البنات' : 'الشباب'}
                 </div>
               </div>
 
               {/* Printable Receipt Card */}
-              <div id="single-visit-receipt" style={{
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid var(--border-color, rgba(255,255,255,0.08))',
-                borderRadius: '14px',
-                padding: '18px',
-                margin: '18px 0',
-                fontSize: '13px'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ color: 'var(--text-muted, #9ca3af)' }}>العميل / الزائر:</span>
-                  <strong style={{ color: '#fff', fontSize: '14px' }}>{successData.name}</strong>
+              <div
+                id="single-visit-receipt"
+                style={{
+                  background: '#11121d',
+                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  borderRadius: '14px',
+                  padding: '16px 18px',
+                  margin: '16px 0',
+                  fontSize: '13px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#8c90a4' }}>العميل / الزائر:</span>
+                  <strong style={{ color: '#ffffff', fontSize: '14px' }}>{successData.name}</strong>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ color: 'var(--text-muted, #9ca3af)' }}>نوع / اسم الحصة:</span>
-                  <strong style={{ color: '#f59e0b', fontSize: '14px' }}>{successData.sessionName || 'حصة عامة'}</strong>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#8c90a4' }}>نوع / اسم الحصة:</span>
+                  <strong style={{ color: '#818cf8', fontSize: '13.5px' }}>{successData.sessionName || 'حصة عامة'}</strong>
                 </div>
 
                 {successData.phone && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <span style={{ color: 'var(--text-muted, #9ca3af)' }}>الموبايل:</span>
-                    <span style={{ color: '#fff' }}>{successData.phone}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ color: '#8c90a4' }}>الموبايل:</span>
+                    <span style={{ color: '#ffffff', direction: 'ltr' }}>{successData.phone}</span>
                   </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ color: 'var(--text-muted, #9ca3af)' }}>المبلغ المدفوع:</span>
-                  <strong style={{ color: '#22c55e', fontSize: '16px' }}>{successData.amount} ج.م</strong>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#8c90a4' }}>المبلغ المدفوع:</span>
+                  <strong style={{ color: '#4ade80', fontSize: '16px' }}>{successData.amount} ج.م</strong>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ color: 'var(--text-muted, #9ca3af)' }}>طريقة الدفع:</span>
-                  <span style={{ color: '#fff' }}>
-                    {successData.paymentMethod === 'CASH' ? 'كاش (Cash)' : successData.paymentMethod === 'CARD' ? 'بطاقة (Card)' : successData.paymentMethod}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#8c90a4' }}>طريقة الدفع:</span>
+                  <span style={{ color: '#ffffff' }}>
+                    {successData.paymentMethod === 'CASH'
+                      ? 'كاش (Cash)'
+                      : successData.paymentMethod === 'CARD'
+                      ? 'بطاقة (Card)'
+                      : successData.paymentMethod}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ color: 'var(--text-muted, #9ca3af)' }}>الشفت:</span>
-                  <span style={{ color: successData.shiftType === 'GIRLS' ? '#ec4899' : '#3b82f6', fontWeight: 'bold' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#8c90a4' }}>الشفت:</span>
+                  <span style={{ color: successData.shiftType === 'GIRLS' ? '#f472b6' : '#60a5fa', fontWeight: 700 }}>
                     {successData.shiftType === 'GIRLS' ? '🌸 بنات' : '🏋️‍♂️ شباب'}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ color: 'var(--text-muted, #9ca3af)' }}>التوقيت:</span>
-                  <span style={{ color: '#fff' }}>
-                    {new Date(successData.visitedAt || successData.createdAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#8c90a4' }}>التوقيت:</span>
+                  <span style={{ color: '#ffffff' }}>
+                    {new Date(successData.visitedAt || successData.createdAt).toLocaleTimeString('ar-EG', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted, #9ca3af)' }}>الكاشير:</span>
-                  <span style={{ color: '#fff' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#8c90a4' }}>الكاشير:</span>
+                  <span style={{ color: '#ffffff' }}>
                     {successData.createdBy?.name || cashier?.name || 'الكاشير'}
                   </span>
                 </div>
@@ -534,20 +623,20 @@ export default function SingleVisitModal({
                   onClick={handlePrint}
                   style={{
                     flex: 1,
-                    padding: '12px',
+                    height: '44px',
                     borderRadius: '10px',
-                    background: 'var(--bg-input, #252533)',
-                    border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
-                    color: '#fff',
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    color: '#ffffff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '6px',
                     fontSize: '13px',
-                    cursor: 'pointer'
+                    cursor: 'pointer',
                   }}
                 >
-                  <PrinterIcon style={{ width: '18px' }} />
+                  <PrinterIcon style={{ width: '18px', height: '18px' }} />
                   طباعة الإيصال
                 </button>
                 <button
@@ -555,14 +644,15 @@ export default function SingleVisitModal({
                   onClick={onClose}
                   style={{
                     flex: 1,
-                    padding: '12px',
+                    height: '44px',
                     borderRadius: '10px',
-                    background: 'var(--primary, #3b82f6)',
+                    background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
                     border: 'none',
-                    color: '#fff',
-                    fontWeight: 'bold',
+                    color: '#ffffff',
+                    fontWeight: 800,
                     fontSize: '14px',
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 16px rgba(99, 102, 241, 0.3)',
                   }}
                 >
                   تم الانتهاء

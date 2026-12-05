@@ -329,12 +329,12 @@ async function seedDemoData() {
 
   // 7. Demo Products & Store Sales
   const productSpecs = [
-    { name: 'واي بروتين أيزوليت 1 كجم', category: 'بروتين', price: 850, costPrice: 650, stock: 14 },
-    { name: 'كرياتين مونوهيدرات 300 جم', category: 'كرياتين', price: 620, costPrice: 450, stock: 18 },
-    { name: 'لوح بروتين شوكولاتة', category: 'بروتين بار', price: 65, costPrice: 40, stock: 36 },
-    { name: 'شيك بروتين بارد', category: 'شيك بروتين', price: 55, costPrice: 30, stock: 25 },
-    { name: 'شيكر رياضي احترافي', category: 'شيكر', price: 120, costPrice: 70, stock: 20 },
-    { name: 'تيشيرت تدريب رياضي', category: 'ملابس رياضية', price: 320, costPrice: 200, stock: 12 },
+    { name: 'واي بروتين أيزوليت 1 كجم', category: 'بروتين', price: 850, costPrice: 650, stock: 14, image: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=400&q=80' },
+    { name: 'كرياتين مونوهيدرات 300 جم', category: 'كرياتين', price: 620, costPrice: 450, stock: 18, image: 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=400&q=80' },
+    { name: 'لوح بروتين شوكولاتة', category: 'بروتين بار', price: 65, costPrice: 40, stock: 36, image: 'https://images.unsplash.com/photo-1622484212850-eb596d769edc?w=400&q=80' },
+    { name: 'شيك بروتين بارد', category: 'شيك بروتين', price: 55, costPrice: 30, stock: 25, image: 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=400&q=80' },
+    { name: 'شيكر رياضي احترافي', category: 'شيكر', price: 120, costPrice: 70, stock: 20, image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=400&q=80' },
+    { name: 'تيشيرت تدريب رياضي', category: 'ملابس رياضية', price: 320, costPrice: 200, stock: 12, image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80' },
   ] as const;
 
   const createdProducts: any[] = [];

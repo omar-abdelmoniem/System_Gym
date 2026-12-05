@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import WorkoutPlan from '../models/WorkoutPlan';
 import Member from '../models/Member';
 import { sendNotification } from '../services/notification.service';
@@ -9,8 +10,14 @@ export const createWorkoutPlan = async (req: Request, res: Response): Promise<an
     const cashier: AuthCashier = (req as any).cashier;
     const { memberId, planName, goal, duration, startDate, endDate, days, notes } = req.body;
     
-    if (!memberId || !planName || !days) {
-      return res.status(400).json({ success: false, message: 'Member, planName, and days are required' });
+    if (!memberId || !planName || typeof planName !== 'string' || !planName.trim() || !Array.isArray(days) || days.length === 0) {
+      return res.status(400).json({ success: false, message: 'بيانات الخطة التدريبية غير مكتملة' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ success: false, message: 'معرّف العضو غير صالح' });
+    }
+    if ((startDate && isNaN(new Date(startDate).getTime())) || (endDate && isNaN(new Date(endDate).getTime()))) {
+      return res.status(400).json({ success: false, message: 'صيغة التاريخ غير صالحة' });
     }
 
     const member = await Member.findById(memberId);
@@ -51,6 +58,9 @@ export const getMemberWorkoutPlans = async (req: Request, res: Response): Promis
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const { memberId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ success: false, message: 'معرّف العضو غير صالح' });
+    }
 
     const member = await Member.findById(memberId);
     if (!member) {
@@ -74,6 +84,9 @@ export const getMemberWorkoutPlans = async (req: Request, res: Response): Promis
 export const getWorkoutPlan = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرّف الخطة غير صالح' });
+    }
     const plan = await WorkoutPlan.findById(req.params.id)
       .populate('member', 'name shiftType')
       .populate('trainer', 'name');
@@ -94,6 +107,9 @@ export const getWorkoutPlan = async (req: Request, res: Response): Promise<any> 
 export const updateWorkoutPlan = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرّف الخطة غير صالح' });
+    }
     const existing = await WorkoutPlan.findById(req.params.id).populate('member');
     if (!existing) return res.status(404).json({ success: false, message: 'Workout plan not found' });
 
@@ -112,6 +128,9 @@ export const updateWorkoutPlan = async (req: Request, res: Response): Promise<an
 export const deleteWorkoutPlan = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرّف الخطة غير صالح' });
+    }
     const existing = await WorkoutPlan.findById(req.params.id).populate('member');
     if (!existing) return res.status(404).json({ success: false, message: 'Workout plan not found' });
 
@@ -131,6 +150,9 @@ export const deleteWorkoutPlan = async (req: Request, res: Response): Promise<an
 export const completeWorkoutPlan = async (req: Request, res: Response): Promise<any> => {
   try {
     const cashier: AuthCashier = (req as any).cashier;
+    if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+      return res.status(400).json({ success: false, message: 'معرّف الخطة غير صالح' });
+    }
     const existing = await WorkoutPlan.findById(req.params.id).populate('member');
     if (!existing) return res.status(404).json({ success: false, message: 'Workout plan not found' });
 

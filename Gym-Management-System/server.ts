@@ -22,8 +22,10 @@ import dietRoutes          from './routes/dietRoutes';
 import coachRoutes         from './routes/coachRoutes';
 import transactionRoutes   from './routes/transactionRoutes';
 import singleVisitRoutes   from './routes/singleVisitRoutes';
+import aiRoutes            from './routes/aiRoutes';
 
 const app: Application = express();
+app.set('trust proxy', 1); // Required behind Render/reverse proxies for express-rate-limit
 
 connectDB();
 
@@ -54,6 +56,7 @@ app.use('/api/diet-plans',    dietRoutes);
 app.use('/api/coaches',       coachRoutes);
 app.use('/api/transactions',  transactionRoutes);
 app.use('/api/single-visits', singleVisitRoutes);
+app.use('/api/ai',            aiRoutes);
 
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   console.error(err.stack);

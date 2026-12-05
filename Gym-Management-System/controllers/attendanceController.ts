@@ -263,6 +263,7 @@ export const checkIn = async (req: Request, res: Response): Promise<any> => {
     const cashier: AuthCashier = (req as any).cashier;
     const { memberId } = req.body;
     if (!memberId) return res.status(400).json({ message: 'معرّف العضو مطلوب' });
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) return res.status(400).json({ message: 'معرّف العضو غير صالح' });
 
     const member = await Member.findById(memberId);
     if (!member) return res.status(404).json({ message: 'العضو مش موجود' });
@@ -374,11 +375,21 @@ export const checkIn = async (req: Request, res: Response): Promise<any> => {
 
 export const checkOut = async (req: Request, res: Response): Promise<any> => {
   try {
+    const cashier: AuthCashier = (req as any).cashier;
     const today = todayString();
     const memberId = req.body.memberId || req.params.memberId;
     
     if (!memberId) {
       return res.status(400).json({ success: false, message: 'Missing memberId' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ success: false, message: 'معرّف العضو غير صالح' });
+    }
+
+    // Shift IDOR check
+    const member = await Member.findById(memberId);
+    if (member && !canAccessShift(cashier, member.shiftType)) {
+      return res.status(403).json({ success: false, message: 'هذا العضو لا ينتمي لشفتك' });
     }
 
     const record = await Attendance.findOne({
@@ -493,8 +504,18 @@ export const getAttendance = async (req: Request, res: Response): Promise<any> =
 
 export const getMemberHistory = async (req: Request, res: Response): Promise<any> => {
   try {
+    const cashier: AuthCashier = (req as any).cashier;
     const { memberId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ success: false, message: 'معرّف العضو غير صالح' });
+    }
     const limit = Number(req.query.limit) || 30;
+
+    // Shift IDOR check
+    const member = await Member.findById(memberId);
+    if (member && !canAccessShift(cashier, member.shiftType)) {
+      return res.status(403).json({ success: false, message: 'هذا العضو لا ينتمي لشفتك' });
+    }
 
     const records = await Attendance.find({ member: memberId })
       .sort({ checkInTime: -1 })
@@ -718,6 +739,9 @@ export const deleteAttendance = async (req: Request, res: Response): Promise<any
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      return res.status(400).json({ success: false, message: 'معرّف السجل غير صالح' });
+    }
 
     const record = await Attendance.findById(id).populate('member');
     if (!record) {
@@ -736,6 +760,8 @@ export const deleteAttendance = async (req: Request, res: Response): Promise<any
         sub.sessionsUsed = Math.max(0, sub.sessionsUsed - 1);
         if (sub.status === 'expired' && sub.sessionsUsed < sub.sessionsLimit) {
           sub.status = 'active';
+          member.isQrActive = true;
+          await member.save();
         }
         await sub.save();
       }

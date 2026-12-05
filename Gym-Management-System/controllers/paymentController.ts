@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import Payment from '../models/Payment';
 import Subscription from '../models/Subscription';
 import Member from '../models/Member';
@@ -21,11 +22,27 @@ export const createPayment = async (req: Request, res: Response): Promise<any> =
     if (!memberId || amount === undefined || paidAmount === undefined) {
       return res.status(400).json({ success: false, message: 'البيانات المطلوبة ناقصة' });
     }
-    if (amount < 0 || paidAmount < 0) {
+    const numAmount = Number(amount);
+    const numPaid = Number(paidAmount);
+    if (isNaN(numAmount) || isNaN(numPaid)) {
+      return res.status(400).json({ success: false, message: 'المبالغ يجب أن تكون أرقام صحيحة' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(String(memberId))) {
+      return res.status(400).json({ success: false, message: 'معرف العضو غير صالح' });
+    }
+    if (subscriptionId && !mongoose.Types.ObjectId.isValid(subscriptionId)) {
+      return res.status(400).json({ success: false, message: 'معرف الاشتراك غير صالح' });
+    }
+    if (numAmount <= 0 || numPaid < 0) {
       return res.status(400).json({ success: false, message: 'المبالغ المالية لا يمكن أن تكون سالبة' });
     }
-    if (paidAmount > amount) {
+    if (numPaid > numAmount) {
       return res.status(400).json({ success: false, message: 'المبلغ المدفوع أكبر من المبلغ الإجمالي' });
+    }
+    const normalizedPM = (paymentMethod ? String(paymentMethod).toUpperCase() : 'CASH') as any;
+    const VALID_PAYMENT_METHODS = ['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE', 'OTHER'];
+    if (paymentMethod && !VALID_PAYMENT_METHODS.includes(normalizedPM)) {
+      return res.status(400).json({ success: false, message: 'طريقة الدفع غير صالحة' });
     }
 
     const member = await Member.findById(memberId);
@@ -42,34 +59,34 @@ export const createPayment = async (req: Request, res: Response): Promise<any> =
       if (!sub) return res.status(404).json({ success: false, message: 'الاشتراك غير موجود' });
     }
 
-    const remainingAmount = amount - paidAmount;
+    const remainingAmount = numAmount - numPaid;
     let status = 'PAID';
-    if (remainingAmount > 0 && paidAmount > 0) status = 'PARTIAL';
-    else if (paidAmount === 0) status = 'PENDING';
+    if (remainingAmount > 0 && numPaid > 0) status = 'PARTIAL';
+    else if (numPaid === 0) status = 'PENDING';
 
     const payment = await Payment.create({
       member: memberId,
       subscription: subscriptionId,
-      amount,
-      paymentMethod,
+      amount: numAmount,
+      paymentMethod: normalizedPM,
       status,
-      paidAmount,
+      paidAmount: numPaid,
       remainingAmount,
       notes,
       createdBy: (req as any).cashier.id || (req as any).cashier._id,
     });
 
-    if (paidAmount > 0) {
+    if (numPaid > 0) {
       await Transaction.create({
         type: 'income',
         category: subscriptionId ? 'subscription' : 'other',
-        amount: paidAmount,
+        amount: numPaid,
         date: new Date(),
         memberId,
         shiftType: member.shiftType,
         subscriptionId: subscriptionId || undefined,
         paymentId: payment._id,
-        paymentMethod,
+        paymentMethod: normalizedPM,
         createdBy: (req as any).cashier.id || (req as any).cashier._id,
         notes,
       });
@@ -87,9 +104,17 @@ export const payRemaining = async (req: Request, res: Response): Promise<any> =>
     const cashier: AuthCashier = (req as any).cashier;
     const { amountPaid, paymentMethod } = req.body;
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      return res.status(400).json({ success: false, message: 'معرف الدفعة غير صالح' });
+    }
 
-    if (!amountPaid || amountPaid <= 0) {
-      return res.status(400).json({ success: false, message: 'مبلغ الدفع يجب أن يكون أكبر من الصفر' });
+    const numAmountPaid = Number(amountPaid);
+    if (!amountPaid || isNaN(numAmountPaid) || numAmountPaid <= 0) {
+      return res.status(400).json({ success: false, message: 'مبلغ الدفع يجب أن يكون رقماً أكبر من الصفر' });
+    }
+    const normalizedPM = (paymentMethod ? String(paymentMethod).toUpperCase() : undefined) as any;
+    if (normalizedPM && !['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE', 'OTHER'].includes(normalizedPM)) {
+      return res.status(400).json({ success: false, message: 'طريقة الدفع غير صالحة' });
     }
 
     const payment = await Payment.findById(id).populate('member');
@@ -102,27 +127,31 @@ export const payRemaining = async (req: Request, res: Response): Promise<any> =>
       return res.status(403).json({ success: false, message: 'هذا العضو لا ينتمي لشفتك' });
     }
 
-    if (amountPaid > payment.remainingAmount) {
+    if (payment.status === 'PAID' || payment.remainingAmount <= 0) {
+      return res.status(400).json({ success: false, message: 'الدفعة مسددة بالكامل بالفعل' });
+    }
+
+    if (numAmountPaid > payment.remainingAmount) {
       return res.status(400).json({ success: false, message: 'المبلغ المدفوع أكبر من المتبقي' });
     }
 
-    payment.paidAmount += amountPaid;
-    payment.remainingAmount -= payment.remainingAmount < amountPaid ? payment.remainingAmount : amountPaid;
+    payment.paidAmount = Number(payment.paidAmount) + numAmountPaid;
+    payment.remainingAmount = Number(payment.remainingAmount) < numAmountPaid ? 0 : Number(payment.remainingAmount) - numAmountPaid;
     payment.status = payment.remainingAmount === 0 ? 'PAID' : 'PARTIAL';
     payment.paymentDate = new Date();
-    if (paymentMethod) payment.paymentMethod = paymentMethod;
+    if (normalizedPM) payment.paymentMethod = normalizedPM;
     await payment.save();
 
     await Transaction.create({
       type: 'income',
       category: payment.subscription ? 'subscription' : 'other',
-      amount: amountPaid,
+      amount: numAmountPaid,
       date: new Date(),
       memberId: payment.member,
       shiftType: member?.shiftType,
       subscriptionId: payment.subscription || undefined,
       paymentId: payment._id,
-      paymentMethod: paymentMethod || payment.paymentMethod,
+      paymentMethod: normalizedPM || payment.paymentMethod,
       createdBy: (req as any).cashier.id || (req as any).cashier._id,
       notes: 'سداد جزء متبقي من الدفعة',
     });

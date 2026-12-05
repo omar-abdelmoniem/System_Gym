@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useFastQuery, prefetchData } from '../lib/swr';
+import BrandLogo from './BrandLogo';
 import {
   Squares2X2Icon,
   UsersIcon,
@@ -18,6 +19,7 @@ import {
   UserGroupIcon,
   AcademicCapIcon,
   ReceiptRefundIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 
 const Sidebar = () => {
@@ -47,6 +49,7 @@ const Sidebar = () => {
     { href: '/cashier',       icon: <ShoppingCartIcon />,          label: 'المتجر والكاشير', prefetchUrls: ['/products', '/sales'] },
     { href: '/cashier-users', icon: <UserGroupIcon />,             label: 'حسابات الكاشير', prefetchUrls: ['/auth/cashiers'] },
     { href: '/reports',       icon: <ChartBarSquareIcon />,        label: 'التقارير',      prefetchUrls: ['/reports/monthly', '/reports/daily'] },
+    { href: '/ai-assistant',  icon: <SparklesIcon />,              label: 'المساعد الذكي', prefetchUrls: ['/ai/churn-risk', '/ai/peak-hours'] },
   ];
 
   const handleLinkHover = (urls?: string[]) => {
@@ -59,14 +62,33 @@ const Sidebar = () => {
     <aside className="gympro-sidebar">
       {/* Brand Header */}
       <div className="gympro-brand">
-        <div className="gympro-logo-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 20, height: 20, color: '#fff' }}>
-            <path d="M6 5v14M18 5v14M6 12h12M3 8v8M21 8v8" />
-          </svg>
+        <div
+          className="gympro-logo-box"
+          style={{
+            width: 44,
+            height: 44,
+            background: 'transparent',
+            boxShadow: '0 6px 18px rgba(99, 102, 241, 0.35)',
+            borderRadius: 12,
+          }}
+        >
+          <BrandLogo size={44} />
         </div>
-        <div className="gympro-brand-info">
-          <div className="gympro-brand-title">GymPro</div>
-          <div className="gympro-brand-sub">نظام الجيم</div>
+        <div className="gympro-brand-info" style={{ minWidth: 0 }}>
+          <div
+            className="gympro-brand-title"
+            style={{
+              fontSize: '13.5px',
+              lineHeight: 1.25,
+              letterSpacing: '0.2px',
+              background: 'linear-gradient(135deg, #ffffff 0%, #c7d2fe 60%, #67e8f9 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+            Gym Management System
+          </div>
+          <div className="gympro-brand-sub">نظام إدارة الجيم</div>
         </div>
       </div>
 
@@ -127,7 +149,7 @@ const Sidebar = () => {
           </div>
         </div>
 
-        <div className="gympro-version">GymPro v2.4</div>
+        <div className="gympro-version">Gym Management System v2.4</div>
       </div>
     </aside>
   );

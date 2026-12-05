@@ -23,6 +23,7 @@ export default function CoachesPage() {
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
   const [salaryCoach, setSalaryCoach] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -95,7 +96,7 @@ export default function CoachesPage() {
       setShowAddModal(false);
       mutateCoaches();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل حفظ بيانات الكابتن');
+      setErrorMsg(err.response?.data?.message || 'فشل حفظ بيانات الكابتن');
     } finally {
       setIsSubmitting(false);
     }
@@ -108,7 +109,7 @@ export default function CoachesPage() {
       setDeleteTarget(null);
       mutateCoaches();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل حذف الكابتن');
+      setErrorMsg(err.response?.data?.message || 'فشل حذف الكابتن');
     }
   };
 
@@ -139,7 +140,7 @@ export default function CoachesPage() {
       setSalaryCoach(null);
       mutateSalaries();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل صرف الراتب');
+      setErrorMsg(err.response?.data?.message || 'فشل صرف الراتب');
     } finally {
       setIsSubmitting(false);
     }
@@ -535,6 +536,16 @@ export default function CoachesPage() {
         cancelText="إلغاء"
         onConfirm={handleDeleteCoach}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        open={!!errorMsg}
+        type="warning"
+        title="خطأ"
+        message={errorMsg || ''}
+        confirmText="حسناً"
+        cancelText={null}
+        onConfirm={() => setErrorMsg(null)}
       />
     </div>
   );

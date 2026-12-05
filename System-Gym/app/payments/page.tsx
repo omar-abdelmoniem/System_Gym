@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useFastQuery } from '../../lib/swr';
 import api from '../../lib/axios';
 import TopHeader from '../../components/TopHeader';
+import ConfirmModal from '../../components/ConfirmModal';
 import {
   AnimatedNumber,
   AnimatedGroupedBarChart,
@@ -45,6 +46,7 @@ export default function PaymentsPage() {
     notes: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const { data: payData, mutate: mutatePay } = useFastQuery('/payments/dashboard');
   const { data: allTxRes, mutate: mutateTx } = useFastQuery('/transactions');
@@ -86,7 +88,7 @@ export default function PaymentsPage() {
       mutatePay();
       mutateTx();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'حدث خطأ أثناء تسجيل الدفعة');
+      setErrorMsg(err.response?.data?.message || 'حدث خطأ أثناء تسجيل الدفعة');
     } finally {
       setIsSubmitting(false);
     }
@@ -454,6 +456,16 @@ export default function PaymentsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={!!errorMsg}
+        type="warning"
+        title="خطأ"
+        message={errorMsg || ''}
+        confirmText="حسناً"
+        cancelText={null}
+        onConfirm={() => setErrorMsg(null)}
+      />
     </div>
   );
 }

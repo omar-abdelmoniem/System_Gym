@@ -84,7 +84,7 @@ export default function AttendancePage() {
     if (!selectedMemberId) return;
     setScanError('');
     try {
-      const res = await api.post('/attendance/check-in', { memberId: selectedMemberId });
+      const res = await api.post('/attendance/checkin', { memberId: selectedMemberId });
       const mem = members.find(m => m._id === selectedMemberId);
       setCheckInSuccess({
         name: mem?.name || 'عضو مسجل',
@@ -104,10 +104,10 @@ export default function AttendancePage() {
   const handleCheckOut = async (memberId: string) => {
     if (!memberId) return;
     try {
-      await api.post('/attendance/check-out', { memberId });
+      await api.post('/attendance/checkout', { memberId });
       refreshAll();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'تعذر تسجيل الخروج');
+      setScanError(err.response?.data?.message || 'تعذر تسجيل الخروج');
     }
   };
 

@@ -164,7 +164,7 @@ export default function SubscriptionsPage() {
       invalidateData(/^\/(subscriptions|reports)/);
       mutateSubs();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل تغيير حالة الاشتراك');
+      setErrorMessage(err.response?.data?.message || 'فشل تغيير حالة الاشتراك');
     }
   };
 
@@ -533,6 +533,16 @@ export default function SubscriptionsPage() {
           onCancel={() => setConfirmModal(null)}
         />
       )}
+
+      <ConfirmModal
+        open={!!errorMessage && !showSubModal}
+        type="warning"
+        title="خطأ"
+        message={errorMessage || ''}
+        confirmText="حسناً"
+        cancelText={null}
+        onConfirm={() => setErrorMessage('')}
+      />
     </div>
   );
 }

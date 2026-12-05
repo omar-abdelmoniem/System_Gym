@@ -13,7 +13,7 @@ export interface ITransaction extends Document {
   singleVisitId?: mongoose.Types.ObjectId;
   saleId?: mongoose.Types.ObjectId;
   customerName?: string;
-  shiftType?: 'GIRLS' | 'BOYS';
+  shiftType?: 'GIRLS' | 'BOYS' | 'unassigned';
   subscriptionId?: mongoose.Types.ObjectId | ISubscription;
   paymentId?: mongoose.Types.ObjectId | IPayment;
   coachId?: mongoose.Types.ObjectId; // We will refer to Coach model
@@ -36,7 +36,7 @@ const transactionSchema = new Schema<ITransaction>(
     singleVisitId: { type: Schema.Types.ObjectId, ref: 'SingleVisit' },
     saleId: { type: Schema.Types.ObjectId, ref: 'Sale' },
     customerName: { type: String },
-    shiftType: { type: String, enum: ['GIRLS', 'BOYS'] },
+    shiftType: { type: String, enum: ['GIRLS', 'BOYS', 'unassigned'] },
     subscriptionId: { type: Schema.Types.ObjectId, ref: 'Subscription' },
     paymentId: { type: Schema.Types.ObjectId, ref: 'Payment' },
     coachId: { type: Schema.Types.ObjectId, ref: 'Coach' },

@@ -175,7 +175,7 @@ export default function MembersPage() {
       invalidateData(/^\/(members|reports)/);
       mutateMembers();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل حذف العضو');
+      setErrorMessage(err.response?.data?.message || 'فشل حذف العضو');
     } finally {
       setDeleteTarget(null);
     }

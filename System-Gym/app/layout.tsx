@@ -16,24 +16,24 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Vacuum Gym | نظام إدارة الجيم',
-  description: 'VACUUM GYM — Management System',
+  title: 'Gym Management System | نظام إدارة الجيم',
+  description: 'Gym Management System — نظام إدارة الجيم المتكامل',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Vacuum Gym',
+    title: 'Gym Management System',
   },
   icons: {
-    icon: '/logo.png',
-    shortcut: '/logo.png',
-    apple: '/logo.png',
+    icon: '/logo.svg',
+    shortcut: '/logo.svg',
+    apple: '/logo.svg',
   },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {
   return (
-    <html lang="en">
+    <html lang="ar">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <AuthProvider>
           <ClientLayout>

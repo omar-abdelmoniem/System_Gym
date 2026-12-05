@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import SingleVisit from '../models/SingleVisit';
 import Transaction from '../models/Transaction';
 import { AuthCashier, canAccessShift, getShiftFilter } from '../middleware/auth';
@@ -30,6 +31,15 @@ export const createSingleVisit = async (req: Request, res: Response): Promise<an
       }
     }
 
+    const VALID_PM = ['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE', 'OTHER'];
+    const normalizedPM = (paymentMethod ? String(paymentMethod).toUpperCase() : 'CASH') as 'CASH' | 'CARD' | 'BANK_TRANSFER' | 'ONLINE' | 'OTHER';
+    if (!VALID_PM.includes(normalizedPM)) {
+      return res.status(400).json({ success: false, message: 'طريقة الدفع غير صالحة' });
+    }
+    if (visitDate && isNaN(new Date(`${visitDate}T12:00:00.000Z`).getTime())) {
+      return res.status(400).json({ success: false, message: 'صيغة تاريخ الزيارة غير صالحة' });
+    }
+
     const cleanSessionName = (sessionName && sessionName.trim()) ? sessionName.trim() : 'حصة عامة';
 
     // Shift Isolation: Backend always sets shiftType from JWT
@@ -52,7 +62,7 @@ export const createSingleVisit = async (req: Request, res: Response): Promise<an
       sessionName: cleanSessionName,
       phone: cleanPhone,
       amount: numAmount,
-      paymentMethod: paymentMethod || 'CASH',
+      paymentMethod: normalizedPM,
       shiftType: assignedShiftType,
       createdBy: cashier.id,
       visitedAt,
@@ -68,7 +78,7 @@ export const createSingleVisit = async (req: Request, res: Response): Promise<an
       singleVisitId: singleVisit._id,
       customerName: name.trim(),
       shiftType: assignedShiftType,
-      paymentMethod: paymentMethod || 'CASH',
+      paymentMethod: normalizedPM,
       description: `حصة فردية (${cleanSessionName}) - ${name.trim()} (${assignedShiftType === 'GIRLS' ? 'شفت بنات' : 'شفت شباب'})`,
       createdBy: cashier.id,
       notes: notes ? notes.trim() : '',
@@ -143,6 +153,9 @@ export const getSingleVisits = async (req: Request, res: Response): Promise<any>
 };
 
 export const getSingleVisitById = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ success: false, message: 'معرف غير صالح' });
+  }
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const visit = await SingleVisit.findById(req.params.id).populate('createdBy', 'name username');
@@ -162,6 +175,9 @@ export const getSingleVisitById = async (req: Request, res: Response): Promise<a
 };
 
 export const deleteSingleVisit = async (req: Request, res: Response): Promise<any> => {
+  if (!mongoose.Types.ObjectId.isValid(String(req.params.id))) {
+    return res.status(400).json({ success: false, message: 'معرف غير صالح' });
+  }
   try {
     const cashier: AuthCashier = (req as any).cashier;
     const visit = await SingleVisit.findById(req.params.id);

@@ -41,6 +41,7 @@ export default function ExpensesPage() {
   const [receiptItem, setReceiptItem] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: '',
     amount: '',
@@ -122,7 +123,7 @@ export default function ExpensesPage() {
       setForm({ title: '', amount: '', category: 'RENT', paymentMethod: 'CASH', notes: '' });
       mutateExpenses();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'حدث خطأ أثناء حفظ المصروف');
+      setErrorMsg(err.response?.data?.message || 'حدث خطأ أثناء حفظ المصروف');
     } finally {
       setIsSubmitting(false);
     }
@@ -135,7 +136,7 @@ export default function ExpensesPage() {
       setDeleteTarget(null);
       mutateExpenses();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل حذف المصروف');
+      setErrorMsg(err.response?.data?.message || 'فشل حذف المصروف');
     }
   };
 
@@ -511,6 +512,16 @@ export default function ExpensesPage() {
         cancelText="إلغاء"
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        open={!!errorMsg}
+        type="warning"
+        title="خطأ"
+        message={errorMsg || ''}
+        confirmText="حسناً"
+        cancelText={null}
+        onConfirm={() => setErrorMsg(null)}
       />
     </div>
   );
