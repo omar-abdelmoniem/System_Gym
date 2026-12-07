@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useFastQuery } from '../lib/swr';
 import SingleVisitModal from '../components/SingleVisitModal';
 import { AnimatedNumber, CumulativeRevenueChart } from '../components/AnimatedCharts';
-import { BellIcon } from '@heroicons/react/24/outline';
+import { BellIcon, ShieldCheckIcon, BoltIcon } from '@heroicons/react/24/outline';
 import ThemeToggle from '../components/ThemeToggle';
 
 const formatRelativeArabic = (isoDate: string | Date) => {
@@ -51,8 +51,14 @@ export default function DashboardPage() {
   const recentActivities: any[] = Array.isArray(stats.recentActivities) ? stats.recentActivities : [];
   const cumulativeChart = Array.isArray(stats.cumulativeChart) ? stats.cumulativeChart : [];
 
-  const firstName = cashier?.name ? cashier.name.split(' ')[0] : 'أحمد';
-  const greetingPrefix = new Date().getHours() < 12 ? 'صباح النشاط' : 'أهلاً بك';
+  const displayName = cashier?.name || 'الإدارة العامة';
+  const roleLabel =
+    cashier?.role === 'admin'
+      ? 'الإدارة العامة'
+      : cashier?.role === 'trainer'
+      ? 'طاقم التدريب'
+      : 'مسؤول الكاشير';
+  const [greetingPrefix, setGreetingPrefix] = useState('مرحباً بك');
   const isWaConnected = Boolean(waStatus?.connected);
   const apiRoot = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
@@ -60,6 +66,10 @@ export default function DashboardPage() {
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
+      const cairoHour = Number(
+        now.toLocaleString('en-US', { timeZone: 'Africa/Cairo', hour: 'numeric', hour12: false })
+      );
+      setGreetingPrefix(cairoHour < 12 ? 'صباح الخير' : 'مساء الخير');
       const datePart = now.toLocaleDateString('ar-EG', {
         timeZone: 'Africa/Cairo',
         weekday: 'long',
@@ -192,28 +202,107 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <main style={{ padding: '28px 36px 40px' }}>
-        {/* Welcome Row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
-          <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>
-              {greetingPrefix}، {firstName} 👋
+        {/* Executive Welcome Header */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 28,
+            flexWrap: 'wrap',
+            gap: 16,
+            padding: '18px 22px',
+            borderRadius: 16,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div
+              style={{
+                width: 46,
+                height: 46,
+                borderRadius: 13,
+                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(0, 212, 255, 0.14))',
+                border: '1px solid rgba(99, 102, 241, 0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#818cf8',
+                flexShrink: 0,
+              }}
+            >
+              <ShieldCheckIcon style={{ width: 24, height: 24 }} />
             </div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-              إليك نظرة مباشرة على أداء الجيم اليوم من قاعدة البيانات.
+
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-0.2px' }}>
+                  {greetingPrefix}،{' '}
+                  <span
+                    style={{
+                      background: 'linear-gradient(135deg, #818cf8 0%, #00d4ff 100%)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                    }}
+                  >
+                    {displayName}
+                  </span>
+                </span>
+
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    padding: '3px 10px',
+                    borderRadius: 999,
+                    background: 'rgba(99, 102, 241, 0.12)',
+                    border: '1px solid rgba(99, 102, 241, 0.28)',
+                    color: '#a5b4fc',
+                  }}
+                >
+                  <BoltIcon style={{ width: 12, height: 12 }} />
+                  {roleLabel}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: 12.5,
+                  color: 'var(--text-muted)',
+                  marginTop: 5,
+                }}
+              >
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    background: '#22c55e',
+                    display: 'inline-block',
+                  }}
+                />
+                <span>لوحة القيادة التنفيذية · ملخص الأداء المباشر للجيم</span>
+              </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               onClick={() => router.push('/members')}
               style={{
                 background: '#6366f1',
                 color: '#ffffff',
-                borderRadius: 8,
-                padding: '10px 22px',
+                borderRadius: 10,
+                padding: '10px 20px',
                 fontWeight: 700,
                 fontSize: 13,
-                boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
               }}
             >
               + إضافة عضو
@@ -221,11 +310,11 @@ export default function DashboardPage() {
             <button
               onClick={() => router.push('/attendance')}
               style={{
-                background: '#202330',
-                color: '#ffffff',
+                background: 'var(--bg-input)',
+                color: 'var(--text-heading)',
                 border: '1px solid var(--border-color)',
-                borderRadius: 8,
-                padding: '10px 20px',
+                borderRadius: 10,
+                padding: '10px 18px',
                 fontWeight: 600,
                 fontSize: 13,
               }}
