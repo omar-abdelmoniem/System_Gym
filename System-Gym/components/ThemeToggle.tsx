@@ -9,9 +9,9 @@ interface ThemeToggleProps {
 }
 
 const OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactNode }[] = [
-  { mode: 'bw', label: 'أبيض × أسود', icon: <SwatchIcon style={{ width: 14, height: 14 }} /> },
   { mode: 'dark', label: 'داكن', icon: <MoonIcon style={{ width: 14, height: 14 }} /> },
   { mode: 'light', label: 'فاتح', icon: <SunIcon style={{ width: 14, height: 14 }} /> },
+  { mode: 'bw', label: 'أبيض × أسود', icon: <SwatchIcon style={{ width: 14, height: 14 }} /> },
 ];
 
 const ThemeToggle: React.FC<ThemeToggleProps> = ({ compact = false }) => {

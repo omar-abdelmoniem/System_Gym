@@ -11,8 +11,8 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = 'gym_theme_v2';
-const DEFAULT_THEME: ThemeMode = 'bw';
+const STORAGE_KEY = 'gym_theme_v3';
+const DEFAULT_THEME: ThemeMode = 'dark';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
