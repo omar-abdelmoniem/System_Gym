@@ -6,6 +6,7 @@
   --bg-card-hover: #1a1b2a;
   --bg-sidebar: #12131d;
   --bg-input: #181926;
+  --bg-subtle: #11121d;
   
   --primary: #6366f1;
   --primary-hover: #4f46e5;
@@ -14,7 +15,9 @@
   --accent-purple: #818cf8;
   --accent-cyan: #00d4ff;
   
+  --text-heading: #ffffff;
   --text-main: #f3f4f6;
+  --text-secondary: #d1d5db;
   --text-muted: #8c90a4;
   
   --border-color: rgba(255, 255, 255, 0.07);
@@ -1168,4 +1171,332 @@ label {
   border-radius: 999px;
   background: linear-gradient(90deg, #6366f1, #00d4ff, #a855f7);
   animation: gymTopProgress 1.2s ease-in-out infinite;
+}
+
+
+/* ===== Light Mode Theme Overrides ===== */
+html[data-theme='light'] {
+  --bg-dark: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --bg-sidebar: #ffffff;
+  --bg-input: #f8fafc;
+  --bg-subtle: #eef2f7;
+
+  --secondary: #e2e8f0;
+
+  --text-heading: #0f172a;
+  --text-main: #1e293b;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-light: rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme='light'] body {
+  background: var(--bg-dark);
+  color: var(--text-main);
+}
+
+html[data-theme='light'] ::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+html[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+html[data-theme='light'] .gympro-sidebar {
+  background: var(--bg-sidebar);
+  border-left: 1px solid var(--border-color);
+}
+
+html[data-theme='light'] .gympro-brand-title {
+  background: none !important;
+  -webkit-text-fill-color: #1e1b4b !important;
+  color: #1e1b4b !important;
+}
+
+html[data-theme='light'] .gympro-section-label,
+html[data-theme='light'] .gympro-version {
+  color: #64748b;
+}
+
+html[data-theme='light'] .gympro-nav-item {
+  color: #475569;
+}
+
+html[data-theme='light'] .gympro-nav-item:hover {
+  background: #eef2ff;
+  color: #312e81;
+}
+
+html[data-theme='light'] .gympro-nav-item.active {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+html[data-theme='light'] .gympro-nav-item.active .gympro-nav-icon {
+  color: #4f46e5;
+}
+
+html[data-theme='light'] .gympro-branch-card {
+  background: #f8fafc;
+  border-color: var(--border-color);
+}
+
+html[data-theme='light'] .gympro-branch-name,
+html[data-theme='light'] .gympro-user-name {
+  color: #0f172a;
+}
+
+html[data-theme='light'] .gympro-logout-btn:hover {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+html[data-theme='light'] .btn-small,
+html[data-theme='light'] .btn-secondary {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+html[data-theme='light'] .btn-secondary:hover:not(:disabled),
+html[data-theme='light'] .btn-small:hover:not(:disabled) {
+  background: #cbd5e1;
+}
+
+html[data-theme='light'] .confirm-card {
+  background: #ffffff;
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+html[data-theme='light'] .confirm-cancel {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme='light'] .login-page {
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #e0f2fe 100%);
+}
+
+html[data-theme='light'] .login-card {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(99, 102, 241, 0.2);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme='light'] .login-logo-icon {
+  background: #f8fafc;
+}
+
+html[data-theme='light'] .login-gym-name {
+  background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html[data-theme='light'] .login-input {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+html[data-theme='light'] .gym-demo-box {
+  background: #f8fafc !important;
+  border-color: rgba(99, 102, 241, 0.2) !important;
+}
+
+html[data-theme='light'] .gym-demo-title {
+  color: #3730a3 !important;
+}
+
+html[data-theme='light'] .gym-demo-item {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme='light'] .gym-demo-item-label {
+  color: #1e293b !important;
+}
+
+
+/* ===== Pure Black & White Monochrome Theme ===== */
+html[data-theme='bw'] {
+  --bg-dark: #000000;
+  --bg-card: #0a0a0a;
+  --bg-card-hover: #141414;
+  --bg-sidebar: #050505;
+  --bg-input: #111111;
+  --bg-subtle: #0d0d0d;
+
+  --primary: #ffffff;
+  --primary-hover: #e5e5e5;
+  --secondary: #171717;
+
+  --accent-purple: #e5e5e5;
+  --accent-cyan: #a3a3a3;
+
+  --text-heading: #ffffff;
+  --text-main: #f5f5f5;
+  --text-secondary: #d4d4d4;
+  --text-muted: #8a8a8a;
+
+  --border-color: rgba(255, 255, 255, 0.16);
+  --border-light: rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme='bw'] body {
+  background: #000000;
+  color: #f5f5f5;
+}
+
+html[data-theme='bw'] .app-container,
+html[data-theme='bw'] .app-content {
+  background: #000000;
+}
+
+html[data-theme='bw'] ::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+html[data-theme='bw'] ::-webkit-scrollbar-thumb {
+  background: #262626;
+}
+
+html[data-theme='bw'] ::-webkit-scrollbar-thumb:hover {
+  background: #ffffff;
+}
+
+html[data-theme='bw'] .gympro-sidebar {
+  background: #050505;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme='bw'] .gympro-brand-title {
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='bw'] .gympro-nav-item:hover {
+  background: #141414;
+  color: #ffffff;
+}
+
+html[data-theme='bw'] .gympro-nav-item.active {
+  background: #ffffff;
+  color: #000000;
+}
+
+html[data-theme='bw'] .gympro-nav-item.active .gympro-nav-icon {
+  color: #000000;
+}
+
+html[data-theme='bw'] .gympro-nav-badge {
+  background: #ffffff;
+  color: #000000;
+}
+
+html[data-theme='bw'] .gympro-branch-card,
+html[data-theme='bw'] .confirm-card,
+html[data-theme='bw'] .modal-box {
+  background: #0a0a0a;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme='bw'] .gympro-user-avatar {
+  background: #ffffff;
+  color: #000000;
+}
+
+html[data-theme='bw'] .btn-primary,
+html[data-theme='bw'] .login-btn {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+html[data-theme='bw'] .btn-primary:hover:not(:disabled),
+html[data-theme='bw'] .login-btn:hover:not(:disabled) {
+  background: #e5e5e5 !important;
+}
+
+html[data-theme='bw'] .login-page {
+  background: radial-gradient(circle at top right, #171717 0%, #000000 55%, #080808 100%);
+}
+
+html[data-theme='bw'] .login-orb {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+html[data-theme='bw'] .login-card {
+  background: rgba(10, 10, 10, 0.96);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme='bw'] .login-logo-ring {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme='bw'] .login-logo-ring-2 {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+html[data-theme='bw'] .login-logo-icon {
+  background: #050505;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme='bw'] .login-gym-name {
+  background: linear-gradient(135deg, #ffffff 0%, #a3a3a3 50%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html[data-theme='bw'] .login-input:focus,
+html[data-theme='bw'] input:focus,
+html[data-theme='bw'] select:focus,
+html[data-theme='bw'] textarea:focus {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme='bw'] .gym-demo-box {
+  background: #0a0a0a !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-theme='bw'] .gym-demo-title {
+  color: #ffffff !important;
+}
+
+html[data-theme='bw'] .gym-demo-item {
+  background: #141414 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme='bw'] .gym-loader-ring-outer {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme='bw'] .gym-loader-ring-inner {
+  border-color: rgba(255, 255, 255, 0.18);
+  border-top-color: #ffffff;
+}
+
+html[data-theme='bw'] .gym-loader-bar,
+html[data-theme='bw'] .gym-top-progress-bar {
+  background: linear-gradient(90deg, #525252, #ffffff, #a3a3a3);
+}
+
+html[data-theme='bw'] .gym-loader-dot {
+  background: #ffffff;
+}
+
+html[data-theme='bw'] {
+  filter: grayscale(100%) contrast(1.05);
 }

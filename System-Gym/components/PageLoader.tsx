@@ -27,8 +27,8 @@ const PageLoader: React.FC<PageLoaderProps> = ({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#0c0d14',
-        color: '#f3f4f6',
+        background: 'var(--bg-dark)',
+        color: 'var(--text-main)',
         position: 'relative',
         overflow: 'hidden',
         padding: '24px',
@@ -68,7 +68,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
               width: 78,
               height: 78,
               borderRadius: 22,
-              background: 'rgba(18, 19, 32, 0.94)',
+              background: 'var(--bg-card)',
               border: '1px solid rgba(99, 102, 241, 0.35)',
               display: 'flex',
               alignItems: 'center',
@@ -85,7 +85,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
           style={{
             fontSize: 18,
             fontWeight: 800,
-            color: '#ffffff',
+            color: 'var(--text-heading)',
             marginBottom: 6,
             letterSpacing: '0.2px',
           }}
@@ -100,7 +100,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
             alignItems: 'center',
             gap: 8,
             fontSize: 13,
-            color: '#8c90a4',
+            color: 'var(--text-muted)',
             marginBottom: 20,
           }}
         >

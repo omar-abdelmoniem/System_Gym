@@ -43,8 +43,8 @@ const StatCard = ({
   <div
     className="card-animate-in"
     style={{
-      background: '#151622',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: 'var(--bg-card)',
+      border: '1px solid var(--border-color)',
       borderRadius: 14,
       padding: '18px 20px',
       display: 'flex',
@@ -68,9 +68,9 @@ const StatCard = ({
       {icon}
     </div>
     <div>
-      <div style={{ fontSize: 11, color: '#8c90a4', marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
       <div style={{ fontSize: 20, fontWeight: 800, color }}>{value}</div>
-      {sub && <div style={{ fontSize: 11, color: '#8c90a4', marginTop: 1 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>{sub}</div>}
     </div>
   </div>
 );
@@ -124,9 +124,9 @@ const MemberProfile = () => {
 
   if (isLoading && !profile)
     return (
-      <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
         <TopHeader title="ملف العضو" />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', fontSize: 16, color: '#8c90a4' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', fontSize: 16, color: 'var(--text-muted)' }}>
           جاري التحميل...
         </div>
       </div>
@@ -134,7 +134,7 @@ const MemberProfile = () => {
 
   if (!profile?.member)
     return (
-      <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
         <TopHeader title="ملف العضو" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh', fontSize: 16, color: '#ef4444' }}>
           ⚠️ العضو غير موجود
@@ -150,7 +150,7 @@ const MemberProfile = () => {
   const statusLabel = isExpired ? 'منتهي' : isFrozen ? 'مجمد' : 'نشط';
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="ملف العضو" />
 
       <main style={{ padding: '28px 36px 60px', maxWidth: 1200, margin: '0 auto' }}>
@@ -163,9 +163,9 @@ const MemberProfile = () => {
             alignItems: 'center',
             gap: 6,
             background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            border: '1px solid var(--border-color)',
             borderRadius: 8,
-            color: '#8c90a4',
+            color: 'var(--text-muted)',
             padding: '7px 14px',
             fontSize: 13,
             marginBottom: 24,
@@ -222,7 +222,7 @@ const MemberProfile = () => {
             {/* Info */}
             <div style={{ flex: 1, minWidth: 200 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 6 }}>
-                <h1 style={{ fontSize: 26, fontWeight: 800, color: '#fff', margin: 0 }}>{member.name}</h1>
+                <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>{member.name}</h1>
                 <span style={{
                   background: `${statusColor}22`,
                   color: statusColor,
@@ -237,26 +237,26 @@ const MemberProfile = () => {
               </div>
 
               <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 4 }}>
-                <span style={{ color: '#8c90a4', fontSize: 14 }}>
+                <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>
                   📱 {member.phone || '—'}
                 </span>
-                <span style={{ color: '#8c90a4', fontSize: 14 }}>
+                <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>
                   {member.gender === 'male' ? '♂ ذكر' : '♀ أنثى'}
                 </span>
                 {member.email && (
-                  <span style={{ color: '#8c90a4', fontSize: 14 }}>✉️ {member.email}</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>✉️ {member.email}</span>
                 )}
               </div>
 
               {subscription && (
                 <div style={{ marginTop: 10, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 13, color: '#8c90a4' }}>
-                    🗓 من: <strong style={{ color: '#fff' }}>{fmtDate(subscription.startDate)}</strong>
+                  <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                    🗓 من: <strong style={{ color: 'var(--text-heading)' }}>{fmtDate(subscription.startDate)}</strong>
                   </span>
-                  <span style={{ fontSize: 13, color: '#8c90a4' }}>
-                    حتى: <strong style={{ color: '#fff' }}>{fmtDate(subscription.endDate)}</strong>
+                  <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                    حتى: <strong style={{ color: 'var(--text-heading)' }}>{fmtDate(subscription.endDate)}</strong>
                   </span>
-                  <span style={{ fontSize: 13, color: '#8c90a4' }}>
+                  <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                     الباقة: <strong style={{ color: '#6366f1' }}>{subscription.plan?.name || '—'}</strong>
                   </span>
                 </div>
@@ -274,7 +274,7 @@ const MemberProfile = () => {
                 }}>
                   {remaining <= 0 ? '0' : remaining}
                 </div>
-                <div style={{ fontSize: 12, color: '#8c90a4', marginTop: 4 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
                   {remaining <= 0 ? 'الاشتراك منتهي' : 'يوم متبقي'}
                 </div>
               </div>
@@ -315,7 +315,7 @@ const MemberProfile = () => {
             icon="⚠️"
             label="المبلغ المتبقي"
             value={`${(payments?.totalRemaining ?? 0).toLocaleString()} ج.م`}
-            color={(payments?.totalRemaining ?? 0) > 0 ? '#f59e0b' : '#8c90a4'}
+            color={(payments?.totalRemaining ?? 0) > 0 ? '#f59e0b' : 'var(--text-muted)'}
           />
         </div>
 
@@ -331,8 +331,8 @@ const MemberProfile = () => {
             <div
               className="card-animate-in"
               style={{
-                background: '#151622',
-                border: '1px solid rgba(255,255,255,0.07)',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 16,
                 padding: 24,
               }}
@@ -360,7 +360,7 @@ const MemberProfile = () => {
                   )}
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <span style={{ fontSize: 17, fontWeight: 700, color: '#fff' }}>
+                    <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-heading)' }}>
                       {subscription.plan?.name || 'اشتراك'}
                     </span>
                     <span style={{
@@ -390,7 +390,7 @@ const MemberProfile = () => {
                       <span style={{ fontSize: 13, color: '#93c5fd', fontWeight: 600 }}>🏋️ رصيد الحصص:</span>
                       <span style={{ fontSize: 15, fontWeight: 800, color: '#60a5fa' }}>
                         {subscription.sessionsUsed || 0} / {subscription.sessionsLimit}
-                        <span style={{ fontSize: 11, color: '#8c90a4', marginRight: 6 }}>
+                        <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 6 }}>
                           ({Math.max(0, subscription.sessionsLimit - (subscription.sessionsUsed || 0))} متبقي)
                         </span>
                       </span>
@@ -399,20 +399,20 @@ const MemberProfile = () => {
 
                   {/* Payment summary */}
                   {profile.subscriptionPayment && (
-                    <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 14 }}>
+                    <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: 14 }}>
                       {[
-                        { label: 'سعر الاشتراك', value: `${profile.subscriptionPayment.amount} ج.م`, color: '#fff' },
+                        { label: 'سعر الاشتراك', value: `${profile.subscriptionPayment.amount} ج.م`, color: 'var(--text-heading)' },
                         { label: 'المبلغ المدفوع', value: `${profile.subscriptionPayment.paidAmount} ج.م`, color: '#22c55e' },
-                        { label: 'المبلغ المتبقي', value: `${profile.subscriptionPayment.remainingAmount} ج.م`, color: profile.subscriptionPayment.remainingAmount > 0 ? '#f59e0b' : '#8c90a4' },
+                        { label: 'المبلغ المتبقي', value: `${profile.subscriptionPayment.remainingAmount} ج.م`, color: profile.subscriptionPayment.remainingAmount > 0 ? '#f59e0b' : 'var(--text-muted)' },
                       ].map(({ label, value, color }) => (
                         <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                          <span style={{ fontSize: 13, color: '#8c90a4' }}>{label}</span>
+                          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{label}</span>
                           <span style={{ fontSize: 14, fontWeight: 700, color }}>{value}</span>
                         </div>
                       ))}
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-                        <span style={{ fontSize: 13, color: '#8c90a4' }}>حالة الدفع</span>
+                        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>حالة الدفع</span>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                           <span style={{
                             background: profile.subscriptionPayment.status === 'PAID' ? 'rgba(34,197,94,0.15)' : 'rgba(245,158,11,0.15)',
@@ -448,7 +448,7 @@ const MemberProfile = () => {
                   )}
                 </>
               ) : (
-                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا يوجد اشتراك نشط</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: 14 }}>لا يوجد اشتراك نشط</div>
               )}
             </div>
 
@@ -456,8 +456,8 @@ const MemberProfile = () => {
             <div
               className="card-animate-in"
               style={{
-                background: '#151622',
-                border: '1px solid rgba(255,255,255,0.07)',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 16,
                 padding: 24,
               }}
@@ -471,18 +471,18 @@ const MemberProfile = () => {
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead>
-                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                      <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                         {['المبلغ', 'المدفوع', 'المتبقي', 'الحالة', 'إجراء'].map((h) => (
-                          <th key={h} style={{ padding: '8px 12px', color: '#8c90a4', fontWeight: 600, textAlign: 'right' }}>{h}</th>
+                          <th key={h} style={{ padding: '8px 12px', color: 'var(--text-muted)', fontWeight: 600, textAlign: 'right' }}>{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {payments.history.slice(0, 6).map((p: any) => (
                         <tr key={p._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
-                          <td style={{ padding: '10px 12px', color: '#fff' }}>{p.amount?.toLocaleString()} ج.م</td>
+                          <td style={{ padding: '10px 12px', color: 'var(--text-heading)' }}>{p.amount?.toLocaleString()} ج.م</td>
                           <td style={{ padding: '10px 12px', color: '#22c55e', fontWeight: 700 }}>{p.paidAmount?.toLocaleString()} ج.م</td>
-                          <td style={{ padding: '10px 12px', color: p.remainingAmount > 0 ? '#f59e0b' : '#8c90a4', fontWeight: 700 }}>
+                          <td style={{ padding: '10px 12px', color: p.remainingAmount > 0 ? '#f59e0b' : 'var(--text-muted)', fontWeight: 700 }}>
                             {p.remainingAmount?.toLocaleString()} ج.م
                           </td>
                           <td style={{ padding: '10px 12px' }}>
@@ -525,7 +525,7 @@ const MemberProfile = () => {
                   </table>
                 </div>
               ) : (
-                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا توجد مدفوعات مسجلة</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: 14 }}>لا توجد مدفوعات مسجلة</div>
               )}
             </div>
 
@@ -534,8 +534,8 @@ const MemberProfile = () => {
               <div
                 className="card-animate-in"
                 style={{
-                  background: '#151622',
-                  border: '1px solid rgba(255,255,255,0.07)',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: 16,
                   padding: 24,
                 }}
@@ -549,9 +549,9 @@ const MemberProfile = () => {
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead>
-                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                      <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                         {['التاريخ', 'الدخول', 'الخروج', 'الاشتراك', 'الطريقة'].map((h) => (
-                          <th key={h} style={{ padding: '8px 12px', color: '#8c90a4', fontWeight: 600, textAlign: 'right' }}>{h}</th>
+                          <th key={h} style={{ padding: '8px 12px', color: 'var(--text-muted)', fontWeight: 600, textAlign: 'right' }}>{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -569,10 +569,10 @@ const MemberProfile = () => {
                             }}
                           >
                             <td style={{ padding: '10px 12px', color: '#fff' }}>{a.date}</td>
-                            <td style={{ padding: '10px 12px', color: '#8c90a4' }}>
+                            <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>
                               {new Date(a.checkInTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                             </td>
-                            <td style={{ padding: '10px 12px', color: '#8c90a4' }}>
+                            <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>
                               {a.checkOutTime
                                 ? new Date(a.checkOutTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
                                 : '—'}
@@ -593,8 +593,8 @@ const MemberProfile = () => {
                               ) : (
                                 <span style={{
                                   background: 'rgba(255,255,255,0.05)',
-                                  color: '#8c90a4',
-                                  border: '1px solid rgba(255,255,255,0.08)',
+                                  color: 'var(--text-muted)',
+                                  border: '1px solid var(--border-color)',
                                   borderRadius: 20,
                                   padding: '2px 8px',
                                   fontSize: 11,
@@ -603,7 +603,7 @@ const MemberProfile = () => {
                                 </span>
                               )}
                             </td>
-                            <td style={{ padding: '10px 12px', color: '#8c90a4' }}>{a.method || 'QR'}</td>
+                            <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{a.method || 'QR'}</td>
                           </tr>
                         );
                       })}
@@ -621,8 +621,8 @@ const MemberProfile = () => {
             <div
               className="card-animate-in"
               style={{
-                background: '#151622',
-                border: '1px solid rgba(255,255,255,0.07)',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 16,
                 padding: 24,
               }}
@@ -636,7 +636,7 @@ const MemberProfile = () => {
                 <div style={{ fontSize: 54, fontWeight: 900, color: '#22c55e', lineHeight: 1 }}>
                   {attendance?.currentSubscription ?? (subscription?.sessionsUsed ?? 0)}
                 </div>
-                <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 6 }}>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 6 }}>
                   {subscription?.subscriptionType === 'sessions' && subscription.sessionsLimit > 0
                     ? `من ${subscription.sessionsLimit} حصة`
                     : 'يوم حضور بالاشتراك الحالي'}
@@ -651,7 +651,7 @@ const MemberProfile = () => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
               }}>
-                <span style={{ fontSize: 13, color: '#8c90a4' }}>هذا الشهر</span>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>هذا الشهر</span>
                 <span style={{ fontSize: 16, fontWeight: 800, color: '#00d4ff' }}>
                   {attendance?.thisMonth ?? 0} يوم
                 </span>
@@ -662,8 +662,8 @@ const MemberProfile = () => {
             <div
               className="card-animate-in"
               style={{
-                background: '#151622',
-                border: '1px solid rgba(255,255,255,0.07)',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 16,
                 padding: 24,
               }}
@@ -675,7 +675,7 @@ const MemberProfile = () => {
 
               {workoutPlan ? (
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 8 }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-heading)', marginBottom: 8 }}>
                     {workoutPlan.planName}
                   </div>
                   {[
@@ -684,8 +684,8 @@ const MemberProfile = () => {
                     { label: 'أيام التمرين', value: `${workoutPlan.days?.length || 0} أيام` },
                   ].map(({ label, value }) => (
                     <div key={label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontSize: 12, color: '#8c90a4' }}>{label}</span>
-                      <span style={{ fontSize: 12, color: '#fff', fontWeight: 600 }}>{value}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-heading)', fontWeight: 600 }}>{value}</span>
                     </div>
                   ))}
                   <span style={{
@@ -703,7 +703,7 @@ const MemberProfile = () => {
                   </span>
                 </div>
               ) : (
-                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا يوجد جدول تمرين نشط</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: 14 }}>لا يوجد جدول تمرين نشط</div>
               )}
             </div>
 
@@ -711,8 +711,8 @@ const MemberProfile = () => {
             <div
               className="card-animate-in"
               style={{
-                background: '#151622',
-                border: '1px solid rgba(255,255,255,0.07)',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 16,
                 padding: 24,
               }}
@@ -724,7 +724,7 @@ const MemberProfile = () => {
 
               {dietPlan ? (
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 8 }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-heading)', marginBottom: 8 }}>
                     {dietPlan.planName}
                   </div>
                   {[
@@ -735,8 +735,8 @@ const MemberProfile = () => {
                     { label: 'دهون', value: dietPlan.fats || '—' },
                   ].map(({ label, value }) => (
                     <div key={label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontSize: 12, color: '#8c90a4' }}>{label}</span>
-                      <span style={{ fontSize: 12, color: '#fff', fontWeight: 600 }}>{value}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-heading)', fontWeight: 600 }}>{value}</span>
                     </div>
                   ))}
                   <span style={{
@@ -754,7 +754,7 @@ const MemberProfile = () => {
                   </span>
                 </div>
               ) : (
-                <div style={{ color: '#8c90a4', fontSize: 14 }}>لا يوجد نظام غذائي نشط</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: 14 }}>لا يوجد نظام غذائي نشط</div>
               )}
             </div>
           </div>
@@ -778,7 +778,7 @@ const MemberProfile = () => {
           onCancel={() => setPayTarget(null)}
         >
           <div style={{ textAlign: 'right', marginTop: 12 }}>
-            <label style={{ display: 'block', marginBottom: 6, fontSize: 13, color: '#8c90a4' }}>
+            <label style={{ display: 'block', marginBottom: 6, fontSize: 13, color: 'var(--text-muted)' }}>
               المبلغ المراد سداده (ج.م)
             </label>
             <input
@@ -791,14 +791,14 @@ const MemberProfile = () => {
                 width: '100%',
                 padding: '10px',
                 borderRadius: 8,
-                background: '#181926',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#fff',
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-heading)',
                 marginBottom: 12,
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <label style={{ display: 'block', marginBottom: 6, fontSize: 13, color: '#8c90a4' }}>
+            <label style={{ display: 'block', marginBottom: 6, fontSize: 13, color: 'var(--text-muted)' }}>
               طريقة الدفع
             </label>
             <select
@@ -808,9 +808,9 @@ const MemberProfile = () => {
                 width: '100%',
                 padding: '10px',
                 borderRadius: 8,
-                background: '#181926',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#fff',
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-heading)',
                 fontFamily: 'Cairo, sans-serif',
               }}
             >

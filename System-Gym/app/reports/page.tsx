@@ -133,7 +133,7 @@ const ReportsPage = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: 0 }}>حوّل الأرقام إلى فرص للنمو</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>حوّل الأرقام إلى فرص للنمو</h1>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
             حلل أداء الجيم وتابع اتجاهات العضوية والإيرادات والحضور لحظياً.
           </p>
@@ -143,7 +143,7 @@ const ReportsPage = () => {
           <button
             onClick={() => setViewMode(viewMode === 'analytics' ? 'daily' : 'analytics')}
             style={{
-              background: '#1e2030',
+              background: 'var(--bg-card-hover)',
               border: '1px solid var(--border-color)',
               color: '#e2e8f0',
               padding: '9px 16px',
@@ -174,9 +174,9 @@ const ReportsPage = () => {
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
                 style={{
-                  background: '#151622',
+                  background: 'var(--bg-card)',
                   border: '1px solid var(--border-color)',
-                  color: '#fff',
+                  color: 'var(--text-heading)',
                   padding: '9px 12px',
                   borderRadius: 10,
                   fontSize: 12,
@@ -193,9 +193,9 @@ const ReportsPage = () => {
                 value={month}
                 onChange={(e) => setMonth(Number(e.target.value))}
                 style={{
-                  background: '#151622',
+                  background: 'var(--bg-card)',
                   border: '1px solid var(--border-color)',
-                  color: '#fff',
+                  color: 'var(--text-heading)',
                   padding: '9px 16px',
                   borderRadius: 10,
                   fontSize: 12,
@@ -214,9 +214,9 @@ const ReportsPage = () => {
               value={dailyDate}
               onChange={(e) => setDailyDate(e.target.value)}
               style={{
-                background: '#151622',
+                background: 'var(--bg-card)',
                 border: '1px solid var(--border-color)',
-                color: '#fff',
+                color: 'var(--text-heading)',
                 padding: '8px 14px',
                 borderRadius: 10,
                 fontSize: 12,
@@ -255,7 +255,7 @@ const ReportsPage = () => {
             gap: 16,
             marginBottom: 20,
           }}>
-            <div className="card-animate-in" style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px' }}>
+            <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>الإيرادات</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
@@ -268,7 +268,7 @@ const ReportsPage = () => {
               </div>
             </div>
 
-            <div className="card-animate-in" style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '70ms' }}>
+            <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '70ms' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>معدل التجديد</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
@@ -281,7 +281,7 @@ const ReportsPage = () => {
               </div>
             </div>
 
-            <div className="card-animate-in" style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '140ms' }}>
+            <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '140ms' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>متوسط الزيارة اليومي</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
@@ -294,10 +294,10 @@ const ReportsPage = () => {
               </div>
             </div>
 
-            <div className="card-animate-in" style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '210ms' }}>
+            <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '210ms' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>متوسط إيراد العضو</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
+                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   <AnimatedNumber value={avgMemberRevenue} decimals={2} />
                 </div>
                 <div style={{ width: 4, height: 32, borderRadius: 4, background: '#00d4ff' }} />
@@ -315,10 +315,10 @@ const ReportsPage = () => {
             gap: 16,
             marginBottom: 20,
           }}>
-            <div style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>نمو الإيرادات التراكمي</div>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>نمو الإيرادات التراكمي</div>
                   <div style={{ display: 'flex', gap: 14, marginTop: 6, fontSize: 11 }}>
                     <span style={{ color: '#818cf8', display: 'flex', alignItems: 'center', gap: 5 }}>
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#818cf8', display: 'inline-block' }} />
@@ -342,8 +342,8 @@ const ReportsPage = () => {
               />
             </div>
 
-            <div style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>ما الذي تقوله الأرقام؟</div>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22, display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>ما الذي تقوله الأرقام؟</div>
 
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: '#00d4ff', marginBottom: 4 }}>
@@ -376,8 +376,8 @@ const ReportsPage = () => {
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
             gap: 16,
           }}>
-            <div style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', marginBottom: 20 }}>أداء خطط الاشتراك</div>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 20 }}>أداء خطط الاشتراك</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 {planPerformance.map((plan: any, idx: number) => {
                   const pct = plan.revenue > 0 ? Math.max(8, Math.round((plan.revenue / maxPlanAmt) * 100)) : 4;
@@ -385,7 +385,7 @@ const ReportsPage = () => {
                   return (
                     <div key={plan.name + idx}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>
                           {plan.name} <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500 }}>({plan.count} اشتراك)</span>
                         </span>
                         <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 700 }}>{(plan.revenue || 0).toLocaleString()} ج.م</span>
@@ -407,8 +407,8 @@ const ReportsPage = () => {
               </div>
             </div>
 
-            <div style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', marginBottom: 14 }}>الحضور حسب أيام الأسبوع</div>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 14 }}>الحضور حسب أيام الأسبوع</div>
               <AnimatedBarChart data={weeklyAttendance} animKey={`${year}-${month}`} />
             </div>
           </div>
@@ -417,7 +417,7 @@ const ReportsPage = () => {
         /* Detailed Daily Report View (100% Live from /reports/daily) */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {dailyLoading || !dailyReport ? (
-            <div style={{ background: '#151622', borderRadius: 16, padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
+            <div style={{ background: 'var(--bg-card)', borderRadius: 16, padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
               {dailyLoading ? 'جاري تحميل التقرير اليومي...' : 'لا توجد بيانات لهذا اليوم'}
             </div>
           ) : (
@@ -430,7 +430,7 @@ const ReportsPage = () => {
                   { label: 'مبيعات المتجر', val: dailyReport.sales?.revenue || 0, suffix: `(${dailyReport.sales?.count || 0})`, color: '#00d4ff' },
                   { label: 'حضور اليوم', val: dailyReport.attendance?.totalVisits || 0, suffix: 'زيارة', color: '#f59e0b' },
                 ].map((c, idx) => (
-                  <div key={idx} style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 14, padding: 18 }}>
+                  <div key={idx} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: 18 }}>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>{c.label}</div>
                     <div style={{ fontSize: 24, fontWeight: 900, color: c.color }}>
                       {c.val.toLocaleString()} <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.suffix}</span>
@@ -440,13 +440,13 @@ const ReportsPage = () => {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-                <div style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 16, padding: 20 }}>
+                <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 20 }}>
                   <h3 style={{ fontSize: 14, marginBottom: 14 }}>مصادر الإيرادات ({dailyReport.date})</h3>
                   {Object.keys(dailyReport.incomeByCategory || {}).length === 0 ? (
                     <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>لا توجد إيرادات مسجلة</div>
                   ) : (
                     Object.entries(dailyReport.incomeByCategory as Record<string, number>).map(([k, v]) => (
-                      <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.04)', fontSize: 13 }}>
+                      <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)', fontSize: 13 }}>
                         <span>{CATEGORY_LABELS[k] || k}</span>
                         <span style={{ color: '#22c55e', fontWeight: 700 }}>{v.toLocaleString()} ج.م</span>
                       </div>
@@ -454,13 +454,13 @@ const ReportsPage = () => {
                   )}
                 </div>
 
-                <div style={{ background: '#151622', border: '1px solid var(--border-color)', borderRadius: 16, padding: 20 }}>
+                <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 20 }}>
                   <h3 style={{ fontSize: 14, marginBottom: 14 }}>المصروفات ({dailyReport.date})</h3>
                   {Object.keys(dailyReport.expenseByCategory || {}).length === 0 ? (
                     <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>لا توجد مصروفات مسجلة</div>
                   ) : (
                     Object.entries(dailyReport.expenseByCategory as Record<string, number>).map(([k, v]) => (
-                      <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.04)', fontSize: 13 }}>
+                      <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)', fontSize: 13 }}>
                         <span>{CATEGORY_LABELS[k] || k}</span>
                         <span style={{ color: '#ef4444', fontWeight: 700 }}>{v.toLocaleString()} ج.م</span>
                       </div>

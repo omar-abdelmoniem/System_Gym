@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import BrandLogo from '../../components/BrandLogo';
+import ThemeToggle from '../../components/ThemeToggle';
 
 const DEMO_ACCOUNTS = [
   {
@@ -55,6 +56,11 @@ const Login = () => {
 
   return (
     <div className="login-page">
+      {/* Theme Toggle */}
+      <div style={{ position: 'absolute', top: 20, left: 20, zIndex: 10 }}>
+        <ThemeToggle />
+      </div>
+
       {/* Background Orbs */}
       <div className="login-orb login-orb-1" />
       <div className="login-orb login-orb-2" />
@@ -111,6 +117,7 @@ const Login = () => {
 
         {/* Demo Credentials Box for HR / Evaluators */}
         <div
+          className="gym-demo-box"
           style={{
             marginTop: '22px',
             padding: '14px',
@@ -121,6 +128,7 @@ const Login = () => {
           }}
         >
           <div
+            className="gym-demo-title"
             style={{
               fontSize: '12px',
               fontWeight: 700,
@@ -140,6 +148,7 @@ const Login = () => {
               <button
                 key={acc.username}
                 type="button"
+                className="gym-demo-item"
                 onClick={() => fillDemoAccount(acc.username, acc.password)}
                 style={{
                   width: '100%',
@@ -156,7 +165,7 @@ const Login = () => {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#e5e7eb' }}>
+                  <div className="gym-demo-item-label" style={{ fontSize: '11.5px', fontWeight: 700, color: '#e5e7eb' }}>
                     {acc.label}
                   </div>
                   <div

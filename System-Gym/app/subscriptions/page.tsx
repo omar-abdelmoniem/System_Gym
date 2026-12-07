@@ -189,14 +189,14 @@ export default function SubscriptionsPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="الاشتراكات" />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>التجديد بضغطة زر</div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>التجديد بضغطة زر</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               تتبع كل اشتراك، فعّل، جدّد، أو جمّد الباقات في ثوانٍ.
             </div>
           </div>
@@ -224,31 +224,31 @@ export default function SubscriptionsPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>الاشتراكات النشطة</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الاشتراكات النشطة</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
               {activePct}% من إجمالي الاشتراكات ({displaySubs.length})
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>اشتراكات هذا الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={renewalsThisMonth} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>اشتراكات هذا الشهر</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={renewalsThisMonth} /></div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>اشتراكاً جديداً ومجدداً</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إيراد باقات الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={totalValue} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إيراد باقات الشهر</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={totalValue} /></div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>ج.م · خلال الشهر الحالي</div>
           </div>
         </div>
 
         {/* Filter & Search Bar */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 12,
           padding: '8px 16px',
           display: 'flex',
@@ -269,8 +269,8 @@ export default function SubscriptionsPage() {
                 key={tab.key}
                 onClick={() => { setStatusFilter(tab.key as any); setCurrentPage(1); }}
                 style={{
-                  background: statusFilter === tab.key ? '#1f2133' : 'transparent',
-                  color: statusFilter === tab.key ? '#ffffff' : '#8c90a4',
+                  background: statusFilter === tab.key ? 'var(--bg-card-hover)' : 'transparent',
+                  color: statusFilter === tab.key ? '#ffffff' : 'var(--text-muted)',
                   borderRadius: 8,
                   padding: '6px 14px',
                   fontSize: 12,
@@ -290,12 +290,12 @@ export default function SubscriptionsPage() {
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
                 width: '100%',
-                background: '#10111a',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 8,
                 padding: '8px 36px 8px 12px',
                 fontSize: 12,
-                color: '#ffffff',
+                color: 'var(--text-heading)',
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
@@ -305,15 +305,15 @@ export default function SubscriptionsPage() {
 
         {/* Table Card */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: '24px 26px',
           marginBottom: 20,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>السجلات الأخيرة</div>
-            <button onClick={handleExportCSV} style={{ background: 'transparent', color: '#8c90a4', fontSize: 12, fontWeight: 600 }}>
+            <button onClick={handleExportCSV} style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
               تصدير Excel ↓
             </button>
           </div>
@@ -321,7 +321,7 @@ export default function SubscriptionsPage() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الخطة</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>البداية</th>
@@ -340,10 +340,10 @@ export default function SubscriptionsPage() {
                       key={sub._id}
                       style={{ borderBottom: idx < paginatedList.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}
                     >
-                      <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{sub.memberName}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{sub.planName}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{sub.startDate}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{sub.endDate}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{sub.memberName}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{sub.planName}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{sub.startDate}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{sub.endDate}</td>
                       <td style={{ padding: '16px 14px', fontSize: 12, color: '#22c55e', fontWeight: 700 }}>{(sub.price || 0).toLocaleString()} ج.م</td>
                       <td style={{ padding: '16px 14px', textAlign: 'center' }}>
                         {isFrozen ? (
@@ -395,7 +395,7 @@ export default function SubscriptionsPage() {
                 })}
                 {paginatedList.length === 0 && (
                   <tr>
-                    <td colSpan={7} style={{ textAlign: 'center', padding: 36, color: '#8c90a4', fontSize: 13 }}>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
                       لا توجد اشتراكات مسجلة
                     </td>
                   </tr>
@@ -410,7 +410,7 @@ export default function SubscriptionsPage() {
             justifyContent: 'space-between',
             marginTop: 24,
             paddingTop: 16,
-            borderTop: '1px solid rgba(255, 255, 255, 0.04)',
+            borderTop: '1px solid var(--border-color)',
           }}>
             <div style={{ fontSize: 12, color: '#55586d' }}>
               عرض {startIdx}-{endIdx} من {filteredList.length} سجل
@@ -425,9 +425,9 @@ export default function SubscriptionsPage() {
                     width: 28,
                     height: 28,
                     borderRadius: 6,
-                    background: currentPage === page ? '#6366f1' : '#10111a',
-                    color: currentPage === page ? '#ffffff' : '#8c90a4',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: currentPage === page ? '#6366f1' : 'var(--bg-input)',
+                    color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
+                    border: '1px solid var(--border-color)',
                     fontSize: 12,
                     fontWeight: 700,
                   }}
@@ -446,7 +446,7 @@ export default function SubscriptionsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 540, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>اشتراك جديد / تجديد</h3>
-              <button onClick={() => setShowSubModal(false)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setShowSubModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
@@ -514,7 +514,7 @@ export default function SubscriptionsPage() {
                 <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700, fontSize: 13 }}>
                   {isSubmitting ? 'جاري التأكيد...' : 'إتمام وتفعيل الاشتراك'}
                 </button>
-                <button type="button" onClick={() => setShowSubModal(false)} style={{ background: '#202330', color: '#8c90a4', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
+                <button type="button" onClick={() => setShowSubModal(false)} style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
                   إلغاء
                 </button>
               </div>

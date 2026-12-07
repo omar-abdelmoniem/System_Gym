@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useFastQuery } from '../lib/swr';
 import { BellIcon } from '@heroicons/react/24/outline';
+import ThemeToggle from './ThemeToggle';
 
 interface TopHeaderProps {
   title: string;
@@ -58,14 +59,15 @@ const TopHeader: React.FC<TopHeaderProps> = ({ title }) => {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '18px 36px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+        borderBottom: '1px solid var(--border-color)',
         flexWrap: 'wrap',
         gap: 12,
       }}
     >
-      <h1 style={{ fontSize: 20, fontWeight: 800, color: '#ffffff', margin: 0 }}>{title}</h1>
+      <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>{title}</h1>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <ThemeToggle />
         <span
           style={{
             background: cashier?.shiftType === 'GIRLS' ? '#3d1a2d' : '#1d2c47',
@@ -88,7 +90,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({ title }) => {
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#8c90a4',
+              color: 'var(--text-muted)',
               display: 'flex',
               alignItems: 'center',
               padding: 6,
@@ -146,7 +148,7 @@ const TopHeader: React.FC<TopHeaderProps> = ({ title }) => {
         </button>
 
         <div style={{ textAlign: 'left', lineHeight: 1.3 }}>
-          <div style={{ fontSize: 11, color: '#8c90a4' }}>{currentDateTime.dateStr}</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{currentDateTime.dateStr}</div>
           <div style={{ fontSize: 11, color: '#55586d' }}>{currentDateTime.timeStr}</div>
         </div>
       </div>

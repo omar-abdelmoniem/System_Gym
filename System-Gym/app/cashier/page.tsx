@@ -204,7 +204,7 @@ const Cashier = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: 0 }}>بيع أسرع. تجربة أفضل.</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>بيع أسرع. تجربة أفضل.</h1>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
             منتجات الجيم ومبيعات الكاشير في مكان واحد.
           </p>
@@ -230,7 +230,7 @@ const Cashier = () => {
           <button
             onClick={() => setShowSalesHistory(true)}
             style={{
-              background: '#1e2030',
+              background: 'var(--bg-card-hover)',
               border: '1px solid var(--border-color)',
               color: '#e2e8f0',
               padding: '9px 18px',
@@ -268,9 +268,9 @@ const Cashier = () => {
                 width: '100%',
                 padding: '12px 18px 12px 42px',
                 borderRadius: 12,
-                background: '#151622',
+                background: 'var(--bg-card)',
                 border: '1px solid var(--border-color)',
-                color: '#fff',
+                color: 'var(--text-heading)',
                 fontSize: 13,
                 fontFamily: 'Cairo, sans-serif',
               }}
@@ -313,7 +313,7 @@ const Cashier = () => {
                 <div
                   key={p._id}
                   style={{
-                    background: '#151622',
+                    background: 'var(--bg-card)',
                     border: '1px solid var(--border-color)',
                     borderRadius: 16,
                     padding: 14,
@@ -333,11 +333,11 @@ const Cashier = () => {
                         height: 28,
                         borderRadius: 8,
                         background: 'rgba(12, 13, 20, 0.75)',
-                        color: '#cbd5e1',
+                        color: 'var(--text-secondary)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        border: '1px solid rgba(255,255,255,0.1)',
+                        border: '1px solid var(--border-color)',
                       }}
                     >
                       <PencilSquareIcon style={{ width: 14, height: 14 }} />
@@ -383,7 +383,7 @@ const Cashier = () => {
                   </div>
 
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#fff', marginBottom: 4 }}>{p.name}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-heading)', marginBottom: 4 }}>{p.name}</div>
                     <div style={{ fontSize: 11, fontWeight: 600, color: isOutOfStock ? '#ef4444' : '#22c55e' }}>
                       {isOutOfStock ? 'نفد من المخزن' : `متوفر ${p.stock} قطعة`}
                     </div>
@@ -403,7 +403,7 @@ const Cashier = () => {
                         borderRadius: 8,
                         fontSize: 12,
                         fontWeight: 700,
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        border: '1px solid var(--border-color)',
                       }}
                     >
                       + إضافة
@@ -418,7 +418,7 @@ const Cashier = () => {
                 gridColumn: '1 / -1',
                 textAlign: 'center',
                 padding: '60px 20px',
-                background: '#151622',
+                background: 'var(--bg-card)',
                 borderRadius: 16,
                 border: '1px dashed var(--border-color)',
                 color: 'var(--text-muted)',
@@ -432,7 +432,7 @@ const Cashier = () => {
 
         {/* Left Panel: Current Order */}
         <div style={{
-          background: '#151622',
+          background: 'var(--bg-card)',
           border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: 20,
@@ -443,7 +443,7 @@ const Cashier = () => {
           gap: 16,
         }}>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>الطلب الحالي</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>الطلب الحالي</div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
               كاشير: {cashier?.name || 'النظام'} · {orderCode}
             </div>
@@ -456,9 +456,9 @@ const Cashier = () => {
               width: '100%',
               padding: '10px 14px',
               borderRadius: 10,
-              background: '#0e0f18',
+              background: 'var(--bg-subtle)',
               border: '1px solid var(--border-color)',
-              color: '#fff',
+              color: 'var(--text-heading)',
               fontSize: 12,
               fontFamily: 'Cairo, sans-serif',
             }}
@@ -491,9 +491,9 @@ const Cashier = () => {
                 flexDirection: 'column',
                 gap: 8,
                 paddingBottom: 12,
-                borderBottom: '1px solid rgba(255,255,255,0.05)',
+                borderBottom: '1px solid var(--border-color)',
               }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>{item.name}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{item.name}</div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{
                     display: 'flex',
@@ -526,7 +526,7 @@ const Cashier = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border-color)', paddingTop: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)' }}>
               <span>المجموع الفرعي</span>
-              <span style={{ color: '#fff', fontWeight: 700 }}>{subtotal.toLocaleString()} ج.م</span>
+              <span style={{ color: 'var(--text-heading)', fontWeight: 700 }}>{subtotal.toLocaleString()} ج.م</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: 'var(--text-muted)' }}>
               <span>الخصم</span>
@@ -542,9 +542,9 @@ const Cashier = () => {
                     width: 60,
                     padding: '3px 6px',
                     borderRadius: 6,
-                    background: '#0e0f18',
+                    background: 'var(--bg-subtle)',
                     border: '1px solid var(--border-color)',
-                    color: '#fff',
+                    color: 'var(--text-heading)',
                     fontSize: 12,
                     textAlign: 'center',
                   }}
@@ -555,8 +555,8 @@ const Cashier = () => {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: 12 }}>
-            <span style={{ fontSize: 14, fontWeight: 800, color: '#fff' }}>الإجمالي</span>
-            <span style={{ fontSize: 22, fontWeight: 900, color: '#fff' }}>{total.toLocaleString()} ج.م</span>
+            <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-heading)' }}>الإجمالي</span>
+            <span style={{ fontSize: 22, fontWeight: 900, color: 'var(--text-heading)' }}>{total.toLocaleString()} ج.م</span>
           </div>
 
           {/* Payment Method */}
@@ -710,7 +710,7 @@ const Cashier = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {todaySales.map((s) => (
                     <div key={s._id} style={{
-                      background: '#151622',
+                      background: 'var(--bg-card)',
                       border: '1px solid var(--border-color)',
                       borderRadius: 12,
                       padding: '12px 14px',
@@ -720,7 +720,7 @@ const Cashier = () => {
                       gap: 12,
                     }}>
                       <div>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>
                           {s.items?.map((i: any) => `${i.name} ×${i.quantity}`).join('، ')}
                         </div>
                         <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>
@@ -751,7 +751,7 @@ const Cashier = () => {
         open={!!productToDelete}
         type="danger"
         title="تأكيد حذف المنتج"
-        message={<span>هل أنت متأكد من حذف المنتج <strong style={{ color: '#fff' }}>"{productToDelete?.name}"</strong>؟</span>}
+        message={<span>هل أنت متأكد من حذف المنتج <strong style={{ color: 'var(--text-heading)' }}>"{productToDelete?.name}"</strong>؟</span>}
         confirmText="نعم، احذف"
         cancelText="إلغاء"
         onConfirm={handleConfirmDeleteProduct}

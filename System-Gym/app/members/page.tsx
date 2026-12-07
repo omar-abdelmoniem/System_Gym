@@ -201,14 +201,14 @@ export default function MembersPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="الأعضاء" />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>مجتمعك، مترابط دائماً</div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>مجتمعك، مترابط دائماً</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               تصفّح وأدر جميع أعضاء الجيم وملفاتهم واشتراكاتهم من مكان واحد.
             </div>
           </div>
@@ -236,33 +236,33 @@ export default function MembersPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إجمالي الأعضاء</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={totalCount} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الأعضاء</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={totalCount} /></div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>
               {membersGrowthPct >= 0 ? '↑' : '↓'} {Math.abs(membersGrowthPct)}% عن الشهر الماضي
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>الأعضاء النشطون</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الأعضاء النشطون</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
               {activePct}% من الإجمالي
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>أعضاء جدد هذا الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={newThisMonthCount} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>أعضاء جدد هذا الشهر</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={newThisMonthCount} /></div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>مسجلون خلال الشهر الحالي</div>
           </div>
         </div>
 
         {/* Filter & Search Bar */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 12,
           padding: '8px 16px',
           display: 'flex',
@@ -283,8 +283,8 @@ export default function MembersPage() {
                 key={tab.key}
                 onClick={() => { setStatusFilter(tab.key as any); setCurrentPage(1); }}
                 style={{
-                  background: statusFilter === tab.key ? '#1f2133' : 'transparent',
-                  color: statusFilter === tab.key ? '#ffffff' : '#8c90a4',
+                  background: statusFilter === tab.key ? 'var(--bg-card-hover)' : 'transparent',
+                  color: statusFilter === tab.key ? '#ffffff' : 'var(--text-muted)',
                   borderRadius: 8,
                   padding: '6px 14px',
                   fontSize: 12,
@@ -304,12 +304,12 @@ export default function MembersPage() {
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
                 width: '100%',
-                background: '#10111a',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 8,
                 padding: '8px 36px 8px 12px',
                 fontSize: 12,
-                color: '#ffffff',
+                color: 'var(--text-heading)',
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
@@ -319,15 +319,15 @@ export default function MembersPage() {
 
         {/* Members Table Card */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: '24px 26px',
           marginBottom: 20,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>السجلات الأخيرة</div>
-            <button onClick={handleExportCSV} style={{ background: 'transparent', color: '#8c90a4', fontSize: 12, fontWeight: 600 }}>
+            <button onClick={handleExportCSV} style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
               تصدير Excel ↓
             </button>
           </div>
@@ -335,7 +335,7 @@ export default function MembersPage() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>رقم الهاتف</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الباقة</th>
@@ -353,10 +353,10 @@ export default function MembersPage() {
                       key={member._id}
                       style={{ borderBottom: idx < paginatedList.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}
                     >
-                      <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{member.name}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4', fontFamily: 'Inter, sans-serif' }}>{member.phone}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{member.planName}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{member.endDate}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{member.name}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif' }}>{member.phone}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{member.planName}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{member.endDate}</td>
                       <td style={{ padding: '16px 14px', textAlign: 'center' }}>
                         {isFrozen ? (
                           <span style={{ background: '#3b2e18', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>مجمد</span>
@@ -374,10 +374,10 @@ export default function MembersPage() {
                           >
                             عرض الملف ←
                           </Link>
-                          <button onClick={() => setQrMember(member.raw)} title="عرض كود QR" style={{ background: 'transparent', color: '#8c90a4', padding: 4 }}>
+                          <button onClick={() => setQrMember(member.raw)} title="عرض كود QR" style={{ background: 'transparent', color: 'var(--text-muted)', padding: 4 }}>
                             <QrCodeIcon style={{ width: 16, height: 16 }} />
                           </button>
-                          <button onClick={() => handleEdit(member)} title="تعديل العضو" style={{ background: 'transparent', color: '#8c90a4', padding: 4 }}>
+                          <button onClick={() => handleEdit(member)} title="تعديل العضو" style={{ background: 'transparent', color: 'var(--text-muted)', padding: 4 }}>
                             <PencilSquareIcon style={{ width: 16, height: 16 }} />
                           </button>
                           <button onClick={() => setDeleteTarget({ id: member._id, name: member.name })} title="حذف العضو" style={{ background: 'transparent', color: '#ef4444', padding: 4 }}>
@@ -390,7 +390,7 @@ export default function MembersPage() {
                 })}
                 {paginatedList.length === 0 && (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: '#8c90a4', fontSize: 13 }}>
+                    <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
                       لا يوجد أعضاء مطابقون للبحث
                     </td>
                   </tr>
@@ -405,7 +405,7 @@ export default function MembersPage() {
             justifyContent: 'space-between',
             marginTop: 24,
             paddingTop: 16,
-            borderTop: '1px solid rgba(255, 255, 255, 0.04)',
+            borderTop: '1px solid var(--border-color)',
           }}>
             <div style={{ fontSize: 12, color: '#55586d' }}>
               عرض {startIdx}-{endIdx} من {filteredList.length} سجل
@@ -420,9 +420,9 @@ export default function MembersPage() {
                     width: 28,
                     height: 28,
                     borderRadius: 6,
-                    background: currentPage === page ? '#6366f1' : '#10111a',
-                    color: currentPage === page ? '#ffffff' : '#8c90a4',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: currentPage === page ? '#6366f1' : 'var(--bg-input)',
+                    color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
+                    border: '1px solid var(--border-color)',
                     fontSize: 12,
                     fontWeight: 700,
                   }}
@@ -443,7 +443,7 @@ export default function MembersPage() {
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>
                 {editingId ? 'تعديل بيانات العضو' : 'إضافة عضو جديد'}
               </h3>
-              <button onClick={() => setShowMemberModal(false)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setShowMemberModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
@@ -488,7 +488,7 @@ export default function MembersPage() {
                 <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700, fontSize: 13 }}>
                   {isSubmitting ? 'جاري الحفظ...' : editingId ? 'تحديث البيانات' : 'حفظ العضو'}
                 </button>
-                <button type="button" onClick={() => setShowMemberModal(false)} style={{ background: '#202330', color: '#8c90a4', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
+                <button type="button" onClick={() => setShowMemberModal(false)} style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
                   إلغاء
                 </button>
               </div>

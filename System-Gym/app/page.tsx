@@ -7,6 +7,7 @@ import { useFastQuery } from '../lib/swr';
 import SingleVisitModal from '../components/SingleVisitModal';
 import { AnimatedNumber, CumulativeRevenueChart } from '../components/AnimatedCharts';
 import { BellIcon } from '@heroicons/react/24/outline';
+import ThemeToggle from '../components/ThemeToggle';
 
 const formatRelativeArabic = (isoDate: string | Date) => {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000));
@@ -91,20 +92,21 @@ export default function DashboardPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       {/* Top Bar */}
       <header style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '18px 36px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+        borderBottom: '1px solid var(--border-color)',
         flexWrap: 'wrap',
         gap: 12,
       }}>
-        <h1 style={{ fontSize: 20, fontWeight: 800, color: '#ffffff', margin: 0 }}>الرئيسية</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>الرئيسية</h1>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <ThemeToggle />
           {/* Shift Badge */}
           <span style={{
             background: cashier?.shiftType === 'GIRLS' ? '#3d1a2d' : '#1d2c47',
@@ -126,7 +128,7 @@ export default function DashboardPage() {
               title="الاشتراكات المنتهية قريباً"
               style={{
                 background: 'transparent',
-                color: '#8c90a4',
+                color: 'var(--text-muted)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -182,7 +184,7 @@ export default function DashboardPage() {
 
           {/* Cairo Time */}
           <div style={{ textAlign: 'left', lineHeight: 1.3 }}>
-            <div style={{ fontSize: 11, color: '#8c90a4' }}>{currentDateTime.dateStr}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{currentDateTime.dateStr}</div>
             <div style={{ fontSize: 11, color: '#55586d' }}>{currentDateTime.timeStr}</div>
           </div>
         </div>
@@ -193,10 +195,10 @@ export default function DashboardPage() {
         {/* Welcome Row */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>
               {greetingPrefix}، {firstName} 👋
             </div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               إليك نظرة مباشرة على أداء الجيم اليوم من قاعدة البيانات.
             </div>
           </div>
@@ -221,7 +223,7 @@ export default function DashboardPage() {
               style={{
                 background: '#202330',
                 color: '#ffffff',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 8,
                 padding: '10px 20px',
                 fontWeight: 600,
@@ -241,8 +243,8 @@ export default function DashboardPage() {
           marginBottom: 24,
         }}>
           {/* Card 1 */}
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إجمالي الأعضاء</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الأعضاء</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
                 <AnimatedNumber value={totalMembersVal} />
@@ -253,8 +255,8 @@ export default function DashboardPage() {
           </div>
 
           {/* Card 2 */}
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>الاشتراكات النشطة</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الاشتراكات النشطة</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
                 <AnimatedNumber value={activeSubsVal} />
@@ -265,8 +267,8 @@ export default function DashboardPage() {
           </div>
 
           {/* Card 3 */}
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إيرادات الشهر</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إيرادات الشهر</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
                 <AnimatedNumber value={monthRevVal} />
@@ -277,10 +279,10 @@ export default function DashboardPage() {
           </div>
 
           {/* Card 4 */}
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '210ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>حضور اليوم</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '210ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>حضور اليوم</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
                 <AnimatedNumber value={todayAttVal} />
               </div>
               <span style={{ width: 3, height: 26, background: '#00d4ff', borderRadius: 2 }} />
@@ -300,8 +302,8 @@ export default function DashboardPage() {
         }}>
           {/* Chart Card */}
           <div style={{
-            background: '#151622',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
             borderRadius: 16,
             padding: '24px 28px',
             display: 'flex',
@@ -310,15 +312,15 @@ export default function DashboardPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>نمو الإيرادات التراكمي</div>
-                <div style={{ fontSize: 11, color: '#8c90a4', marginTop: 2 }}>{stats.currentMonthLabel || 'الشهر الحالي'} •</div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>نمو الإيرادات التراكمي</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{stats.currentMonthLabel || 'الشهر الحالي'} •</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#8c90a4' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#6366f1', display: 'inline-block' }} />
                   {stats.currentMonthLabel || 'هذا الشهر'}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#8c90a4' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
                   <span style={{ width: 14, height: 2, borderBottom: '2px dashed #00d4ff', display: 'inline-block' }} />
                   {stats.prevMonthLabel || 'الشهر الماضي'}
                 </div>
@@ -338,8 +340,8 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* Quick Actions */}
             <div style={{
-              background: '#151622',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
               borderRadius: 16,
               padding: '22px 20px',
               textAlign: 'right',
@@ -367,7 +369,7 @@ export default function DashboardPage() {
                     flex: 1,
                     background: '#202330',
                     color: '#ffffff',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: 8,
                     padding: '10px 0',
                     fontWeight: 600,
@@ -377,7 +379,7 @@ export default function DashboardPage() {
                   حصة فردية
                 </button>
               </div>
-              <div style={{ fontSize: 11, color: '#8c90a4', textAlign: 'center', marginTop: 14 }}>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', marginTop: 14 }}>
                 إدارة أسرع. وقت أكثر لأعضائك.
               </div>
             </div>
@@ -394,7 +396,7 @@ export default function DashboardPage() {
                 cursor: 'pointer',
               }}
             >
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff', marginBottom: 4 }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 4 }}>
                 {expiringVal} اشتراكاً تنتهي قريباً
               </div>
               <div style={{ fontSize: 12, color: '#d890a8', marginBottom: 16 }}>
@@ -411,14 +413,14 @@ export default function DashboardPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.9fr) minmax(260px, 1fr)', gap: 16 }}>
           {/* Recent Members Table */}
           <div style={{
-            background: '#151622',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
             borderRadius: 16,
             padding: '24px 26px',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>أحدث الأعضاء</div>
-              <Link href="/members" style={{ fontSize: 12, color: '#8c90a4', textDecoration: 'none', fontWeight: 600 }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>أحدث الأعضاء</div>
+              <Link href="/members" style={{ fontSize: 12, color: 'var(--text-muted)', textDecoration: 'none', fontWeight: 600 }}>
                 عرض الكل ←
               </Link>
             </div>
@@ -426,7 +428,7 @@ export default function DashboardPage() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <th style={{ padding: '8px 12px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
                     <th style={{ padding: '8px 12px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الباقة</th>
                     <th style={{ padding: '8px 12px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>تاريخ الانضمام</th>
@@ -443,9 +445,9 @@ export default function DashboardPage() {
                         cursor: 'pointer',
                       }}
                     >
-                      <td style={{ padding: '14px 12px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{member.name}</td>
-                      <td style={{ padding: '14px 12px', fontSize: 12, color: '#8c90a4' }}>{member.planName}</td>
-                      <td style={{ padding: '14px 12px', fontSize: 12, color: '#8c90a4' }}>
+                      <td style={{ padding: '14px 12px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{member.name}</td>
+                      <td style={{ padding: '14px 12px', fontSize: 12, color: 'var(--text-muted)' }}>{member.planName}</td>
+                      <td style={{ padding: '14px 12px', fontSize: 12, color: 'var(--text-muted)' }}>
                         {new Date(member.joinedAt).toLocaleDateString('ar-EG')}
                       </td>
                       <td style={{ padding: '14px 12px', textAlign: 'left' }}>
@@ -466,7 +468,7 @@ export default function DashboardPage() {
                   ))}
                   {recentMembers.length === 0 && (
                     <tr>
-                      <td colSpan={4} style={{ textAlign: 'center', padding: 28, color: '#8c90a4', fontSize: 13 }}>
+                      <td colSpan={4} style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)', fontSize: 13 }}>
                         لا يوجد أعضاء مسجلين بعد
                       </td>
                     </tr>
@@ -478,12 +480,12 @@ export default function DashboardPage() {
 
           {/* Recent Activities */}
           <div style={{
-            background: '#151622',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
             borderRadius: 16,
             padding: '24px 22px',
           }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff', marginBottom: 18 }}>آخر النشاطات</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 18 }}>آخر النشاطات</div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {recentActivities.map((act: any, idx: number) => (
@@ -499,8 +501,8 @@ export default function DashboardPage() {
                       flexShrink: 0,
                     }} />
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{act.title}</div>
-                      <div style={{ fontSize: 11, color: '#8c90a4', marginTop: 2 }}>{act.subtitle}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{act.title}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{act.subtitle}</div>
                     </div>
                   </div>
                   <span style={{ fontSize: 11, color: '#60637a', whiteSpace: 'nowrap' }}>
@@ -509,7 +511,7 @@ export default function DashboardPage() {
                 </div>
               ))}
               {recentActivities.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '24px 0', color: '#8c90a4', fontSize: 12 }}>
+                <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: 12 }}>
                   لا توجد نشاطات حديثة بعد
                 </div>
               )}

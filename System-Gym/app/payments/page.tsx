@@ -114,15 +114,15 @@ export default function PaymentsPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="المالية" />
 
       <main style={{ padding: '28px 36px 40px' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>صورة مالية أوضح، قرارات أذكى</div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>صورة مالية أوضح، قرارات أذكى</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               تابع التحصيل والمدفوعات وأرصدة الخزينة لحظة بلحظة.
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function PaymentsPage() {
               style={{
                 background: '#202330',
                 color: '#ffffff',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 8,
                 padding: '10px 20px',
                 fontWeight: 600,
@@ -166,8 +166,8 @@ export default function PaymentsPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إجمالي الإيرادات</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الإيرادات</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={monthRev} /></div>
               <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
@@ -177,8 +177,8 @@ export default function PaymentsPage() {
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إجمالي المصروفات</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي المصروفات</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={monthExp} /></div>
               <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
@@ -188,8 +188,8 @@ export default function PaymentsPage() {
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>صافي الربح</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>صافي الربح</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: netProfit >= 0 ? '#ffffff' : '#f87171', lineHeight: 1 }}>
                 <AnimatedNumber value={netProfit} />
@@ -201,10 +201,10 @@ export default function PaymentsPage() {
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '210ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>رصيد الخزينة</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '210ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>رصيد الخزينة</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
                 <AnimatedNumber value={treasuryBalance} />
               </div>
               <span style={{ width: 3, height: 26, background: '#00d4ff', borderRadius: 2 }} />
@@ -223,8 +223,8 @@ export default function PaymentsPage() {
           marginBottom: 24,
         }}>
           <div style={{
-            background: '#151622',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
             borderRadius: 16,
             padding: '24px 28px',
             display: 'flex',
@@ -233,15 +233,15 @@ export default function PaymentsPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>الإيرادات مقابل المصروفات</div>
-                <div style={{ fontSize: 11, color: '#8c90a4', marginTop: 2 }}>{d.currentMonthLabel || 'الشهر الحالي'} •</div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>الإيرادات مقابل المصروفات</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{d.currentMonthLabel || 'الشهر الحالي'} •</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#8c90a4' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#6366f1', display: 'inline-block' }} />
                   الإيرادات
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#8c90a4' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#00d4ff', display: 'inline-block' }} />
                   المصروفات
                 </div>
@@ -253,35 +253,35 @@ export default function PaymentsPage() {
 
           {/* Collection Methods */}
           <div style={{
-            background: '#151622',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
             borderRadius: 16,
             padding: '24px 22px',
             textAlign: 'right',
           }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff', marginBottom: 24 }}>طرق التحصيل</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 24 }}>طرق التحصيل</div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>نقدي</span>
-                  <span style={{ fontSize: 12, color: '#8c90a4' }}>{cashAmt.toLocaleString()} ج.م</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>نقدي</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cashAmt.toLocaleString()} ج.م</span>
                 </div>
                 <AnimatedProgressBar pct={Math.round((cashAmt / totalMethodAmt) * 100)} color="#6366f1" delayMs={50} />
               </div>
 
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>بطاقات بنكية</span>
-                  <span style={{ fontSize: 12, color: '#8c90a4' }}>{cardAmt.toLocaleString()} ج.م</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>بطاقات بنكية</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cardAmt.toLocaleString()} ج.م</span>
                 </div>
                 <AnimatedProgressBar pct={Math.round((cardAmt / totalMethodAmt) * 100)} color="#00d4ff" delayMs={150} />
               </div>
 
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>محافظ وتحويلات</span>
-                  <span style={{ fontSize: 12, color: '#8c90a4' }}>{walletAmt.toLocaleString()} ج.م</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>محافظ وتحويلات</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{walletAmt.toLocaleString()} ج.م</span>
                 </div>
                 <AnimatedProgressBar pct={Math.round((walletAmt / totalMethodAmt) * 100)} color="#22c55e" delayMs={250} />
               </div>
@@ -291,8 +291,8 @@ export default function PaymentsPage() {
 
         {/* Bottom Table: Live Recent Financial Transactions */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: '24px 26px',
         }}>
@@ -300,7 +300,7 @@ export default function PaymentsPage() {
             <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>آخر المعاملات المالية</div>
             <button
               onClick={() => setShowAllModal(true)}
-              style={{ background: 'transparent', color: '#8c90a4', fontSize: 12, fontWeight: 600 }}
+              style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}
             >
               كل المعاملات ({allTransactions.length}) ←
             </button>
@@ -309,7 +309,7 @@ export default function PaymentsPage() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العملية / العضو</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>النوع</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>طريقة الدفع</th>
@@ -326,17 +326,17 @@ export default function PaymentsPage() {
                       key={tx._id || idx}
                       style={{ borderBottom: idx < recentTx.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}
                     >
-                      <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{title}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>
+                      <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{title}</td>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
                         {CATEGORY_LABELS[tx.category] || tx.category}
                       </td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
                         {METHOD_LABELS[tx.paymentMethod] || tx.paymentMethod || 'نقدي'}
                       </td>
                       <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: isPositive ? '#22c55e' : '#f43f5e' }}>
                         {isPositive ? '+ ' : '- '}{(tx.amount || 0).toLocaleString()} ج.م
                       </td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4', textAlign: 'left' }}>
+                      <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)', textAlign: 'left' }}>
                         {new Date(tx.date || tx.createdAt).toLocaleString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </td>
                     </tr>
@@ -344,7 +344,7 @@ export default function PaymentsPage() {
                 })}
                 {recentTx.length === 0 && (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: 32, color: '#8c90a4', fontSize: 13 }}>
+                    <td colSpan={5} style={{ textAlign: 'center', padding: 32, color: 'var(--text-muted)', fontSize: 13 }}>
                       لا توجد معاملات مالية مسجلة حتى الآن
                     </td>
                   </tr>
@@ -361,19 +361,19 @@ export default function PaymentsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 500, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>تسجيل دفعة جديدة</h3>
-              <button onClick={() => setShowPaymentModal(false)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setShowPaymentModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
 
             <form onSubmit={handlePaymentSubmit}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>العضو *</label>
+                <label style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, display: 'block' }}>العضو *</label>
                 <select
                   required
                   value={payForm.memberId}
                   onChange={e => setPayForm({ ...payForm, memberId: e.target.value })}
-                  style={{ background: '#10111a', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 14px', color: '#fff', fontSize: 13 }}
+                  style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '10px 14px', color: 'var(--text-heading)', fontSize: 13 }}
                 >
                   <option value="">-- اختر عضو --</option>
                   {members.map(m => (
@@ -383,7 +383,7 @@ export default function PaymentsPage() {
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>المبلغ المدفوع (ج.م) *</label>
+                <label style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, display: 'block' }}>المبلغ المدفوع (ج.م) *</label>
                 <input
                   required
                   type="number"
@@ -391,16 +391,16 @@ export default function PaymentsPage() {
                   placeholder="مثال: 500"
                   value={payForm.paidAmount}
                   onChange={e => setPayForm({ ...payForm, paidAmount: e.target.value })}
-                  style={{ background: '#10111a', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 14px', color: '#fff', fontSize: 13 }}
+                  style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '10px 14px', color: 'var(--text-heading)', fontSize: 13 }}
                 />
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6, display: 'block' }}>طريقة الدفع</label>
+                <label style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, display: 'block' }}>طريقة الدفع</label>
                 <select
                   value={payForm.paymentMethod}
                   onChange={e => setPayForm({ ...payForm, paymentMethod: e.target.value })}
-                  style={{ background: '#10111a', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 14px', color: '#fff', fontSize: 13 }}
+                  style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '10px 14px', color: 'var(--text-heading)', fontSize: 13 }}
                 >
                   <option value="CASH">نقدي</option>
                   <option value="CARD">بطاقة بنكية / فيزا</option>
@@ -420,7 +420,7 @@ export default function PaymentsPage() {
                 <button
                   type="button"
                   onClick={() => setShowPaymentModal(false)}
-                  style={{ background: '#202330', color: '#8c90a4', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '12px 20px' }}
+                  style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px' }}
                 >
                   إلغاء
                 </button>
@@ -436,16 +436,16 @@ export default function PaymentsPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 680, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>جميع المعاملات ({allTransactions.length})</h3>
-              <button onClick={() => setShowAllModal(false)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setShowAllModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
             <div style={{ maxHeight: '65vh', overflowY: 'auto' }}>
               {allTransactions.map((tx: any) => (
-                <div key={tx._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: 13 }}>
+                <div key={tx._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--border-color)', fontSize: 13 }}>
                   <div>
-                    <div style={{ fontWeight: 700, color: '#fff' }}>{tx.memberId?.name || tx.coachId?.name || tx.description || 'معاملة'}</div>
-                    <div style={{ fontSize: 11, color: '#8c90a4' }}>{CATEGORY_LABELS[tx.category] || tx.category} · {new Date(tx.date || tx.createdAt).toLocaleString('ar-EG')}</div>
+                    <div style={{ fontWeight: 700, color: 'var(--text-heading)' }}>{tx.memberId?.name || tx.coachId?.name || tx.description || 'معاملة'}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{CATEGORY_LABELS[tx.category] || tx.category} · {new Date(tx.date || tx.createdAt).toLocaleString('ar-EG')}</div>
                   </div>
                   <div style={{ fontWeight: 800, color: tx.type === 'income' ? '#22c55e' : '#f43f5e' }}>
                     {tx.type === 'income' ? '+' : '-'}{(tx.amount || 0).toLocaleString()} ج.م

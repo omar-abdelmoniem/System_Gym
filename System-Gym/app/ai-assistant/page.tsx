@@ -152,8 +152,8 @@ const RISK_STYLE: Record<'high' | 'medium' | 'low', { label: string; color: stri
 };
 
 const CARD_STYLE: React.CSSProperties = {
-  background: '#151622',
-  border: '1px solid rgba(255, 255, 255, 0.07)',
+  background: 'var(--bg-card)',
+  border: '1px solid var(--border-color)',
   borderRadius: 16,
   padding: 22,
 };
@@ -164,12 +164,12 @@ const CustomBarTooltip = ({ active, payload }: any) => {
   return (
     <div
       style={{
-        background: '#1a1b2a',
+        background: 'var(--bg-card-hover)',
         border: '1px solid rgba(99, 102, 241, 0.4)',
         borderRadius: 10,
         padding: '10px 14px',
         direction: 'rtl',
-        color: '#f3f4f6',
+        color: 'var(--text-main)',
         fontSize: 12,
         boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
       }}
@@ -356,7 +356,7 @@ export default function AiAssistantPage() {
   const tomorrowForecast = peakData?.forecast?.[0];
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="المساعد الذكي والتحليلات" />
 
       <div style={{ padding: '24px 36px 44px', maxWidth: 1460, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -369,38 +369,38 @@ export default function AiAssistantPage() {
           }}
         >
           <div style={{ ...CARD_STYLE, borderRight: '3px solid #ef4444' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6 }}>خطورة عدم تجديد عالية</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>خطورة عدم تجديد عالية</div>
             <div style={{ fontSize: 28, fontWeight: 800, color: '#f87171' }}>
               {churnLoading ? '...' : churnData?.summary.highRiskCount ?? 0}
-              <span style={{ fontSize: 13, fontWeight: 500, color: '#8c90a4', marginRight: 6 }}>عضو</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', marginRight: 6 }}>عضو</span>
             </div>
           </div>
 
           <div style={{ ...CARD_STYLE, borderRight: '3px solid #f59e0b' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6 }}>خطورة متوسطة (تحتاج متابعة)</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>خطورة متوسطة (تحتاج متابعة)</div>
             <div style={{ fontSize: 28, fontWeight: 800, color: '#fbbf24' }}>
               {churnLoading ? '...' : churnData?.summary.mediumRiskCount ?? 0}
-              <span style={{ fontSize: 13, fontWeight: 500, color: '#8c90a4', marginRight: 6 }}>عضو</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', marginRight: 6 }}>عضو</span>
             </div>
           </div>
 
           <div style={{ ...CARD_STYLE, borderRight: '3px solid #6366f1' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6 }}>أكثر وقت ذروة ازدحاماً</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>أكثر وقت ذروة ازدحاماً</div>
             <div style={{ fontSize: 20, fontWeight: 800, color: '#818cf8' }}>
               {peakLoading ? '...' : topPeakSlot ? `${topPeakSlot.dayName} · ${topPeakSlot.hourLabel}` : 'لا توجد بيانات'}
             </div>
             {topPeakSlot && (
-              <div style={{ fontSize: 11, color: '#8c90a4', marginTop: 4 }}>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
                 بمتوسط {topPeakSlot.avgVisits} زيارة/أسبوع
               </div>
             )}
           </div>
 
           <div style={{ ...CARD_STYLE, borderRight: '3px solid #00d4ff' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 6 }}>توقعات حضور الغد</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>توقعات حضور الغد</div>
             <div style={{ fontSize: 28, fontWeight: 800, color: '#00d4ff' }}>
               {peakLoading ? '...' : tomorrowForecast?.predictedVisits ?? 0}
-              <span style={{ fontSize: 13, fontWeight: 500, color: '#8c90a4', marginRight: 6 }}>
+              <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', marginRight: 6 }}>
                 زيارة ({tomorrowForecast?.dayName || ''})
               </span>
             </div>
@@ -426,7 +426,7 @@ export default function AiAssistantPage() {
               </div>
               <div>
                 <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>مساعد التقارير الذكي</h2>
-                <p style={{ fontSize: 12, color: '#8c90a4', margin: 0 }}>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
                   اسأل بالعربي أو الإنجليزي عن المبيعات، الأعضاء، الاشتراكات، والحضور
                 </p>
               </div>
@@ -447,11 +447,11 @@ export default function AiAssistantPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                background: '#1e2030',
-                color: '#cbd5e1',
+                background: 'var(--bg-card-hover)',
+                color: 'var(--text-secondary)',
                 padding: '7px 14px',
                 borderRadius: 8,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid var(--border-color)',
               }}
             >
               <TrashIcon style={{ width: 15, height: 15 }} />
@@ -487,7 +487,7 @@ export default function AiAssistantPage() {
                 disabled={!isAdmin || chatLoading}
                 onClick={() => handleSendQuestion(q)}
                 style={{
-                  background: '#1a1b2a',
+                  background: 'var(--bg-card-hover)',
                   color: '#c7d2fe',
                   border: '1px solid rgba(99, 102, 241, 0.25)',
                   borderRadius: 20,
@@ -504,8 +504,8 @@ export default function AiAssistantPage() {
           {/* Chat Message History */}
           <div
             style={{
-              background: '#0e0f18',
-              border: '1px solid rgba(255,255,255,0.06)',
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border-color)',
               borderRadius: 12,
               padding: 16,
               height: 330,
@@ -536,13 +536,13 @@ export default function AiAssistantPage() {
                         ? 'linear-gradient(135deg, #4f46e5, #6366f1)'
                         : msg.isError
                         ? 'rgba(239, 68, 68, 0.14)'
-                        : '#181926',
+                        : 'var(--bg-input)',
                       border: msg.isError
                         ? '1px solid rgba(239, 68, 68, 0.35)'
                         : isUser
                         ? 'none'
-                        : '1px solid rgba(255,255,255,0.07)',
-                      color: msg.isError ? '#fca5a5' : '#f3f4f6',
+                        : '1px solid var(--border-color)',
+                      color: msg.isError ? '#fca5a5' : 'var(--text-main)',
                       fontSize: 13.5,
                       lineHeight: 1.75,
                       whiteSpace: 'pre-wrap',
@@ -558,7 +558,7 @@ export default function AiAssistantPage() {
                           gap: 6,
                           marginTop: 8,
                           paddingTop: 8,
-                          borderTop: '1px solid rgba(255,255,255,0.07)',
+                          borderTop: '1px solid var(--border-color)',
                         }}
                       >
                         {msg.toolsUsed.map((t, idx) => (
@@ -589,7 +589,7 @@ export default function AiAssistantPage() {
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                 <div
                   style={{
-                    background: '#181926',
+                    background: 'var(--bg-input)',
                     border: '1px solid rgba(99, 102, 241, 0.3)',
                     borderRadius: 12,
                     padding: '10px 16px',
@@ -629,11 +629,11 @@ export default function AiAssistantPage() {
               }
               style={{
                 flex: 1,
-                background: '#181926',
-                border: '1px solid rgba(255,255,255,0.1)',
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 12,
                 padding: '10px 14px',
-                color: '#f3f4f6',
+                color: 'var(--text-main)',
                 fontFamily: 'Cairo, sans-serif',
                 fontSize: 13.5,
                 resize: 'none',
@@ -668,21 +668,21 @@ export default function AiAssistantPage() {
               <ClockIcon style={{ width: 22, height: 22, color: '#00d4ff' }} />
               <div>
                 <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>تحليل ساعات الذروة وتوقعات الحضور</h2>
-                <p style={{ fontSize: 12, color: '#8c90a4', margin: 0 }}>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
                   توزيع الحضور حسب اليوم والساعة + توقعات الأيام الـ 7 القادمة
                 </p>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', background: '#0e0f18', borderRadius: 10, padding: 3, border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ display: 'flex', background: 'var(--bg-subtle)', borderRadius: 10, padding: 3, border: '1px solid var(--border-color)' }}>
                 <button
                   onClick={() => setPeakChartTab('bar')}
                   style={{
                     padding: '6px 12px',
                     borderRadius: 8,
                     background: peakChartTab === 'bar' ? '#6366f1' : 'transparent',
-                    color: peakChartTab === 'bar' ? '#fff' : '#8c90a4',
+                    color: peakChartTab === 'bar' ? '#fff' : 'var(--text-muted)',
                     fontSize: 12,
                   }}
                 >
@@ -694,7 +694,7 @@ export default function AiAssistantPage() {
                     padding: '6px 12px',
                     borderRadius: 8,
                     background: peakChartTab === 'heatmap' ? '#6366f1' : 'transparent',
-                    color: peakChartTab === 'heatmap' ? '#fff' : '#8c90a4',
+                    color: peakChartTab === 'heatmap' ? '#fff' : 'var(--text-muted)',
                     fontSize: 12,
                   }}
                 >
@@ -706,9 +706,9 @@ export default function AiAssistantPage() {
                 value={lookbackDays}
                 onChange={(e) => setLookbackDays(Number(e.target.value))}
                 style={{
-                  background: '#181926',
-                  color: '#f3f4f6',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'var(--bg-input)',
+                  color: 'var(--text-main)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: 8,
                   padding: '7px 12px',
                   fontFamily: 'Cairo, sans-serif',
@@ -724,7 +724,7 @@ export default function AiAssistantPage() {
           </div>
 
           {peakLoading ? (
-            <div style={{ padding: 48, textAlign: 'center', color: '#8c90a4' }}>جاري تحليل أوقات الذروة...</div>
+            <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>جاري تحليل أوقات الذروة...</div>
           ) : peakError ? (
             <div style={{ padding: 24, textAlign: 'center', color: '#f87171' }}>{peakError}</div>
           ) : (
@@ -738,12 +738,12 @@ export default function AiAssistantPage() {
                       <XAxis
                         dataKey="hourLabel"
                         stroke="#8c90a4"
-                        tick={{ fill: '#8c90a4', fontSize: 11 }}
+                        tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                         axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
                       />
                       <YAxis
                         stroke="#8c90a4"
-                        tick={{ fill: '#8c90a4', fontSize: 11 }}
+                        tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                         axisLine={false}
                         allowDecimals={false}
                       />
@@ -764,9 +764,9 @@ export default function AiAssistantPage() {
                   <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 4, fontSize: 11 }}>
                     <thead>
                       <tr>
-                        <th style={{ textAlign: 'right', padding: '6px 8px', color: '#8c90a4', minWidth: 70 }}>اليوم / الساعة</th>
+                        <th style={{ textAlign: 'right', padding: '6px 8px', color: 'var(--text-muted)', minWidth: 70 }}>اليوم / الساعة</th>
                         {heatmapGrid.hours.map((h) => (
-                          <th key={h.hour} style={{ padding: '4px 6px', color: '#8c90a4', fontWeight: 600, minWidth: 44 }}>
+                          <th key={h.hour} style={{ padding: '4px 6px', color: 'var(--text-muted)', fontWeight: 600, minWidth: 44 }}>
                             {h.hourLabel}
                           </th>
                         ))}
@@ -775,7 +775,7 @@ export default function AiAssistantPage() {
                     <tbody>
                       {heatmapGrid.days.map((dayName) => (
                         <tr key={dayName}>
-                          <td style={{ fontWeight: 700, color: '#e5e7eb', padding: '6px 8px' }}>{dayName}</td>
+                          <td style={{ fontWeight: 700, color: 'var(--text-secondary)', padding: '6px 8px' }}>{dayName}</td>
                           {heatmapGrid.hours.map((h) => {
                             const slot = heatmapGrid.lookup.get(`${dayName}-${h.hour}`);
                             const count = slot?.totalVisits || 0;
@@ -823,7 +823,7 @@ export default function AiAssistantPage() {
                 }}
               >
                 {/* Busiest */}
-                <div style={{ background: '#11121d', borderRadius: 12, padding: 16, border: '1px solid rgba(239,68,68,0.2)' }}>
+                <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(239,68,68,0.2)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#f87171', fontWeight: 700, fontSize: 13.5 }}>
                     <FireIcon style={{ width: 18, height: 18 }} />
                     أكثر الفترات ازدحاماً
@@ -843,7 +843,7 @@ export default function AiAssistantPage() {
                 </div>
 
                 {/* Quietest */}
-                <div style={{ background: '#11121d', borderRadius: 12, padding: 16, border: '1px solid rgba(34,197,94,0.2)' }}>
+                <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(34,197,94,0.2)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#4ade80', fontWeight: 700, fontSize: 13.5 }}>
                     <ClockIcon style={{ width: 18, height: 18 }} />
                     أهدأ فترات التشغيل
@@ -863,7 +863,7 @@ export default function AiAssistantPage() {
                 </div>
 
                 {/* 7-Day Forecast */}
-                <div style={{ background: '#11121d', borderRadius: 12, padding: 16, border: '1px solid rgba(0,212,255,0.2)' }}>
+                <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(0,212,255,0.2)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#00d4ff', fontWeight: 700, fontSize: 13.5 }}>
                     <CalendarDaysIcon style={{ width: 18, height: 18 }} />
                     توقعات الـ 7 أيام القادمة
@@ -892,7 +892,7 @@ export default function AiAssistantPage() {
               <ExclamationTriangleIcon style={{ width: 22, height: 22, color: '#f59e0b' }} />
               <div>
                 <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>الأعضاء المعرضون لعدم التجديد (Churn Risk)</h2>
-                <p style={{ fontSize: 12, color: '#8c90a4', margin: 0 }}>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
                   ترتيب تلقائي للأعضاء النشطين حسب انقطاع الحضور، قرب الانتهاء، وتاريخ التجديد
                 </p>
               </div>
@@ -901,7 +901,7 @@ export default function AiAssistantPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <div style={{ position: 'relative' }}>
                 <MagnifyingGlassIcon
-                  style={{ width: 15, height: 15, color: '#8c90a4', position: 'absolute', right: 10, top: 10 }}
+                  style={{ width: 15, height: 15, color: 'var(--text-muted)', position: 'absolute', right: 10, top: 10 }}
                 />
                 <input
                   type="text"
@@ -909,11 +909,11 @@ export default function AiAssistantPage() {
                   onChange={(e) => setChurnSearch(e.target.value)}
                   placeholder="بحث باسم العضو أو الباقة..."
                   style={{
-                    background: '#181926',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    background: 'var(--bg-input)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: 8,
                     padding: '7px 32px 7px 12px',
-                    color: '#f3f4f6',
+                    color: 'var(--text-main)',
                     fontFamily: 'Cairo, sans-serif',
                     fontSize: 12,
                     outline: 'none',
@@ -932,9 +932,9 @@ export default function AiAssistantPage() {
                       padding: '6px 12px',
                       borderRadius: 8,
                       fontSize: 12,
-                      background: active ? '#6366f1' : '#181926',
+                      background: active ? '#6366f1' : 'var(--bg-input)',
                       color: active ? '#fff' : '#9ca3af',
-                      border: '1px solid rgba(255,255,255,0.08)',
+                      border: '1px solid var(--border-color)',
                     }}
                   >
                     {labels[level]}
@@ -946,11 +946,11 @@ export default function AiAssistantPage() {
                 onClick={fetchChurnRisk}
                 title="تحديث القائمة"
                 style={{
-                  background: '#181926',
-                  color: '#cbd5e1',
+                  background: 'var(--bg-input)',
+                  color: 'var(--text-secondary)',
                   padding: '7px 10px',
                   borderRadius: 8,
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1px solid var(--border-color)',
                   display: 'flex',
                   alignItems: 'center',
                 }}
@@ -961,18 +961,18 @@ export default function AiAssistantPage() {
           </div>
 
           {churnLoading ? (
-            <div style={{ padding: 40, textAlign: 'center', color: '#8c90a4' }}>جاري حساب درجات الخطورة...</div>
+            <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>جاري حساب درجات الخطورة...</div>
           ) : churnError ? (
             <div style={{ padding: 24, textAlign: 'center', color: '#f87171' }}>{churnError}</div>
           ) : filteredChurnMembers.length === 0 ? (
-            <div style={{ padding: 36, textAlign: 'center', color: '#8c90a4' }}>
+            <div style={{ padding: 36, textAlign: 'center', color: 'var(--text-muted)' }}>
               لا يوجد أعضاء مطابقون للتصفية الحالية.
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', color: '#8c90a4', textAlign: 'right' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)', textAlign: 'right' }}>
                     <th style={{ padding: '10px 12px' }}>العضو</th>
                     <th style={{ padding: '10px 12px' }}>مستوى الخطورة</th>
                     <th style={{ padding: '10px 12px' }}>النقاط</th>
@@ -989,7 +989,7 @@ export default function AiAssistantPage() {
                       <tr
                         key={m.memberId}
                         style={{
-                          borderBottom: '1px solid rgba(255,255,255,0.04)',
+                          borderBottom: '1px solid var(--border-color)',
                         }}
                       >
                         <td style={{ padding: '12px' }}>
@@ -999,7 +999,7 @@ export default function AiAssistantPage() {
                           >
                             {m.name}
                           </Link>
-                          <div style={{ fontSize: 11, color: '#8c90a4' }}>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             {m.planName} · {m.shiftType === 'GIRLS' ? 'بنات' : m.shiftType === 'BOYS' ? 'شباب' : 'عام'}
                           </div>
                         </td>
@@ -1025,11 +1025,11 @@ export default function AiAssistantPage() {
                           {m.score} / 100
                         </td>
 
-                        <td style={{ padding: '12px', color: '#d1d5db' }}>
+                        <td style={{ padding: '12px', color: 'var(--text-secondary)' }}>
                           {m.lastVisit ? (
                             <>
                               {m.lastVisit}
-                              <div style={{ fontSize: 11, color: '#8c90a4' }}>
+                              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                                 منذ {m.daysSinceLastVisit} يوم
                               </div>
                             </>
@@ -1038,18 +1038,18 @@ export default function AiAssistantPage() {
                           )}
                         </td>
 
-                        <td style={{ padding: '12px', color: '#d1d5db' }}>
+                        <td style={{ padding: '12px', color: 'var(--text-secondary)' }}>
                           {m.visitsLast7Days}
-                          <span style={{ fontSize: 11, color: '#8c90a4', marginRight: 5 }}>
+                          <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 5 }}>
                             (متوسط سابق {m.avgWeeklyVisitsPrev4Weeks})
                           </span>
                         </td>
 
-                        <td style={{ padding: '12px', color: m.daysUntilExpiry <= 7 ? '#fbbf24' : '#d1d5db', fontWeight: 600 }}>
+                        <td style={{ padding: '12px', color: m.daysUntilExpiry <= 7 ? '#fbbf24' : 'var(--text-secondary)', fontWeight: 600 }}>
                           {m.daysUntilExpiry} يوم
                         </td>
 
-                        <td style={{ padding: '12px', color: '#cbd5e1', maxWidth: 300 }}>
+                        <td style={{ padding: '12px', color: 'var(--text-secondary)', maxWidth: 300 }}>
                           {m.reason}
                         </td>
                       </tr>

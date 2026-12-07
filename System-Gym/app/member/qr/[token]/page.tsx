@@ -289,10 +289,10 @@ const PublicMemberQR = () => {
             background: 'rgba(255,255,255,0.03)',
             padding: '10px',
             borderRadius: '12px',
-            border: '1px solid rgba(255,255,255,0.05)'
+            border: '1px solid var(--border-color)'
           }}>
             تاريخ انتهاء الاشتراك:<br />
-            <strong style={{ color: '#fff', fontSize: '14px' }}>
+            <strong style={{ color: 'var(--text-heading)', fontSize: '14px' }}>
               {new Date(member.endDate).toLocaleDateString('ar-EG', {
                 weekday: 'long',
                 year: 'numeric',

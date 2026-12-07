@@ -201,8 +201,8 @@ export const CumulativeRevenueChart = ({
             top: 4,
             right: 12,
             zIndex: 10,
-            background: 'rgba(15, 16, 28, 0.94)',
-            border: '1px solid rgba(99, 102, 241, 0.45)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
             borderRadius: 10,
             padding: '8px 12px',
             fontSize: 11,
@@ -211,7 +211,7 @@ export const CumulativeRevenueChart = ({
             minWidth: 155,
           }}
         >
-          <div style={{ fontWeight: 800, color: '#fff', marginBottom: 4 }}>{activePoint.label}</div>
+          <div style={{ fontWeight: 800, color: 'var(--text-heading)', marginBottom: 4 }}>{activePoint.label}</div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: '#818cf8', fontWeight: 700 }}>
             <span>{currentLabel}:</span>
             <span>{activePoint.currentCumulative.toLocaleString()} ج.م</span>
@@ -389,9 +389,9 @@ export const AnimatedBarChart = ({
                 style={{
                   position: 'absolute',
                   top: -6,
-                  background: '#1e2032',
-                  border: '1px solid rgba(99,102,241,0.45)',
-                  color: '#fff',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-color)',
+                  color: 'var(--text-heading)',
                   fontSize: 10,
                   fontWeight: 800,
                   padding: '2px 7px',
@@ -526,7 +526,7 @@ export const AnimatedGroupedBarChart = ({
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'space-around',
-            borderBottom: '1px solid rgba(255,255,255,0.06)',
+            borderBottom: '1px solid var(--border-color)',
             padding: '0 8px',
           }}
         >
@@ -573,8 +573,8 @@ export const AnimatedGroupedBarChart = ({
                       top: -10,
                       left: '50%',
                       transform: 'translateX(-50%)',
-                      background: 'rgba(15, 16, 28, 0.96)',
-                      border: '1px solid rgba(99,102,241,0.45)',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
                       borderRadius: 8,
                       padding: '6px 10px',
                       fontSize: 10,
@@ -583,7 +583,7 @@ export const AnimatedGroupedBarChart = ({
                       boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
                     }}
                   >
-                    <div style={{ color: '#fff', fontWeight: 800, marginBottom: 2 }}>{item.label}</div>
+                    <div style={{ color: 'var(--text-heading)', fontWeight: 800, marginBottom: 2 }}>{item.label}</div>
                     <div style={{ color: '#818cf8', fontWeight: 700 }}>إيراد: {item.income.toLocaleString()} ج.م</div>
                     <div style={{ color: '#00d4ff', fontWeight: 700 }}>مصروف: {item.expense.toLocaleString()} ج.م</div>
                   </div>

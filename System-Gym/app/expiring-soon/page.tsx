@@ -122,14 +122,14 @@ export default function ExpiringSoonPage() {
   const isWaConnected = Boolean(waStatus?.connected);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="تنتهي قريباً" />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>لا تفوّت موعد التجديد</div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>لا تفوّت موعد التجديد</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               تواصل مع الأعضاء قبل انتهاء اشتراكاتهم وحافظ على استمراريتهم.
             </div>
           </div>
@@ -174,29 +174,29 @@ export default function ExpiringSoonPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>تنتهي خلال 7 أيام</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={total7Days} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>تنتهي خلال 7 أيام</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={total7Days} /></div>
             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>أعضاء بحاجة إلى متابعة</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>تنتهي خلال 48 ساعة</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={within48h} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>تنتهي خلال 48 ساعة</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={within48h} /></div>
             <div style={{ fontSize: 11, color: '#ef4444', fontWeight: 700, marginTop: 12 }}>أولوية للتواصل اليوم</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>تم التواصل معهم</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={contactedCount} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>تم التواصل معهم</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={contactedCount} /></div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>{contactedPct}% من قائمة التجديد</div>
           </div>
         </div>
 
         {/* Filter & Search Bar */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 12,
           padding: '8px 16px',
           display: 'flex',
@@ -210,8 +210,8 @@ export default function ExpiringSoonPage() {
             <button
               onClick={() => { setFilterType('7days'); setCurrentPage(1); }}
               style={{
-                background: filterType === '7days' ? '#1f2133' : 'transparent',
-                color: filterType === '7days' ? '#ffffff' : '#8c90a4',
+                background: filterType === '7days' ? 'var(--bg-card-hover)' : 'transparent',
+                color: filterType === '7days' ? '#ffffff' : 'var(--text-muted)',
                 borderRadius: 8,
                 padding: '6px 14px',
                 fontSize: 12,
@@ -224,8 +224,8 @@ export default function ExpiringSoonPage() {
             <button
               onClick={() => { setFilterType('48hours'); setCurrentPage(1); }}
               style={{
-                background: filterType === '48hours' ? '#1f2133' : 'transparent',
-                color: filterType === '48hours' ? '#ffffff' : '#8c90a4',
+                background: filterType === '48hours' ? 'var(--bg-card-hover)' : 'transparent',
+                color: filterType === '48hours' ? '#ffffff' : 'var(--text-muted)',
                 borderRadius: 8,
                 padding: '6px 14px',
                 fontSize: 12,
@@ -238,8 +238,8 @@ export default function ExpiringSoonPage() {
             <button
               onClick={() => { setFilterType('notContacted'); setCurrentPage(1); }}
               style={{
-                background: filterType === 'notContacted' ? '#1f2133' : 'transparent',
-                color: filterType === 'notContacted' ? '#ffffff' : '#8c90a4',
+                background: filterType === 'notContacted' ? 'var(--bg-card-hover)' : 'transparent',
+                color: filterType === 'notContacted' ? '#ffffff' : 'var(--text-muted)',
                 borderRadius: 8,
                 padding: '6px 14px',
                 fontSize: 12,
@@ -258,12 +258,12 @@ export default function ExpiringSoonPage() {
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
                 width: '100%',
-                background: '#10111a',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 8,
                 padding: '8px 36px 8px 12px',
                 fontSize: 12,
-                color: '#ffffff',
+                color: 'var(--text-heading)',
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
@@ -273,15 +273,15 @@ export default function ExpiringSoonPage() {
 
         {/* Table Card */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: '24px 26px',
           marginBottom: 20,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>السجلات الأخيرة</div>
-            <button onClick={handleExportExcel} style={{ background: 'transparent', color: '#8c90a4', fontSize: 12, fontWeight: 600 }}>
+            <button onClick={handleExportExcel} style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
               تصدير Excel ↓
             </button>
           </div>
@@ -289,7 +289,7 @@ export default function ExpiringSoonPage() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>رقم الهاتف</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الباقة</th>
@@ -304,10 +304,10 @@ export default function ExpiringSoonPage() {
                     key={item._id}
                     style={{ borderBottom: idx < paginated.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}
                   >
-                    <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{item.name}</td>
-                    <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4', fontFamily: 'Inter, sans-serif' }}>{item.phone || '—'}</td>
-                    <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{item.plan}</td>
-                    <td style={{ padding: '16px 14px', fontSize: 12, color: item.hoursLeft <= 48 ? '#ef4444' : '#8c90a4', fontWeight: 700 }}>{item.remaining}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{item.name}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif' }}>{item.phone || '—'}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{item.plan}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 12, color: item.hoursLeft <= 48 ? '#ef4444' : 'var(--text-muted)', fontWeight: 700 }}>{item.remaining}</td>
                     <td style={{ padding: '16px 14px', textAlign: 'center' }}>
                       {item.contacted ? (
                         <span style={{ background: '#143323', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>
@@ -341,7 +341,7 @@ export default function ExpiringSoonPage() {
                 ))}
                 {paginated.length === 0 && (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: '#8c90a4', fontSize: 13 }}>
+                    <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
                       لا توجد اشتراكات تنتهي خلال هذه الفترة
                     </td>
                   </tr>
@@ -356,7 +356,7 @@ export default function ExpiringSoonPage() {
             justifyContent: 'space-between',
             marginTop: 24,
             paddingTop: 16,
-            borderTop: '1px solid rgba(255, 255, 255, 0.04)',
+            borderTop: '1px solid var(--border-color)',
           }}>
             <div style={{ fontSize: 12, color: '#55586d' }}>
               عرض {startIdx}-{endIdx} من {filtered.length} سجل
@@ -371,9 +371,9 @@ export default function ExpiringSoonPage() {
                     width: 28,
                     height: 28,
                     borderRadius: 6,
-                    background: currentPage === page ? '#6366f1' : '#10111a',
-                    color: currentPage === page ? '#ffffff' : '#8c90a4',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: currentPage === page ? '#6366f1' : 'var(--bg-input)',
+                    color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
+                    border: '1px solid var(--border-color)',
                     fontSize: 12,
                     fontWeight: 700,
                   }}
@@ -386,8 +386,8 @@ export default function ExpiringSoonPage() {
         </div>
 
         <div style={{
-          background: '#12131d',
-          border: '1px solid rgba(255, 255, 255, 0.04)',
+          background: 'var(--bg-sidebar)',
+          border: '1px solid var(--border-color)',
           borderRadius: 12,
           padding: '12px 20px',
           textAlign: 'center',

@@ -147,14 +147,14 @@ export default function CoachesPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="الكباتن" />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>فريق التدريب الذي يصنع الفارق</div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>فريق التدريب الذي يصنع الفارق</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               أدر الكباتن والتخصصات والرواتب الشهرية وأوقات العمل.
             </div>
           </div>
@@ -165,11 +165,11 @@ export default function CoachesPage() {
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
               style={{
-                background: '#151622',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 8,
                 padding: '9px 14px',
-                color: '#fff',
+                color: 'var(--text-heading)',
                 fontSize: 12,
                 width: 'auto',
               }}
@@ -198,25 +198,25 @@ export default function CoachesPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>كباتن نشطون</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>كباتن نشطون</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={coaches.length} />
             </div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>مسجلون في النظام</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>إجمالي الرواتب الشهرية</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الرواتب الشهرية</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={totalBaseSalaries} />
             </div>
             <div style={{ fontSize: 11, color: '#818cf8', fontWeight: 700, marginTop: 12 }}>ج.م · التزام شهري</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>المنصرف هذا الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>المنصرف هذا الشهر</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={totalPaidThisMonth} />
             </div>
             <div style={{ fontSize: 11, color: remainingThisMonth === 0 ? '#22c55e' : '#f59e0b', fontWeight: 700, marginTop: 12 }}>
@@ -228,12 +228,12 @@ export default function CoachesPage() {
         {/* Coaches Grid */}
         {coaches.length === 0 ? (
           <div style={{
-            background: '#151622',
+            background: 'var(--bg-card)',
             border: '1px dashed rgba(255,255,255,0.1)',
             borderRadius: 16,
             padding: '50px 20px',
             textAlign: 'center',
-            color: '#8c90a4',
+            color: 'var(--text-muted)',
             marginBottom: 24,
           }}>
             <UserGroupIcon style={{ width: 44, height: 44, margin: '0 auto 10px', opacity: 0.4 }} />
@@ -255,8 +255,8 @@ export default function CoachesPage() {
                   key={c._id}
                   className="card-animate-in"
                   style={{
-                    background: '#151622',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: 16,
                     padding: 22,
                     display: 'flex',
@@ -279,13 +279,13 @@ export default function CoachesPage() {
                           justifyContent: 'center',
                           fontSize: 16,
                           fontWeight: 800,
-                          color: '#fff',
+                          color: 'var(--text-heading)',
                         }}>
                           {c.name?.charAt(0) || 'ك'}
                         </div>
                         <div>
-                          <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{c.name}</div>
-                          <div style={{ fontSize: 12, color: '#8c90a4', marginTop: 2 }}>{c.specialty || 'تدريب لياقة وبناء عضلات'}</div>
+                          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>{c.name}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{c.specialty || 'تدريب لياقة وبناء عضلات'}</div>
                         </div>
                       </div>
 
@@ -302,8 +302,8 @@ export default function CoachesPage() {
                     </div>
 
                     <div style={{
-                      background: '#10111a',
-                      border: '1px solid rgba(255, 255, 255, 0.04)',
+                      background: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
                       borderRadius: 12,
                       padding: '14px 16px',
                       display: 'flex',
@@ -312,17 +312,17 @@ export default function CoachesPage() {
                       marginBottom: 14,
                     }}>
                       <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, color: '#8c90a4' }}>الراتب الأساسي</div>
-                        <div style={{ fontSize: 17, fontWeight: 800, color: '#ffffff', marginTop: 2 }}>{(c.salary || 0).toLocaleString()} ج.م</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>الراتب الأساسي</div>
+                        <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-heading)', marginTop: 2 }}>{(c.salary || 0).toLocaleString()} ج.م</div>
                       </div>
                       <div style={{ width: 1, height: 24, background: 'rgba(255,255,255,0.06)' }} />
                       <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, color: '#8c90a4' }}>المدفوع ({selectedMonth})</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>المدفوع ({selectedMonth})</div>
                         <div style={{ fontSize: 17, fontWeight: 800, color: '#22c55e', marginTop: 2 }}>{paidAmt.toLocaleString()} ج.م</div>
                       </div>
                     </div>
 
-                    <div style={{ fontSize: 11, color: '#8c90a4', textAlign: 'center', marginBottom: 16 }}>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', marginBottom: 16 }}>
                       {c.schedule || 'السبت - الخميس'} {c.phone ? `· ${c.phone}` : ''}
                     </div>
                   </div>
@@ -352,7 +352,7 @@ export default function CoachesPage() {
                       title="تعديل"
                       style={{
                         background: '#202330',
-                        color: '#cbd5e1',
+                        color: 'var(--text-secondary)',
                         borderRadius: 8,
                         padding: '9px 12px',
                       }}
@@ -380,20 +380,20 @@ export default function CoachesPage() {
 
         {/* Salaries Table */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: '24px 26px',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>سجل رواتب الكباتن</div>
-            <div style={{ fontSize: 12, color: '#8c90a4' }}>شهر: {selectedMonth}</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>سجل رواتب الكباتن</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>شهر: {selectedMonth}</div>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الكابتن</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الراتب</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المدفوع</th>
@@ -404,8 +404,8 @@ export default function CoachesPage() {
               <tbody>
                 {salaries.map((s: any, idx: number) => (
                   <tr key={s._id || idx} style={{ borderBottom: idx < salaries.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}>
-                    <td style={{ padding: '14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{s.coach?.name || 'كابتن'}</td>
-                    <td style={{ padding: '14px', fontSize: 12, color: '#8c90a4' }}>{(s.salaryAmount || 0).toLocaleString()} ج.م</td>
+                    <td style={{ padding: '14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{s.coach?.name || 'كابتن'}</td>
+                    <td style={{ padding: '14px', fontSize: 12, color: 'var(--text-muted)' }}>{(s.salaryAmount || 0).toLocaleString()} ج.م</td>
                     <td style={{ padding: '14px', fontSize: 12, color: '#22c55e', fontWeight: 700 }}>{(s.paidAmount || 0).toLocaleString()} ج.م</td>
                     <td style={{ padding: '14px', fontSize: 12, color: '#f59e0b' }}>{(s.remainingAmount || 0).toLocaleString()} ج.م</td>
                     <td style={{ padding: '14px', textAlign: 'left' }}>
@@ -421,7 +421,7 @@ export default function CoachesPage() {
                 ))}
                 {salaries.length === 0 && (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', padding: 28, color: '#8c90a4', fontSize: 13 }}>
+                    <td colSpan={5} style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)', fontSize: 13 }}>
                       لم يتم صرف رواتب مسجلة لشهر {selectedMonth} بعد
                     </td>
                   </tr>
@@ -440,7 +440,7 @@ export default function CoachesPage() {
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>
                 {editingCoach ? 'تعديل بيانات الكابتن' : 'إضافة كابتن جديد'}
               </h3>
-              <button onClick={() => setShowAddModal(false)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setShowAddModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
@@ -473,7 +473,7 @@ export default function CoachesPage() {
                 <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}>
                   {isSubmitting ? 'جاري الحفظ...' : editingCoach ? 'حفظ التعديلات' : 'إضافة الكابتن'}
                 </button>
-                <button type="button" onClick={() => setShowAddModal(false)} style={{ background: '#202330', color: '#8c90a4', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '12px 20px' }}>
+                <button type="button" onClick={() => setShowAddModal(false)} style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px' }}>
                   إلغاء
                 </button>
               </div>
@@ -488,7 +488,7 @@ export default function CoachesPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 440, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>صرف راتب: {salaryCoach.name}</h3>
-              <button onClick={() => setSalaryCoach(null)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setSalaryCoach(null)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>

@@ -165,7 +165,7 @@ const CashierUsersPage = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: 0 }}>فريقك، بصلاحيات واضحة</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>فريقك، بصلاحيات واضحة</h1>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
             أدر حسابات الموظفين ووردياتهم وصلاحيات الوصول بشكل مباشر.
           </p>
@@ -193,7 +193,7 @@ const CashierUsersPage = () => {
       {/* 3 KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 20 }}>
         <div className="card-animate-in" style={{
-          background: '#151622',
+          background: 'var(--bg-card)',
           border: '1px solid var(--border-color)',
           borderRadius: 14,
           padding: '18px 22px',
@@ -205,11 +205,11 @@ const CashierUsersPage = () => {
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>إجمالي الحسابات</div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 600 }}>حسابات إدارية وتشغيلية</div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}><AnimatedNumber value={totalCount} /></div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={totalCount} /></div>
         </div>
 
         <div className="card-animate-in" style={{
-          background: '#151622',
+          background: 'var(--bg-card)',
           border: '1px solid var(--border-color)',
           borderRadius: 14,
           padding: '18px 22px',
@@ -222,11 +222,11 @@ const CashierUsersPage = () => {
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>متصلون الآن</div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>{activeShiftLabel}</div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}><AnimatedNumber value={activeNow} /></div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={activeNow} /></div>
         </div>
 
         <div className="card-animate-in" style={{
-          background: '#151622',
+          background: 'var(--bg-card)',
           border: '1px solid var(--border-color)',
           borderRadius: 14,
           padding: '18px 22px',
@@ -241,7 +241,7 @@ const CashierUsersPage = () => {
               {Array.from(shiftTypesSet).join(' · ') || 'الإدارة العامة'}
             </div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}><AnimatedNumber value={uniqueShifts} /></div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={uniqueShifts} /></div>
         </div>
       </div>
 
@@ -259,7 +259,7 @@ const CashierUsersPage = () => {
 
       {/* Filter & Search Bar */}
       <div style={{
-        background: '#151622',
+        background: 'var(--bg-card)',
         border: '1px solid var(--border-color)',
         borderRadius: 14,
         padding: '12px 18px',
@@ -302,11 +302,11 @@ const CashierUsersPage = () => {
             value={search}
             onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
             style={{
-              background: '#0e0f18',
+              background: 'var(--bg-subtle)',
               border: '1px solid var(--border-color)',
               borderRadius: 8,
               padding: '8px 14px 8px 34px',
-              color: '#fff',
+              color: 'var(--text-heading)',
               fontSize: 12,
               width: 220,
               fontFamily: 'Cairo, sans-serif',
@@ -317,7 +317,7 @@ const CashierUsersPage = () => {
 
       {/* Recent Records Table Card */}
       <div style={{
-        background: '#151622',
+        background: 'var(--bg-card)',
         border: '1px solid var(--border-color)',
         borderRadius: 16,
         overflow: 'hidden',
@@ -364,7 +364,7 @@ const CashierUsersPage = () => {
                 const isActive = c.active !== false;
                 const activityText = formatLastActivity(c, currentUserId);
                 return (
-                  <tr key={c._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                  <tr key={c._id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '14px 14px', fontSize: 13, fontWeight: 700, color: '#fff' }}>
                       <div>{c.name}</div>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 400 }}>@{c.username}</div>
@@ -426,7 +426,7 @@ const CashierUsersPage = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderTop: '1px solid rgba(255,255,255,0.04)',
+          borderTop: '1px solid var(--border-color)',
           marginTop: 8,
         }}>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -456,7 +456,7 @@ const CashierUsersPage = () => {
 
       {/* Bottom Security Note */}
       <div style={{
-        background: '#151622',
+        background: 'var(--bg-card)',
         border: '1px solid var(--border-color)',
         borderRadius: 12,
         padding: '14px 20px',
@@ -551,7 +551,7 @@ const CashierUsersPage = () => {
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>حالة الحساب</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>حالة الحساب</div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                     {manageCashier.active !== false ? 'الحساب نشط حالياً ويمكنه تسجيل الدخول' : 'الحساب معطل حالياً'}
                   </div>

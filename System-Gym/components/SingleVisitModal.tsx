@@ -136,9 +136,9 @@ export default function SingleVisitModal({
     height: '44px',
     padding: '0 14px',
     borderRadius: '10px',
-    background: '#11121d',
-    border: '1px solid rgba(255, 255, 255, 0.09)',
-    color: '#f3f4f6',
+    background: 'var(--bg-subtle)',
+    border: '1px solid var(--border-color)',
+    color: 'var(--text-main)',
     fontSize: '14px',
     fontFamily: 'Cairo, sans-serif',
     outline: 'none',
@@ -176,7 +176,7 @@ export default function SingleVisitModal({
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: '#151622',
+          background: 'var(--bg-card)',
           border: '1px solid rgba(99, 102, 241, 0.22)',
           borderRadius: '20px',
           width: '100%',
@@ -200,7 +200,7 @@ export default function SingleVisitModal({
         <div
           style={{
             padding: '18px 22px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: '1px solid var(--border-color)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -233,10 +233,10 @@ export default function SingleVisitModal({
               )}
             </div>
             <div style={{ textAlign: 'right' }}>
-              <h3 style={{ margin: 0, fontSize: '16.5px', fontWeight: 800, color: '#ffffff', lineHeight: 1.3 }}>
+              <h3 style={{ margin: 0, fontSize: '16.5px', fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1.3 }}>
                 {successData ? 'إيصال الحصة الفردية' : 'تسجيل حصة فردية / Day Pass'}
               </h3>
-              <div style={{ fontSize: '12px', color: '#8c90a4', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                 {successData ? 'تم تسجيل الدخول والدفع بنجاح' : 'دخول سريع بدون اشتراك أو QR كود'}
               </div>
             </div>
@@ -248,8 +248,8 @@ export default function SingleVisitModal({
             aria-label="إغلاق"
             style={{
               background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#8c90a4',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-muted)',
               cursor: 'pointer',
               width: '32px',
               height: '32px',
@@ -308,10 +308,10 @@ export default function SingleVisitModal({
                   <div
                     style={{
                       display: 'flex',
-                      background: '#0e0f18',
+                      background: 'var(--bg-subtle)',
                       borderRadius: '9px',
                       padding: '3px',
-                      border: '1px solid rgba(255, 255, 255, 0.07)',
+                      border: '1px solid var(--border-color)',
                       gap: '4px',
                     }}
                   >
@@ -324,7 +324,7 @@ export default function SingleVisitModal({
                         fontSize: '12px',
                         fontWeight: 700,
                         background: adminShift === 'BOYS' ? '#2563eb' : 'transparent',
-                        color: adminShift === 'BOYS' ? '#ffffff' : '#8c90a4',
+                        color: adminShift === 'BOYS' ? '#ffffff' : 'var(--text-muted)',
                         border: 'none',
                         whiteSpace: 'nowrap',
                       }}
@@ -340,7 +340,7 @@ export default function SingleVisitModal({
                         fontSize: '12px',
                         fontWeight: 700,
                         background: adminShift === 'GIRLS' ? '#db2777' : 'transparent',
-                        color: adminShift === 'GIRLS' ? '#ffffff' : '#8c90a4',
+                        color: adminShift === 'GIRLS' ? '#ffffff' : 'var(--text-muted)',
                         border: 'none',
                         whiteSpace: 'nowrap',
                       }}
@@ -409,7 +409,7 @@ export default function SingleVisitModal({
                           borderRadius: '8px',
                           border: `1px solid ${active ? '#6366f1' : 'rgba(255,255,255,0.08)'}`,
                           background: active ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.03)',
-                          color: active ? '#a5b4fc' : '#8c90a4',
+                          color: active ? '#a5b4fc' : 'var(--text-muted)',
                           fontSize: '11.5px',
                           fontWeight: active ? 800 : 600,
                           cursor: 'pointer',
@@ -513,7 +513,7 @@ export default function SingleVisitModal({
                     height: '46px',
                     borderRadius: '12px',
                     background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.09)',
+                    border: '1px solid var(--border-color)',
                     color: '#9ca3af',
                     fontSize: '13.5px',
                     fontWeight: 700,
@@ -535,10 +535,10 @@ export default function SingleVisitModal({
                 }}
               >
                 <CheckCircleIcon style={{ width: '54px', height: '54px', color: '#22c55e', margin: '0 auto 8px' }} />
-                <h4 style={{ margin: 0, fontSize: '17px', color: '#ffffff', fontWeight: 800 }}>
+                <h4 style={{ margin: 0, fontSize: '17px', color: 'var(--text-heading)', fontWeight: 800 }}>
                   تم تسجيل الحصة الفردية بنجاح!
                 </h4>
-                <div style={{ fontSize: '12.5px', color: '#8c90a4', marginTop: '4px' }}>
+                <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
                   سُجّلت كعملية دخل وحضور مباشر في شفت {successData.shiftType === 'GIRLS' ? 'البنات' : 'الشباب'}
                 </div>
               </div>
@@ -547,8 +547,8 @@ export default function SingleVisitModal({
               <div
                 id="single-visit-receipt"
                 style={{
-                  background: '#11121d',
-                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: '14px',
                   padding: '16px 18px',
                   margin: '16px 0',
@@ -559,30 +559,30 @@ export default function SingleVisitModal({
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#8c90a4' }}>العميل / الزائر:</span>
-                  <strong style={{ color: '#ffffff', fontSize: '14px' }}>{successData.name}</strong>
+                  <span style={{ color: 'var(--text-muted)' }}>العميل / الزائر:</span>
+                  <strong style={{ color: 'var(--text-heading)', fontSize: '14px' }}>{successData.name}</strong>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#8c90a4' }}>نوع / اسم الحصة:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>نوع / اسم الحصة:</span>
                   <strong style={{ color: '#818cf8', fontSize: '13.5px' }}>{successData.sessionName || 'حصة عامة'}</strong>
                 </div>
 
                 {successData.phone && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ color: '#8c90a4' }}>الموبايل:</span>
-                    <span style={{ color: '#ffffff', direction: 'ltr' }}>{successData.phone}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>الموبايل:</span>
+                    <span style={{ color: 'var(--text-heading)', direction: 'ltr' }}>{successData.phone}</span>
                   </div>
                 )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#8c90a4' }}>المبلغ المدفوع:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>المبلغ المدفوع:</span>
                   <strong style={{ color: '#4ade80', fontSize: '16px' }}>{successData.amount} ج.م</strong>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#8c90a4' }}>طريقة الدفع:</span>
-                  <span style={{ color: '#ffffff' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>طريقة الدفع:</span>
+                  <span style={{ color: 'var(--text-heading)' }}>
                     {successData.paymentMethod === 'CASH'
                       ? 'كاش (Cash)'
                       : successData.paymentMethod === 'CARD'
@@ -592,15 +592,15 @@ export default function SingleVisitModal({
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#8c90a4' }}>الشفت:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>الشفت:</span>
                   <span style={{ color: successData.shiftType === 'GIRLS' ? '#f472b6' : '#60a5fa', fontWeight: 700 }}>
                     {successData.shiftType === 'GIRLS' ? '🌸 بنات' : '🏋️‍♂️ شباب'}
                   </span>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#8c90a4' }}>التوقيت:</span>
-                  <span style={{ color: '#ffffff' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>التوقيت:</span>
+                  <span style={{ color: 'var(--text-heading)' }}>
                     {new Date(successData.visitedAt || successData.createdAt).toLocaleTimeString('ar-EG', {
                       hour: '2-digit',
                       minute: '2-digit',
@@ -609,8 +609,8 @@ export default function SingleVisitModal({
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#8c90a4' }}>الكاشير:</span>
-                  <span style={{ color: '#ffffff' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>الكاشير:</span>
+                  <span style={{ color: 'var(--text-heading)' }}>
                     {successData.createdBy?.name || cashier?.name || 'الكاشير'}
                   </span>
                 </div>
@@ -626,8 +626,8 @@ export default function SingleVisitModal({
                     height: '44px',
                     borderRadius: '10px',
                     background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#ffffff',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--text-heading)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

@@ -112,14 +112,14 @@ export default function AttendancePage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="الحضور / QR" />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>كل دخول، محسوب</div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>كل دخول، محسوب</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               سجّل حضور الأعضاء عبر QR أو ابحث بالاسم ورقم العضوية.
             </div>
           </div>
@@ -151,9 +151,9 @@ export default function AttendancePage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>حضور اليوم</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>حضور اليوم</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={todayCount} />
             </div>
             <div style={{ fontSize: 11, color: growthPct >= 0 ? '#22c55e' : '#f87171', fontWeight: 700, marginTop: 12 }}>
@@ -161,9 +161,9 @@ export default function AttendancePage() {
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>داخل الجيم الآن</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>داخل الجيم الآن</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={activeNowCount} />
             </div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
@@ -171,9 +171,9 @@ export default function AttendancePage() {
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>متوسط وقت التمرين</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>متوسط وقت التمرين</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={avgDuration} />
             </div>
             <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
@@ -192,8 +192,8 @@ export default function AttendancePage() {
           <div
             id="live-attendance-card"
             style={{
-              background: '#151622',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
               borderRadius: 16,
               padding: '24px 26px',
               display: 'flex',
@@ -218,12 +218,12 @@ export default function AttendancePage() {
                   onChange={e => setSearch(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#10111a',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: 'var(--bg-input)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: 8,
                     padding: '8px 36px 8px 12px',
                     fontSize: 12,
-                    color: '#ffffff',
+                    color: 'var(--text-heading)',
                   }}
                 />
                 <MagnifyingGlassIcon style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#55586d' }} />
@@ -232,7 +232,7 @@ export default function AttendancePage() {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <th style={{ padding: '8px 12px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
                       <th style={{ padding: '8px 12px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>وقت الدخول</th>
                       <th style={{ padding: '8px 12px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>وقت الخروج</th>
@@ -242,9 +242,9 @@ export default function AttendancePage() {
                   <tbody>
                     {filteredRecords.map((r, idx) => (
                       <tr key={r._id || idx} style={{ borderBottom: idx < filteredRecords.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}>
-                        <td style={{ padding: '13px 12px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{r.name}</td>
-                        <td style={{ padding: '13px 12px', fontSize: 12, color: '#8c90a4' }}>{r.checkInTime}</td>
-                        <td style={{ padding: '13px 12px', fontSize: 12, color: '#8c90a4' }}>{r.checkOutTime}</td>
+                        <td style={{ padding: '13px 12px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{r.name}</td>
+                        <td style={{ padding: '13px 12px', fontSize: 12, color: 'var(--text-muted)' }}>{r.checkInTime}</td>
+                        <td style={{ padding: '13px 12px', fontSize: 12, color: 'var(--text-muted)' }}>{r.checkOutTime}</td>
                         <td style={{ padding: '13px 12px', textAlign: 'left' }}>
                           {r.status === 'inside' ? (
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
@@ -254,7 +254,7 @@ export default function AttendancePage() {
                                 title="تسجيل خروج"
                                 style={{
                                   background: 'rgba(255,255,255,0.06)',
-                                  color: '#cbd5e1',
+                                  color: 'var(--text-secondary)',
                                   padding: '4px 8px',
                                   borderRadius: 6,
                                   fontSize: 11,
@@ -275,7 +275,7 @@ export default function AttendancePage() {
                     ))}
                     {filteredRecords.length === 0 && (
                       <tr>
-                        <td colSpan={4} style={{ textAlign: 'center', padding: 36, color: '#8c90a4', fontSize: 13 }}>
+                        <td colSpan={4} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
                           لا توجد عمليات حضور مسجلة اليوم حتى الآن
                         </td>
                       </tr>
@@ -289,14 +289,14 @@ export default function AttendancePage() {
           {/* Left Column: Quick Scanner + Manual Check-in */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{
-              background: '#151622',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
               borderRadius: 16,
               padding: '24px 22px',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff', marginBottom: 4 }}>تسجيل دخول سريع</div>
-              <div style={{ fontSize: 12, color: '#8c90a4', marginBottom: 18 }}>وجّه QR الخاص بالعضو إلى الكاميرا أو الماسح</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 4 }}>تسجيل دخول سريع</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 18 }}>وجّه QR الخاص بالعضو إلى الكاميرا أو الماسح</div>
 
               <div
                 onClick={() => setShowCamera(true)}
@@ -306,7 +306,7 @@ export default function AttendancePage() {
                   height: 165,
                   background: '#0d0e15',
                   borderRadius: 12,
-                  border: '1px solid rgba(255, 255, 255, 0.04)',
+                  border: '1px solid var(--border-color)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -332,12 +332,12 @@ export default function AttendancePage() {
                     if (e.key === 'Enter') handleCheckInByCode(memberCodeInput);
                   }}
                   style={{
-                    background: '#10111a',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    background: 'var(--bg-input)',
+                    border: '1px solid var(--border-color)',
                     borderRadius: 8,
                     padding: '10px 14px',
                     fontSize: 12,
-                    color: '#fff',
+                    color: 'var(--text-heading)',
                     textAlign: 'center',
                   }}
                 />
@@ -361,13 +361,13 @@ export default function AttendancePage() {
               </button>
 
               {/* Direct Member Select */}
-              <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: 14 }}>
-                <div style={{ fontSize: 11, color: '#8c90a4', marginBottom: 8 }}>أو اختر العضو يدوياً</div>
+              <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: 14 }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>أو اختر العضو يدوياً</div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <select
                     value={selectedMemberId}
                     onChange={e => setSelectedMemberId(e.target.value)}
-                    style={{ flex: 1, background: '#10111a', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '8px 10px', color: '#fff', fontSize: 12 }}
+                    style={{ flex: 1, background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '8px 10px', color: 'var(--text-heading)', fontSize: 12 }}
                   >
                     <option value="">-- اختر عضواً --</option>
                     {members.map(m => (
@@ -411,8 +411,8 @@ export default function AttendancePage() {
                 <div style={{ fontSize: 13, color: '#22c55e', fontWeight: 800, marginBottom: 8 }}>
                   ✓ {checkInSuccess.message}
                 </div>
-                <div style={{ fontSize: 17, fontWeight: 800, color: '#ffffff', marginBottom: 4 }}>{checkInSuccess.name}</div>
-                <div style={{ fontSize: 12, color: '#8c90a4' }}>
+                <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 4 }}>{checkInSuccess.name}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   {checkInSuccess.plan} · الساعة {checkInSuccess.time}
                 </div>
               </div>

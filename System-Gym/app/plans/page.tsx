@@ -190,7 +190,7 @@ const Plans = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#fff', margin: 0 }}>خطط مرنة لكل هدف</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>خطط مرنة لكل هدف</h1>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
             صمّم باقات الاشتراك والأسعار والمزايا المناسبة لأعضائك.
           </p>
@@ -270,7 +270,7 @@ const Plans = () => {
                 style={{
                   background: cfg.isPopular
                     ? 'linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, #151622 100%)'
-                    : '#151622',
+                    : 'var(--bg-card)',
                   border: `1.5px solid ${cfg.border}`,
                   borderRadius: 16,
                   padding: '18px 22px 22px',
@@ -308,13 +308,13 @@ const Plans = () => {
                 </div>
 
                 {/* Plan Title */}
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#fff', marginBottom: 14 }}>
+                <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 14 }}>
                   {plan.name}
                 </div>
 
                 {/* Price */}
                 <div style={{ marginBottom: 18 }}>
-                  <div style={{ fontSize: 36, fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>
+                  <div style={{ fontSize: 36, fontWeight: 900, color: 'var(--text-heading)', lineHeight: 1.1 }}>
                     {plan.price.toLocaleString()}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -328,13 +328,13 @@ const Plans = () => {
                 {/* Features */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 11, marginBottom: 24, flex: 1 }}>
                   {feats.map((feat, fi) => (
-                    <div key={fi} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#cbd5e1' }}>
+                    <div key={fi} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
                       <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? '#818cf8' : '#94a3b8', flexShrink: 0 }} />
                       <span>{feat}</span>
                     </div>
                   ))}
                   {plan.privateSessionsCount ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#cbd5e1' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
                       <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? '#818cf8' : '#94a3b8', flexShrink: 0 }} />
                       <span>{plan.privateSessionsCount} جلسة تدريب شخصي</span>
                     </div>
@@ -366,13 +366,13 @@ const Plans = () => {
       {/* Comparison Table */}
       {subscriptionPlans.length > 0 && (
         <div style={{
-          background: '#151622',
+          background: 'var(--bg-card)',
           borderRadius: 16,
           padding: 24,
           border: '1px solid var(--border-color)',
         }}>
           <div style={{ marginBottom: 18 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>مقارنة المزايا والسياسات</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>مقارنة المزايا والسياسات</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
               الأسعار تشمل رسوم الاشتراك · العملة: الجنيه المصري
             </div>
@@ -407,7 +407,7 @@ const Plans = () => {
                   <tr
                     key={fi}
                     style={{
-                      borderBottom: fi === comparisonFeatures.length - 1 ? 'none' : '1px solid rgba(255,255,255,0.04)',
+                      borderBottom: fi === comparisonFeatures.length - 1 ? 'none' : '1px solid var(--border-color)',
                     }}
                   >
                     <td style={{ padding: '14px 14px', fontSize: 13, fontWeight: 700, color: '#e2e8f0' }}>{feat.key}</td>
@@ -525,7 +525,7 @@ const Plans = () => {
                     borderRadius: 10,
                     background: 'var(--bg-input)',
                     border: '1px solid var(--border-color)',
-                    color: '#fff',
+                    color: 'var(--text-heading)',
                     fontSize: 13,
                     fontFamily: 'Cairo, sans-serif',
                     resize: 'vertical',

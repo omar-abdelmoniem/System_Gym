@@ -161,14 +161,14 @@ export default function ExpensesPage() {
   const currentMonthLabel = now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0c0d14', color: '#f3f4f6', direction: 'rtl' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
       <TopHeader title="المصروفات" />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>تحكّم في مصروفات الجيم</div>
-            <div style={{ fontSize: 13, color: '#8c90a4', marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>تحكّم في مصروفات الجيم</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               سجّل مصروفات التشغيل وتابع أين تذهب ميزانيتك مباشرة.
             </div>
           </div>
@@ -196,9 +196,9 @@ export default function ExpensesPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>مصروفات الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>مصروفات الشهر</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={monthTotal} />
             </div>
             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>
@@ -206,9 +206,9 @@ export default function ExpensesPage() {
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>الفائض من إيراد الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الفائض من إيراد الشهر</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={remainingFromRev} />
             </div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>
@@ -216,9 +216,9 @@ export default function ExpensesPage() {
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: '#151622', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: '#8c90a4', fontWeight: 600, marginBottom: 12 }}>عدد العمليات</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>عدد العمليات</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={realExpenses.length} />
             </div>
             <div style={{ fontSize: 11, color: '#60a5fa', fontWeight: 700, marginTop: 12 }}>
@@ -229,8 +229,8 @@ export default function ExpensesPage() {
 
         {/* Filter & Search Bar */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 12,
           padding: '8px 16px',
           display: 'flex',
@@ -252,8 +252,8 @@ export default function ExpensesPage() {
                 key={tab.key}
                 onClick={() => { setCategoryFilter(tab.key as any); setCurrentPage(1); }}
                 style={{
-                  background: categoryFilter === tab.key ? '#1f2133' : 'transparent',
-                  color: categoryFilter === tab.key ? '#ffffff' : '#8c90a4',
+                  background: categoryFilter === tab.key ? 'var(--bg-card-hover)' : 'transparent',
+                  color: categoryFilter === tab.key ? '#ffffff' : 'var(--text-muted)',
                   borderRadius: 8,
                   padding: '6px 14px',
                   fontSize: 12,
@@ -273,12 +273,12 @@ export default function ExpensesPage() {
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
                 width: '100%',
-                background: '#10111a',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-color)',
                 borderRadius: 8,
                 padding: '8px 36px 8px 12px',
                 fontSize: 12,
-                color: '#ffffff',
+                color: 'var(--text-heading)',
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
@@ -288,8 +288,8 @@ export default function ExpensesPage() {
 
         {/* Table Card */}
         <div style={{
-          background: '#151622',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: '24px 26px',
           marginBottom: 20,
@@ -298,7 +298,7 @@ export default function ExpensesPage() {
             <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>سجل المصروفات</div>
             <button
               onClick={handleExportExcel}
-              style={{ background: 'transparent', color: '#8c90a4', fontSize: 12, fontWeight: 600 }}
+              style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}
             >
               تصدير Excel ↓
             </button>
@@ -307,7 +307,7 @@ export default function ExpensesPage() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المصروف</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الفئة</th>
                   <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المبلغ</th>
@@ -322,11 +322,11 @@ export default function ExpensesPage() {
                     key={item._id}
                     style={{ borderBottom: idx < paginated.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}
                   >
-                    <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{item.title}</td>
-                    <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{item.categoryName}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{item.title}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{item.categoryName}</td>
                     <td style={{ padding: '16px 14px', fontSize: 12, color: '#f87171', fontWeight: 700 }}>{item.amount}</td>
-                    <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{item.date}</td>
-                    <td style={{ padding: '16px 14px', fontSize: 12, color: '#8c90a4' }}>{item.method}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{item.date}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{item.method}</td>
                     <td style={{ padding: '16px 14px', textAlign: 'left' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                         <button
@@ -348,7 +348,7 @@ export default function ExpensesPage() {
                 ))}
                 {paginated.length === 0 && (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: '#8c90a4', fontSize: 13 }}>
+                    <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
                       لا توجد مصروفات مسجلة حالياً
                     </td>
                   </tr>
@@ -363,7 +363,7 @@ export default function ExpensesPage() {
             justifyContent: 'space-between',
             marginTop: 24,
             paddingTop: 16,
-            borderTop: '1px solid rgba(255, 255, 255, 0.04)',
+            borderTop: '1px solid var(--border-color)',
           }}>
             <div style={{ fontSize: 12, color: '#55586d' }}>
               عرض {startIdx}-{endIdx} من {filteredList.length} سجل
@@ -378,9 +378,9 @@ export default function ExpensesPage() {
                     width: 28,
                     height: 28,
                     borderRadius: 6,
-                    background: currentPage === page ? '#6366f1' : '#10111a',
-                    color: currentPage === page ? '#ffffff' : '#8c90a4',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: currentPage === page ? '#6366f1' : 'var(--bg-input)',
+                    color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
+                    border: '1px solid var(--border-color)',
                     fontSize: 12,
                     fontWeight: 700,
                   }}
@@ -399,7 +399,7 @@ export default function ExpensesPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 500, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>إضافة مصروف جديد</h3>
-              <button onClick={() => setShowAddModal(false)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setShowAddModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
@@ -469,7 +469,7 @@ export default function ExpensesPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  style={{ background: '#202330', color: '#8c90a4', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '12px 20px' }}
+                  style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px' }}
                 >
                   إلغاء
                 </button>
@@ -485,18 +485,18 @@ export default function ExpensesPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 420, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#fff' }}>تفاصيل إيصال المصروف</h3>
-              <button onClick={() => setReceiptItem(null)} style={{ background: 'transparent', color: '#8c90a4' }}>
+              <button onClick={() => setReceiptItem(null)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <XMarkIcon style={{ width: 20, height: 20 }} />
               </button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#8c90a4' }}>البيان:</span><strong style={{ color: '#fff' }}>{receiptItem.title}</strong></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#8c90a4' }}>الفئة:</span><span>{receiptItem.categoryName}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#8c90a4' }}>المبلغ:</span><strong style={{ color: '#f87171' }}>{receiptItem.amount}</strong></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#8c90a4' }}>طريقة الدفع:</span><span>{receiptItem.method}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#8c90a4' }}>التاريخ:</span><span>{receiptItem.date}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#8c90a4' }}>بواسطة:</span><span>{receiptItem.createdBy}</span></div>
-              {receiptItem.notes && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: '#8c90a4' }}>ملاحظات:</span><span>{receiptItem.notes}</span></div>}
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>البيان:</span><strong style={{ color: '#fff' }}>{receiptItem.title}</strong></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>الفئة:</span><span>{receiptItem.categoryName}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>المبلغ:</span><strong style={{ color: '#f87171' }}>{receiptItem.amount}</strong></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>طريقة الدفع:</span><span>{receiptItem.method}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>التاريخ:</span><span>{receiptItem.date}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>بواسطة:</span><span>{receiptItem.createdBy}</span></div>
+              {receiptItem.notes && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>ملاحظات:</span><span>{receiptItem.notes}</span></div>}
             </div>
           </div>
         </div>
