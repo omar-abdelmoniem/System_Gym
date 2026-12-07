@@ -48,31 +48,9 @@ const isTokenExpired = (token: string): boolean => {
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [cashier, setCashier] = useState<Cashier | null>(() => {
-    if (typeof window === 'undefined') return null;
-    try {
-      const token = localStorage.getItem('token');
-      const saved = localStorage.getItem('cashier');
-      if (token && !isTokenExpired(token) && saved) {
-        return JSON.parse(saved);
-      }
-    } catch {
-      return null;
-    }
-    return null;
-  });
-
-  const [loading, setLoading] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    try {
-      const token = localStorage.getItem('token');
-      if (!token || isTokenExpired(token)) return false;
-      const saved = localStorage.getItem('cashier');
-      return !saved;
-    } catch {
-      return false;
-    }
-  });
+  // Keep initial state identical on SSR and first client render to avoid hydration mismatches
+  const [cashier, setCashier] = useState<Cashier | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
   const router = useRouter();
 
