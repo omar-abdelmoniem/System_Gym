@@ -4,6 +4,23 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import BrandLogo from '../../components/BrandLogo';
 
+const DEMO_ACCOUNTS = [
+  {
+    label: 'حساب المدير (Admin — كامل الصلاحيات)',
+    username: 'admin',
+    password: 'admin123',
+    badge: 'ADMIN',
+    accent: '#818cf8',
+  },
+  {
+    label: 'حساب كاشير تجريبي (وردية BOYS)',
+    username: 'demo_cashier_boys',
+    password: 'demo1234',
+    badge: 'CASHIER',
+    accent: '#00d4ff',
+  },
+];
+
 const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -28,6 +45,12 @@ const Login = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const fillDemoAccount = (demoUsername: string, demoPassword: string) => {
+    setUsername(demoUsername);
+    setPassword(demoPassword);
+    setError('');
   };
 
   return (
@@ -86,7 +109,88 @@ const Login = () => {
           ) : 'ENTER'}
         </button>
 
-        <div style={{ marginTop: '24px', fontSize: '11px', color: '#4a4d66', letterSpacing: '1px' }}>
+        {/* Demo Credentials Box for HR / Evaluators */}
+        <div
+          style={{
+            marginTop: '22px',
+            padding: '14px',
+            borderRadius: '14px',
+            background: 'rgba(255, 255, 255, 0.03)',
+            border: '1px solid rgba(99, 102, 241, 0.22)',
+            textAlign: 'right',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#c7d2fe',
+              marginBottom: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>بيانات الدخول التجريبية (HR / Demo)</span>
+            <span style={{ fontSize: '10.5px', color: '#8c90a4', fontWeight: 500 }}>اضغط للتعبئة</span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.username}
+                type="button"
+                onClick={() => fillDemoAccount(acc.username, acc.password)}
+                style={{
+                  width: '100%',
+                  textAlign: 'right',
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  background: 'rgba(18, 19, 30, 0.85)',
+                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  color: '#f3f4f6',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#e5e7eb' }}>
+                    {acc.label}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: '11.5px',
+                      color: '#9ca3af',
+                      fontFamily: 'monospace',
+                      direction: 'ltr',
+                      textAlign: 'right',
+                      marginTop: '2px',
+                    }}
+                  >
+                    {acc.username} / {acc.password}
+                  </div>
+                </div>
+                <span
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    color: acc.accent,
+                    background: 'rgba(99, 102, 241, 0.14)',
+                    flexShrink: 0,
+                  }}
+                >
+                  {acc.badge}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ marginTop: '18px', fontSize: '11px', color: '#4a4d66', letterSpacing: '1px' }}>
           GYM MANAGEMENT SYSTEM v2.4
         </div>
       </form>
