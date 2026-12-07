@@ -11,10 +11,10 @@
   --primary: #d4d4d8;
   --primary-hover: #ffffff;
   --secondary: #171717;
-  --btn-primary-bg: #202025;
-  --btn-primary-hover: #2c2c34;
-  --btn-primary-border: rgba(255, 255, 255, 0.22);
-  --btn-primary-text: #ffffff;
+  --btn-primary-bg: #f4f4f5;
+  --btn-primary-hover: #ffffff;
+  --btn-primary-border: #f4f4f5;
+  --btn-primary-text: #09090b;
   
   --accent-purple: #e4e4e7;
   --accent-cyan: #a1a1aa;
@@ -842,7 +842,7 @@ label {
   border-radius: 50%;
   background: var(--btn-primary-bg);
   border: 1px solid var(--btn-primary-border);
-  color: #fff;
+  color: var(--btn-primary-text);
   font-size: 22px;
   font-weight: 800;
   display: flex;

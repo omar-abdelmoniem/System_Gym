@@ -299,7 +299,7 @@ export default function DashboardPage() {
               style={{
                 background: 'var(--btn-primary-bg)',
                 border: '1px solid var(--btn-primary-border)',
-                color: '#ffffff',
+                color: 'var(--btn-primary-text)',
                 borderRadius: 10,
                 padding: '10px 20px',
                 fontWeight: 700,
@@ -336,7 +336,7 @@ export default function DashboardPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الأعضاء</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--btn-primary-text)', lineHeight: 1 }}>
                 <AnimatedNumber value={totalMembersVal} />
               </div>
               <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
@@ -348,7 +348,7 @@ export default function DashboardPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '70ms' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الاشتراكات النشطة</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--btn-primary-text)', lineHeight: 1 }}>
                 <AnimatedNumber value={activeSubsVal} />
               </div>
               <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
@@ -360,7 +360,7 @@ export default function DashboardPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '140ms' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إيرادات الشهر</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--btn-primary-text)', lineHeight: 1 }}>
                 <AnimatedNumber value={monthRevVal} />
               </div>
               <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
@@ -445,7 +445,7 @@ export default function DashboardPage() {
                     flex: 1,
                     background: 'var(--btn-primary-bg)',
                     border: '1px solid var(--btn-primary-border)',
-                    color: '#ffffff',
+                    color: 'var(--btn-primary-text)',
                     borderRadius: 8,
                     padding: '10px 0',
                     fontWeight: 700,

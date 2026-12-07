@@ -179,7 +179,7 @@ export default function CoachesPage() {
               style={{
                 background: 'var(--btn-primary-bg)',
                 border: '1px solid var(--btn-primary-border)',
-                color: '#ffffff',
+                color: 'var(--btn-primary-text)',
                 borderRadius: 8,
                 padding: '10px 22px',
                 fontWeight: 700,
@@ -334,7 +334,7 @@ export default function CoachesPage() {
                         flex: 2,
                         background: 'var(--btn-primary-bg)',
                         border: '1px solid var(--btn-primary-border)',
-                        color: '#ffffff',
+                        color: 'var(--btn-primary-text)',
                         borderRadius: 8,
                         padding: '9px 0',
                         fontSize: 12,
@@ -471,7 +471,7 @@ export default function CoachesPage() {
               </div>
 
               <div style={{ display: 'flex', gap: 10 }}>
-                <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}>
+                <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 8, padding: '12px', fontWeight: 700 }}>
                   {isSubmitting ? 'جاري الحفظ...' : editingCoach ? 'حفظ التعديلات' : 'إضافة الكابتن'}
                 </button>
                 <button type="button" onClick={() => setShowAddModal(false)} style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px' }}>
@@ -520,7 +520,7 @@ export default function CoachesPage() {
                 <label>ملاحظات</label>
                 <input value={salaryForm.notes} onChange={e => setSalaryForm({ ...salaryForm, notes: e.target.value })} placeholder="اختياري..." />
               </div>
-              <button type="submit" disabled={isSubmitting} style={{ width: '100%', background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: 12, fontWeight: 700 }}>
+              <button type="submit" disabled={isSubmitting} style={{ width: '100%', background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 8, padding: 12, fontWeight: 700 }}>
               border: '1px solid var(--btn-primary-border)',
                 {isSubmitting ? 'جاري التسجيل...' : 'تأكيد صرف الراتب'}
               </button>

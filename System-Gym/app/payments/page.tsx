@@ -133,7 +133,7 @@ export default function PaymentsPage() {
               style={{
                 background: 'var(--btn-primary-bg)',
                 border: '1px solid var(--btn-primary-border)',
-                color: '#ffffff',
+                color: 'var(--btn-primary-text)',
                 borderRadius: 8,
                 padding: '10px 22px',
                 fontWeight: 700,
@@ -169,7 +169,7 @@ export default function PaymentsPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الإيرادات</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={monthRev} /></div>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--btn-primary-text)', lineHeight: 1 }}><AnimatedNumber value={monthRev} /></div>
               <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>
@@ -180,7 +180,7 @@ export default function PaymentsPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '70ms' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي المصروفات</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={monthExp} /></div>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--btn-primary-text)', lineHeight: 1 }}><AnimatedNumber value={monthExp} /></div>
               <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>
@@ -191,7 +191,7 @@ export default function PaymentsPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: 'right', animationDelay: '140ms' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>صافي الربح</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 32, fontWeight: 800, color: netProfit >= 0 ? '#ffffff' : '#f87171', lineHeight: 1 }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: netProfit >= 0 ? 'var(--btn-primary-text)' : '#f87171', lineHeight: 1 }}>
                 <AnimatedNumber value={netProfit} />
               </div>
               <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
@@ -414,7 +414,7 @@ export default function PaymentsPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  style={{ flex: 1, background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}
+                  style={{ flex: 1, background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 8, padding: '12px', fontWeight: 700 }}
                 >
                   {isSubmitting ? 'جاري الحفظ...' : 'تأكيد وحفظ الدفعة'}
                 </button>

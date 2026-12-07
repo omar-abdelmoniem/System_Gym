@@ -175,7 +175,7 @@ const CashierUsersPage = () => {
           style={{
             background: 'var(--btn-primary-bg)',
             border: '1px solid var(--btn-primary-border)',
-            color: '#fff',
+            color: 'var(--btn-primary-text)',
             padding: '10px 22px',
             borderRadius: 10,
             fontWeight: 700,
@@ -442,7 +442,7 @@ const CashierUsersPage = () => {
                   height: 28,
                   borderRadius: 6,
                   background: currentPage === page ? 'var(--btn-primary-bg)' : 'transparent',
-                  color: currentPage === page ? '#fff' : 'var(--text-muted)',
+                  color: currentPage === page ? 'var(--btn-primary-text)' : 'var(--text-muted)',
                   fontSize: 12,
                   fontWeight: 700,
                 }}
@@ -539,7 +539,7 @@ const CashierUsersPage = () => {
                   />
                   <button
                     onClick={() => { setConfirmAction('resetPassword'); setConfirmOpen(true); }}
-                    style={{ padding: '9px 14px', borderRadius: 8, background: 'var(--btn-primary-bg)', border: '1px solid var(--btn-primary-border)', color: '#fff', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
+                    style={{ padding: '9px 14px', borderRadius: 8, background: 'var(--btn-primary-bg)', border: '1px solid var(--btn-primary-border)', color: 'var(--btn-primary-text)', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
                   >
                     <KeyIcon style={{ width: 14, height: 14 }} />
                     حفظ

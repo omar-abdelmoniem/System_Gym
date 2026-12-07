@@ -215,7 +215,7 @@ const Cashier = () => {
             style={{
               background: 'var(--btn-primary-bg)',
               border: '1px solid var(--btn-primary-border)',
-              color: '#fff',
+              color: 'var(--btn-primary-text)',
               padding: '9px 18px',
               borderRadius: 10,
               fontWeight: 700,
@@ -577,8 +577,8 @@ const Cashier = () => {
                     style={{
                       padding: '9px 6px',
                       borderRadius: 8,
-                      background: isActive ? 'var(--btn-primary-bg)' : '#202330',
-                      color: '#fff',
+                      background: isActive ? 'var(--btn-primary-bg)' : 'var(--secondary)',
+                      color: isActive ? 'var(--btn-primary-text)' : 'var(--text-main)',
                       fontSize: 12,
                       fontWeight: 700,
                     }}
@@ -600,7 +600,7 @@ const Cashier = () => {
                 padding: '12px 16px',
                 borderRadius: 10,
                 background: cart.length > 0 ? 'var(--btn-primary-bg)' : '#202330',
-                color: cart.length > 0 ? '#fff' : 'var(--text-muted)',
+                color: cart.length > 0 ? 'var(--btn-primary-text)' : 'var(--text-muted)',
                 fontSize: 13,
                 fontWeight: 800,
                 boxShadow: cart.length > 0 ? '0 4px 16px rgba(255, 255, 255, 0.24)' : 'none',

@@ -129,7 +129,7 @@ export default function AttendancePage() {
             style={{
               background: 'var(--btn-primary-bg)',
               border: '1px solid var(--btn-primary-border)',
-              color: '#ffffff',
+              color: 'var(--btn-primary-text)',
               borderRadius: 8,
               padding: '10px 20px',
               fontWeight: 700,
@@ -350,7 +350,7 @@ export default function AttendancePage() {
                   width: '100%',
                   background: 'var(--btn-primary-bg)',
                   border: '1px solid var(--btn-primary-border)',
-                  color: '#fff',
+                  color: 'var(--btn-primary-text)',
                   padding: '9px 14px',
                   borderRadius: 8,
                   fontSize: 12,

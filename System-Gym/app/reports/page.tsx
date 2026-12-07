@@ -230,7 +230,7 @@ const ReportsPage = () => {
             style={{
               background: 'var(--btn-primary-bg)',
               border: '1px solid var(--btn-primary-border)',
-              color: '#fff',
+              color: 'var(--btn-primary-text)',
               padding: '9px 18px',
               borderRadius: 10,
               fontWeight: 700,
@@ -258,7 +258,7 @@ const ReportsPage = () => {
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>الإيرادات</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
+                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--btn-primary-text)' }}>
                   {loading ? '...' : <AnimatedNumber value={totalRevenue} />}
                 </div>
                 <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
@@ -271,7 +271,7 @@ const ReportsPage = () => {
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '70ms' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>معدل التجديد</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
+                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--btn-primary-text)' }}>
                   <AnimatedNumber value={renewalRate} />%
                 </div>
                 <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
@@ -284,7 +284,7 @@ const ReportsPage = () => {
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '140ms' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>متوسط الزيارة اليومي</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
+                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--btn-primary-text)' }}>
                   <AnimatedNumber value={avgDailyVisits} />
                 </div>
                 <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />

@@ -178,7 +178,7 @@ export default function ExpensesPage() {
             style={{
               background: 'var(--btn-primary-bg)',
               border: '1px solid var(--btn-primary-border)',
-              color: '#ffffff',
+              color: 'var(--btn-primary-text)',
               borderRadius: 8,
               padding: '10px 24px',
               fontWeight: 700,
@@ -379,7 +379,7 @@ export default function ExpensesPage() {
                     height: 28,
                     borderRadius: 6,
                     background: currentPage === page ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
-                    color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
+                    color: currentPage === page ? 'var(--btn-primary-text)' : 'var(--text-muted)',
                     border: '1px solid var(--border-color)',
                     fontSize: 12,
                     fontWeight: 700,
@@ -462,7 +462,7 @@ export default function ExpensesPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  style={{ flex: 1, background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}
+                  style={{ flex: 1, background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 8, padding: '12px', fontWeight: 700 }}
                 >
                   {isSubmitting ? 'جاري الحفظ...' : 'حفظ المصروف'}
                 </button>

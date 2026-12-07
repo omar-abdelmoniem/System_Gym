@@ -200,7 +200,7 @@ const Plans = () => {
           style={{
             background: 'var(--btn-primary-bg)',
             border: '1px solid var(--btn-primary-border)',
-            color: '#fff',
+            color: 'var(--btn-primary-text)',
             padding: '10px 22px',
             borderRadius: 10,
             fontWeight: 700,
@@ -349,7 +349,7 @@ const Plans = () => {
                     padding: '11px 0',
                     borderRadius: 10,
                     background: cfg.isPopular ? 'var(--btn-primary-bg)' : '#202330',
-                    color: '#fff',
+                    color: 'var(--btn-primary-text)',
                     fontSize: 13,
                     fontWeight: 700,
                     boxShadow: cfg.isPopular ? '0 4px 16px rgba(255, 255, 255, 0.24)' : 'none',

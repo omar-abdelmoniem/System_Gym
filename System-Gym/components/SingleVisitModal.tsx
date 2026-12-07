@@ -219,7 +219,7 @@ export default function SingleVisitModal({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#fff',
+                color: successData ? '#fff' : 'var(--btn-primary-text)',
                 flexShrink: 0,
                 boxShadow: successData
                   ? '0 6px 18px rgba(34, 197, 94, 0.35)'
@@ -407,8 +407,8 @@ export default function SingleVisitModal({
                         style={{
                           padding: '5px 11px',
                           borderRadius: '8px',
-                          border: `1px solid ${active ? 'var(--btn-primary-bg)' : 'rgba(255,255,255,0.08)'}`,
-                          background: active ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.03)',
+                          border: `1px solid ${active ? 'var(--primary)' : 'var(--border-color)'}`,
+                          background: active ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255,255,255,0.03)',
                           color: active ? 'var(--text-secondary)' : 'var(--text-muted)',
                           fontSize: '11.5px',
                           fontWeight: active ? 800 : 600,
@@ -490,7 +490,7 @@ export default function SingleVisitModal({
                     borderRadius: '12px',
                     background: 'var(--btn-primary-bg)',
                     border: '1px solid var(--btn-primary-border)',
-                    color: '#ffffff',
+                    color: 'var(--btn-primary-text)',
                     fontWeight: 800,
                     fontSize: '14px',
                     cursor: loading ? 'not-allowed' : 'pointer',
@@ -648,7 +648,7 @@ export default function SingleVisitModal({
                     borderRadius: '10px',
                     background: 'var(--btn-primary-bg)',
                     border: 'none',
-                    color: '#ffffff',
+                    color: 'var(--btn-primary-text)',
                     fontWeight: 800,
                     fontSize: '14px',
                     cursor: 'pointer',

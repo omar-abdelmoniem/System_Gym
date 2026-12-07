@@ -542,7 +542,7 @@ export default function AiAssistantPage() {
                         : isUser
                         ? 'none'
                         : '1px solid var(--border-color)',
-                      color: msg.isError ? '#fca5a5' : 'var(--text-main)',
+                      color: msg.isError ? '#fca5a5' : isUser ? 'var(--btn-primary-text)' : 'var(--text-main)',
                       fontSize: 13.5,
                       lineHeight: 1.75,
                       whiteSpace: 'pre-wrap',
@@ -646,7 +646,7 @@ export default function AiAssistantPage() {
               style={{
                 background: 'var(--btn-primary-bg)',
                 border: '1px solid var(--btn-primary-border)',
-                color: '#fff',
+                color: 'var(--btn-primary-text)',
                 padding: '12px 20px',
                 borderRadius: 12,
                 display: 'flex',
@@ -682,7 +682,7 @@ export default function AiAssistantPage() {
                     padding: '6px 12px',
                     borderRadius: 8,
                     background: peakChartTab === 'bar' ? 'var(--btn-primary-bg)' : 'transparent',
-                    color: peakChartTab === 'bar' ? '#fff' : 'var(--text-muted)',
+                    color: peakChartTab === 'bar' ? 'var(--btn-primary-text)' : 'var(--text-muted)',
                     fontSize: 12,
                   }}
                 >
@@ -694,7 +694,7 @@ export default function AiAssistantPage() {
                     padding: '6px 12px',
                     borderRadius: 8,
                     background: peakChartTab === 'heatmap' ? 'var(--btn-primary-bg)' : 'transparent',
-                    color: peakChartTab === 'heatmap' ? '#fff' : 'var(--text-muted)',
+                    color: peakChartTab === 'heatmap' ? 'var(--btn-primary-text)' : 'var(--text-muted)',
                     fontSize: 12,
                   }}
                 >
@@ -933,7 +933,7 @@ export default function AiAssistantPage() {
                       borderRadius: 8,
                       fontSize: 12,
                       background: active ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
-                      color: active ? '#fff' : '#9ca3af',
+                      color: active ? 'var(--btn-primary-text)' : '#9ca3af',
                       border: '1px solid var(--border-color)',
                     }}
                   >

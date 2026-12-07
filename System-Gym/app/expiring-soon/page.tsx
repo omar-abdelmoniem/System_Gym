@@ -140,7 +140,7 @@ export default function ExpiringSoonPage() {
             style={{
               background: 'var(--btn-primary-bg)',
               border: '1px solid var(--btn-primary-border)',
-              color: '#ffffff',
+              color: 'var(--btn-primary-text)',
               borderRadius: 8,
               padding: '10px 24px',
               fontWeight: 700,
@@ -372,7 +372,7 @@ export default function ExpiringSoonPage() {
                     height: 28,
                     borderRadius: 6,
                     background: currentPage === page ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
-                    color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
+                    color: currentPage === page ? 'var(--btn-primary-text)' : 'var(--text-muted)',
                     border: '1px solid var(--border-color)',
                     fontSize: 12,
                     fontWeight: 700,
