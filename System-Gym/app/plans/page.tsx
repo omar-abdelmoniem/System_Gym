@@ -135,8 +135,8 @@ const Plans = () => {
     if (isPopular) {
       return {
         label: 'الأكثر اشتراكاً',
-        bg: 'rgba(99, 102, 241, 0.16)',
-        color: '#818cf8',
+        bg: 'rgba(255, 255, 255, 0.09)',
+        color: 'var(--accent-purple)',
         border: 'rgba(99, 102, 241, 0.7)',
         isPopular: true,
       };
@@ -198,7 +198,8 @@ const Plans = () => {
         <button
           onClick={openAddPlan}
           style={{
-            background: '#6366f1',
+            background: 'var(--btn-primary-bg)',
+            border: '1px solid var(--btn-primary-border)',
             color: '#fff',
             padding: '10px 22px',
             borderRadius: 10,
@@ -207,7 +208,6 @@ const Plans = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 6,
-            boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
           }}
         >
           <PlusIcon style={{ width: 16, height: 16 }} />
@@ -269,7 +269,7 @@ const Plans = () => {
                 className="card-animate-in"
                 style={{
                   background: cfg.isPopular
-                    ? 'linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, #151622 100%)'
+                    ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, #151622 100%)'
                     : 'var(--bg-card)',
                   border: `1.5px solid ${cfg.border}`,
                   borderRadius: 16,
@@ -277,7 +277,7 @@ const Plans = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   position: 'relative',
-                  boxShadow: cfg.isPopular ? '0 0 28px rgba(99, 102, 241, 0.14)' : 'none',
+                  boxShadow: cfg.isPopular ? '0 0 28px rgba(255, 255, 255, 0.09)' : 'none',
                   animationDelay: `${idx * 80}ms`,
                 }}
               >
@@ -329,13 +329,13 @@ const Plans = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 11, marginBottom: 24, flex: 1 }}>
                   {feats.map((feat, fi) => (
                     <div key={fi} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
-                      <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? '#818cf8' : '#94a3b8', flexShrink: 0 }} />
+                      <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? 'var(--accent-purple)' : '#94a3b8', flexShrink: 0 }} />
                       <span>{feat}</span>
                     </div>
                   ))}
                   {plan.privateSessionsCount ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
-                      <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? '#818cf8' : '#94a3b8', flexShrink: 0 }} />
+                      <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? 'var(--accent-purple)' : '#94a3b8', flexShrink: 0 }} />
                       <span>{plan.privateSessionsCount} جلسة تدريب شخصي</span>
                     </div>
                   ) : null}
@@ -348,11 +348,11 @@ const Plans = () => {
                     width: '100%',
                     padding: '11px 0',
                     borderRadius: 10,
-                    background: cfg.isPopular ? '#6366f1' : '#202330',
+                    background: cfg.isPopular ? 'var(--btn-primary-bg)' : '#202330',
                     color: '#fff',
                     fontSize: 13,
                     fontWeight: 700,
-                    boxShadow: cfg.isPopular ? '0 4px 16px rgba(99, 102, 241, 0.35)' : 'none',
+                    boxShadow: cfg.isPopular ? '0 4px 16px rgba(255, 255, 255, 0.24)' : 'none',
                   }}
                 >
                   تعديل الخطة
@@ -392,7 +392,7 @@ const Plans = () => {
                           padding: '12px 14px',
                           fontSize: 13,
                           fontWeight: 800,
-                          color: cfg.isPopular ? '#818cf8' : '#fff',
+                          color: cfg.isPopular ? 'var(--accent-purple)' : '#fff',
                           textAlign: 'center',
                         }}
                       >

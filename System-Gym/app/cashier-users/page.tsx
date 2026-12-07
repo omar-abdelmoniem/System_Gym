@@ -173,7 +173,8 @@ const CashierUsersPage = () => {
         <button
           onClick={() => setShowAddModal(true)}
           style={{
-            background: '#6366f1',
+            background: 'var(--btn-primary-bg)',
+            border: '1px solid var(--btn-primary-border)',
             color: '#fff',
             padding: '10px 22px',
             borderRadius: 10,
@@ -182,7 +183,6 @@ const CashierUsersPage = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 6,
-            boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
           }}
         >
           <PlusIcon style={{ width: 16, height: 16 }} />
@@ -286,7 +286,7 @@ const CashierUsersPage = () => {
                 fontWeight: roleFilter === tab.key ? 700 : 500,
                 fontSize: 12,
                 padding: '4px 2px',
-                borderBottom: roleFilter === tab.key ? '2px solid #6366f1' : '2px solid transparent',
+                borderBottom: roleFilter === tab.key ? '2px solid var(--accent-purple)' : '2px solid transparent',
                 borderRadius: 0,
               }}
             >
@@ -397,7 +397,7 @@ const CashierUsersPage = () => {
                         onClick={() => { setManageCashier(c); setNewPasswordInput(''); }}
                         style={{
                           background: 'transparent',
-                          color: '#818cf8',
+                          color: 'var(--accent-purple)',
                           fontSize: 12,
                           fontWeight: 600,
                           padding: '4px 8px',
@@ -441,7 +441,7 @@ const CashierUsersPage = () => {
                   width: 28,
                   height: 28,
                   borderRadius: 6,
-                  background: currentPage === page ? '#6366f1' : 'transparent',
+                  background: currentPage === page ? 'var(--btn-primary-bg)' : 'transparent',
                   color: currentPage === page ? '#fff' : 'var(--text-muted)',
                   fontSize: 12,
                   fontWeight: 700,
@@ -521,7 +521,7 @@ const CashierUsersPage = () => {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 420 }}>
             <div className="modal-header">
               <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ShieldCheckIcon style={{ width: 20, height: 20, color: '#6366f1' }} />
+                <ShieldCheckIcon style={{ width: 20, height: 20, color: 'var(--btn-primary-bg)' }} />
                 إدارة حساب: {manageCashier.name}
               </h3>
               <button className="modal-close" onClick={() => setManageCashier(null)}>✕</button>
@@ -535,11 +535,11 @@ const CashierUsersPage = () => {
                     value={newPasswordInput}
                     onChange={e => setNewPasswordInput(e.target.value)}
                     placeholder="كلمة المرور الجديدة"
-                    style={{ flex: 1, padding: '9px 12px', borderRadius: 8, background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#fff', fontSize: 13 }}
+                    style={{ flex: 1, padding: '9px 12px', borderRadius: 8, background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-heading)', fontSize: 13 }}
                   />
                   <button
                     onClick={() => { setConfirmAction('resetPassword'); setConfirmOpen(true); }}
-                    style={{ padding: '9px 14px', borderRadius: 8, background: '#6366f1', color: '#fff', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
+                    style={{ padding: '9px 14px', borderRadius: 8, background: 'var(--btn-primary-bg)', border: '1px solid var(--btn-primary-border)', color: '#fff', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
                   >
                     <KeyIcon style={{ width: 14, height: 14 }} />
                     حفظ

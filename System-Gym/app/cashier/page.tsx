@@ -213,7 +213,8 @@ const Cashier = () => {
           <button
             onClick={openAddForm}
             style={{
-              background: '#6366f1',
+              background: 'var(--btn-primary-bg)',
+              border: '1px solid var(--btn-primary-border)',
               color: '#fff',
               padding: '9px 18px',
               borderRadius: 10,
@@ -291,7 +292,7 @@ const Cashier = () => {
                     fontWeight: isActive ? 700 : 500,
                     fontSize: 12,
                     padding: '6px 2px',
-                    borderBottom: isActive ? '2px solid #6366f1' : '2px solid transparent',
+                    borderBottom: isActive ? '2px solid var(--accent-purple)' : '2px solid transparent',
                     borderRadius: 0,
                   }}
                 >
@@ -576,7 +577,7 @@ const Cashier = () => {
                     style={{
                       padding: '9px 6px',
                       borderRadius: 8,
-                      background: isActive ? '#6366f1' : '#202330',
+                      background: isActive ? 'var(--btn-primary-bg)' : '#202330',
                       color: '#fff',
                       fontSize: 12,
                       fontWeight: 700,
@@ -598,11 +599,11 @@ const Cashier = () => {
                 width: '100%',
                 padding: '12px 16px',
                 borderRadius: 10,
-                background: cart.length > 0 ? '#6366f1' : '#202330',
+                background: cart.length > 0 ? 'var(--btn-primary-bg)' : '#202330',
                 color: cart.length > 0 ? '#fff' : 'var(--text-muted)',
                 fontSize: 13,
                 fontWeight: 800,
-                boxShadow: cart.length > 0 ? '0 4px 16px rgba(99, 102, 241, 0.35)' : 'none',
+                boxShadow: cart.length > 0 ? '0 4px 16px rgba(255, 255, 255, 0.24)' : 'none',
               }}
             >
               تأكيد الدفع · {total.toLocaleString()} ج.م
@@ -635,7 +636,7 @@ const Cashier = () => {
                     justifyContent: 'center',
                     margin: '0 auto 6px',
                     overflow: 'hidden',
-                    background: 'rgba(99,102,241,0.05)',
+                    background: 'rgba(255, 255, 255, 0.04)',
                   }}>
                     {imagePreview
                       ? <img src={imagePreview} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />

@@ -138,13 +138,13 @@ export default function ExpiringSoonPage() {
             onClick={handleSendBatchWhatsApp}
             disabled={triggeringBatch}
             style={{
-              background: '#6366f1',
+              background: 'var(--btn-primary-bg)',
+              border: '1px solid var(--btn-primary-border)',
               color: '#ffffff',
               borderRadius: 8,
               padding: '10px 24px',
               fontWeight: 700,
               fontSize: 13,
-              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
             }}
           >
             {triggeringBatch ? 'جاري الإرسال...' : 'إرسال تذكير جماعي'}
@@ -325,7 +325,7 @@ export default function ExpiringSoonPage() {
                         disabled={!item.phone}
                         style={{
                           background: 'transparent',
-                          color: '#818cf8',
+                          color: 'var(--accent-purple)',
                           fontSize: 12,
                           fontWeight: 600,
                           display: 'inline-flex',
@@ -371,7 +371,7 @@ export default function ExpiringSoonPage() {
                     width: 28,
                     height: 28,
                     borderRadius: 6,
-                    background: currentPage === page ? '#6366f1' : 'var(--bg-input)',
+                    background: currentPage === page ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
                     color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
                     border: '1px solid var(--border-color)',
                     fontSize: 12,

@@ -68,7 +68,6 @@ const Sidebar = () => {
             width: 44,
             height: 44,
             background: 'transparent',
-            boxShadow: '0 6px 18px rgba(99, 102, 241, 0.35)',
             borderRadius: 12,
           }}
         >
@@ -81,7 +80,7 @@ const Sidebar = () => {
               fontSize: '13.5px',
               lineHeight: 1.25,
               letterSpacing: '0.2px',
-              background: 'linear-gradient(135deg, #ffffff 0%, #c7d2fe 60%, #67e8f9 100%)',
+              background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d8 60%, #a1a1aa 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
             }}

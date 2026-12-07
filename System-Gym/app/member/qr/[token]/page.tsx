@@ -146,7 +146,7 @@ const PublicMemberQR = () => {
         width: '350px',
         height: '350px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(99,102,241,0.22) 0%, rgba(99,102,241,0) 70%)',
+        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(99,102,241,0) 70%)',
         top: '-80px',
         right: '-80px',
         pointerEvents: 'none'
@@ -165,14 +165,14 @@ const PublicMemberQR = () => {
       {/* Main Glassmorphism Card */}
       <div style={{
         background: 'linear-gradient(145deg, rgba(25,27,42,0.94) 0%, rgba(15,16,26,0.96) 100%)',
-        border: '1px solid rgba(99, 102, 241, 0.28)',
+        border: '1px solid rgba(255, 255, 255, 0.09)',
         borderRadius: '24px',
         padding: '32px 20px',
         width: '100%',
         maxWidth: '380px',
         textAlign: 'center',
         backdropFilter: 'blur(20px)',
-        boxShadow: '0 30px 90px rgba(0,0,0,0.8), 0 0 50px rgba(99,102,241,0.14)',
+        boxShadow: '0 30px 90px rgba(0,0,0,0.8), 0 0 50px rgba(255, 255, 255, 0.09)',
         position: 'relative',
         zIndex: 1
       }}>
@@ -181,7 +181,7 @@ const PublicMemberQR = () => {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px', filter: 'drop-shadow(0 6px 16px rgba(99,102,241,0.4))' }}>
             <BrandLogo size={54} />
           </div>
-          <div style={{ fontSize: '12px', fontWeight: '800', color: '#818cf8', letterSpacing: '1px', marginBottom: '10px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--accent-purple)', letterSpacing: '1px', marginBottom: '10px' }}>
             Gym Management System
           </div>
           <h2 style={{ fontSize: '24px', fontWeight: '900', margin: '0 0 6px 0', letterSpacing: '0.5px' }}>{member.name}</h2>
@@ -318,7 +318,7 @@ const PublicMemberQR = () => {
             fontFamily: 'Cairo, sans-serif',
             cursor: 'pointer',
             marginBottom: '16px',
-            boxShadow: '0 8px 24px rgba(99,102,241,0.35)',
+            boxShadow: '0 8px 24px rgba(255, 255, 255, 0.24)',
             transition: 'all 0.2s'
           }}
         >
@@ -327,12 +327,12 @@ const PublicMemberQR = () => {
 
         {/* Usage Instructions Box */}
         <div style={{
-          background: 'rgba(99, 102, 241, 0.08)',
-          border: '1px dashed rgba(99, 102, 241, 0.35)',
+          background: 'rgba(255, 255, 255, 0.04)',
+          border: '1px dashed rgba(255, 255, 255, 0.24)',
           borderRadius: '12px',
           padding: '12px 16px',
           fontSize: '12px',
-          color: '#c7d2fe',
+          color: 'var(--text-secondary)',
           lineHeight: '1.8',
           textAlign: 'right'
         }}>

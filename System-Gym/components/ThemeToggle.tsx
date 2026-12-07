@@ -73,16 +73,9 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ compact = false }) => {
               borderRadius: 7,
               fontSize: 11.5,
               fontWeight: active ? 800 : 600,
-              background: active
-                ? theme === 'bw'
-                  ? '#ffffff'
-                  : 'var(--primary)'
-                : 'transparent',
-              color: active
-                ? theme === 'bw'
-                  ? '#000000'
-                  : '#ffffff'
-                : 'var(--text-muted)',
+              background: active ? 'var(--btn-primary-bg)' : 'transparent',
+              border: active ? '1px solid var(--btn-primary-border)' : '1px solid transparent',
+              color: active ? 'var(--btn-primary-text)' : 'var(--text-muted)',
             }}
           >
             {opt.icon}

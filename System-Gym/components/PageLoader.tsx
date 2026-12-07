@@ -69,7 +69,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
               height: 78,
               borderRadius: 22,
               background: 'var(--bg-card)',
-              border: '1px solid rgba(99, 102, 241, 0.35)',
+              border: '1px solid rgba(255, 255, 255, 0.24)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

@@ -8,12 +8,16 @@
   --bg-input: #111111;
   --bg-subtle: #0d0d0d;
   
-  --primary: #6366f1;
-  --primary-hover: #4f46e5;
+  --primary: #d4d4d8;
+  --primary-hover: #ffffff;
   --secondary: #171717;
+  --btn-primary-bg: #202025;
+  --btn-primary-hover: #2c2c34;
+  --btn-primary-border: rgba(255, 255, 255, 0.22);
+  --btn-primary-text: #ffffff;
   
-  --accent-purple: #818cf8;
-  --accent-cyan: #00d4ff;
+  --accent-purple: #e4e4e7;
+  --accent-cyan: #a1a1aa;
   
   --text-heading: #ffffff;
   --text-main: #f3f4f6;
@@ -175,12 +179,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .gympro-nav-item.active {
-  background: #2b274c;
+  background: #1a1a1e;
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .gympro-nav-item.active .gympro-nav-icon {
-  color: #a59bf0;
+  color: #ffffff;
 }
 
 .gympro-nav-icon {
@@ -279,8 +284,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2b274c 0%, #1e2030 100%);
-  border: 1px solid rgba(99, 102, 241, 0.4);
+  background: linear-gradient(135deg, #27272a 0%, #111113 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -678,14 +683,16 @@ label {
 
 /* ===== Shared Buttons, Badges & Modals ===== */
 .btn-primary {
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
-  color: #fff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--btn-primary-border);
   padding: 10px 18px;
   border-radius: 10px;
   font-weight: 700;
 }
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  background: var(--btn-primary-hover);
+  border-color: rgba(255, 255, 255, 0.36);
   transform: translateY(-1px);
 }
 .btn-secondary {
@@ -833,7 +840,8 @@ label {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: var(--btn-primary-bg);
+  border: 1px solid var(--btn-primary-border);
   color: #fff;
   font-size: 22px;
   font-weight: 800;
@@ -927,7 +935,7 @@ label {
 .login-orb-1 {
   width: 450px;
   height: 450px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
   top: -120px;
   right: -120px;
   animation: orbFloat 7s ease-in-out infinite;
@@ -935,7 +943,7 @@ label {
 .login-orb-2 {
   width: 380px;
   height: 380px;
-  background: radial-gradient(circle, rgba(0, 212, 255, 0.18) 0%, rgba(0, 212, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%);
   bottom: -100px;
   left: -100px;
   animation: orbFloat 9s ease-in-out infinite reverse;
@@ -967,14 +975,14 @@ label {
   position: absolute;
   inset: -10px;
   border-radius: 30px;
-  border: 2px dashed rgba(99, 102, 241, 0.42);
+  border: 2px dashed rgba(255, 255, 255, 0.35);
   animation: spinRing 14s linear infinite;
 }
 .login-logo-ring-2 {
   position: absolute;
   inset: -18px;
   border-radius: 36px;
-  border: 1px solid rgba(0, 212, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   animation: spinRing 20s linear infinite reverse;
 }
 .login-logo-icon {
@@ -982,20 +990,20 @@ label {
   height: 102px;
   border-radius: 26px;
   background: #050505;
-  border: 1px solid rgba(99, 102, 241, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   padding: 8px;
   animation: logoEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, pulseGlow 3s ease-in-out 1s infinite;
-  box-shadow: 0 12px 35px rgba(99, 102, 241, 0.32);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
 }
 .login-gym-name {
   font-size: 22px;
   font-weight: 900;
   letter-spacing: 1px;
-  background: linear-gradient(135deg, #ffffff 0%, #818cf8 45%, #00d4ff 70%, #ffffff 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 50%, #ffffff 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1040,8 +1048,8 @@ label {
   margin-bottom: 0;
 }
 .login-input:focus {
-  border-color: var(--primary);
-  background: rgba(99, 102, 241, 0.06);
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
   animation: inputFocusGlow 0.3s ease forwards;
 }
 .login-btn {
@@ -1052,15 +1060,17 @@ label {
   font-size: 16px;
   font-weight: 800;
   letter-spacing: 1.5px;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #7c3aed 100%);
+  background: var(--btn-primary-bg);
+  border: 1px solid var(--btn-primary-border);
   transition: all 0.25s ease;
-  border: none;
-  color: #fff;
+  color: var(--btn-primary-text);
   animation: textSlideUp 0.6s 0.55s ease both;
   opacity: 0;
   animation-fill-mode: forwards;
 }
 .login-btn:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+  border-color: rgba(255, 255, 255, 0.4);
   transform: translateY(-2px);
 }
 .login-btn:active:not(:disabled) {
@@ -1108,7 +1118,7 @@ label {
   position: absolute;
   inset: -6px;
   border-radius: 28px;
-  border: 2px dashed rgba(99, 102, 241, 0.5);
+  border: 2px dashed rgba(255, 255, 255, 0.35);
   animation: spinRing 10s linear infinite;
 }
 
@@ -1116,8 +1126,8 @@ label {
   position: absolute;
   inset: -13px;
   border-radius: 34px;
-  border: 1.5px solid rgba(0, 212, 255, 0.28);
-  border-top-color: rgba(0, 212, 255, 0.75);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.78);
   animation: spinRing 3.2s linear infinite reverse;
 }
 
@@ -1125,7 +1135,7 @@ label {
   width: 220px;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
   position: relative;
 }
@@ -1137,7 +1147,7 @@ label {
   width: 45%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6366f1, #00d4ff, #818cf8);
+  background: linear-gradient(90deg, #52525b, #ffffff, #a1a1aa);
   animation: gymLoaderSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
@@ -1145,7 +1155,7 @@ label {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #818cf8;
+  background: #e4e4e7;
   display: inline-block;
   animation: gymLoaderBounce 1.2s ease-in-out infinite;
 }
@@ -1157,7 +1167,7 @@ label {
   right: 0;
   height: 3px;
   z-index: 9999;
-  background: rgba(99, 102, 241, 0.14);
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
   pointer-events: none;
 }
@@ -1169,7 +1179,7 @@ label {
   height: 100%;
   width: 40%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6366f1, #00d4ff, #a855f7);
+  background: linear-gradient(90deg, #52525b, #ffffff, #a1a1aa);
   animation: gymTopProgress 1.2s ease-in-out infinite;
 }
 
@@ -1184,6 +1194,14 @@ html[data-theme='light'] {
   --bg-subtle: #eef2f7;
 
   --secondary: #e2e8f0;
+  --primary: #18181b;
+  --primary-hover: #09090b;
+  --btn-primary-bg: #18181b;
+  --btn-primary-hover: #27272a;
+  --btn-primary-border: transparent;
+  --btn-primary-text: #ffffff;
+  --accent-purple: #27272a;
+  --accent-cyan: #52525b;
 
   --text-heading: #0f172a;
   --text-main: #1e293b;

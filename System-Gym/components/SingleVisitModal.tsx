@@ -177,7 +177,7 @@ export default function SingleVisitModal({
         onClick={(e) => e.stopPropagation()}
         style={{
           background: 'var(--bg-card)',
-          border: '1px solid rgba(99, 102, 241, 0.22)',
+          border: '1px solid rgba(255, 255, 255, 0.09)',
           borderRadius: '20px',
           width: '100%',
           maxWidth: '470px',
@@ -192,7 +192,7 @@ export default function SingleVisitModal({
         <div
           style={{
             height: '3px',
-            background: 'linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #00d4ff 100%)',
+            background: 'linear-gradient(90deg, #27272a 0%, #ffffff 50%, #27272a 100%)',
           }}
         />
 
@@ -215,7 +215,7 @@ export default function SingleVisitModal({
                 borderRadius: '12px',
                 background: successData
                   ? 'linear-gradient(135deg, #22c55e, #16a34a)'
-                  : 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                  : 'var(--btn-primary-bg)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -223,7 +223,7 @@ export default function SingleVisitModal({
                 flexShrink: 0,
                 boxShadow: successData
                   ? '0 6px 18px rgba(34, 197, 94, 0.35)'
-                  : '0 6px 18px rgba(99, 102, 241, 0.35)',
+                  : '0 6px 18px rgba(255, 255, 255, 0.24)',
               }}
             >
               {successData ? (
@@ -294,8 +294,8 @@ export default function SingleVisitModal({
                   justifyContent: 'space-between',
                   gap: '12px',
                   padding: '10px 14px',
-                  background: isGirls ? 'rgba(236, 72, 153, 0.08)' : 'rgba(99, 102, 241, 0.08)',
-                  border: `1px solid ${isGirls ? 'rgba(236, 72, 153, 0.25)' : 'rgba(99, 102, 241, 0.25)'}`,
+                  background: isGirls ? 'rgba(236, 72, 153, 0.08)' : 'rgba(255, 255, 255, 0.04)',
+                  border: `1px solid ${isGirls ? 'rgba(236, 72, 153, 0.25)' : 'rgba(255, 255, 255, 0.09)'}`,
                   borderRadius: '12px',
                   marginBottom: '18px',
                 }}
@@ -367,7 +367,7 @@ export default function SingleVisitModal({
               {/* Name Field */}
               <div style={{ marginBottom: '15px' }}>
                 <label style={labelStyle}>
-                  <UserIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                  <UserIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
                   <span>الاسم</span>
                   <span style={{ color: '#ef4444' }}>*</span>
                 </label>
@@ -385,7 +385,7 @@ export default function SingleVisitModal({
               {/* Session / Class Name Field */}
               <div style={{ marginBottom: '15px' }}>
                 <label style={labelStyle}>
-                  <SparklesIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                  <SparklesIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
                   <span>اسم / نوع الحصة</span>
                 </label>
                 <input
@@ -407,9 +407,9 @@ export default function SingleVisitModal({
                         style={{
                           padding: '5px 11px',
                           borderRadius: '8px',
-                          border: `1px solid ${active ? '#6366f1' : 'rgba(255,255,255,0.08)'}`,
+                          border: `1px solid ${active ? 'var(--btn-primary-bg)' : 'rgba(255,255,255,0.08)'}`,
                           background: active ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.03)',
-                          color: active ? '#a5b4fc' : 'var(--text-muted)',
+                          color: active ? 'var(--text-secondary)' : 'var(--text-muted)',
                           fontSize: '11.5px',
                           fontWeight: active ? 800 : 600,
                           cursor: 'pointer',
@@ -425,7 +425,7 @@ export default function SingleVisitModal({
               {/* Phone Field */}
               <div style={{ marginBottom: '15px' }}>
                 <label style={labelStyle}>
-                  <PhoneIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                  <PhoneIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
                   <span>رقم الموبايل</span>
                   <span style={{ fontSize: '11px', fontWeight: 500, color: '#6b7280' }}>(اختياري)</span>
                 </label>
@@ -442,7 +442,7 @@ export default function SingleVisitModal({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '18px' }}>
                 <div>
                   <label style={labelStyle}>
-                    <CurrencyDollarIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                    <CurrencyDollarIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
                     <span>المبلغ (ج.م)</span>
                     <span style={{ color: '#ef4444' }}>*</span>
                   </label>
@@ -463,7 +463,7 @@ export default function SingleVisitModal({
 
                 <div>
                   <label style={labelStyle}>
-                    <BanknotesIcon style={{ width: '15px', height: '15px', color: '#818cf8', flexShrink: 0 }} />
+                    <BanknotesIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
                     <span>طريقة الدفع</span>
                   </label>
                   <select
@@ -488,13 +488,13 @@ export default function SingleVisitModal({
                     flex: 2,
                     height: '46px',
                     borderRadius: '12px',
-                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-                    border: 'none',
+                    background: 'var(--btn-primary-bg)',
+                    border: '1px solid var(--btn-primary-border)',
                     color: '#ffffff',
                     fontWeight: 800,
                     fontSize: '14px',
                     cursor: loading ? 'not-allowed' : 'pointer',
-                    boxShadow: '0 6px 20px rgba(99, 102, 241, 0.35)',
+                    boxShadow: '0 6px 20px rgba(255, 255, 255, 0.24)',
                     opacity: loading ? 0.7 : 1,
                     display: 'flex',
                     alignItems: 'center',
@@ -565,7 +565,7 @@ export default function SingleVisitModal({
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: 'var(--text-muted)' }}>نوع / اسم الحصة:</span>
-                  <strong style={{ color: '#818cf8', fontSize: '13.5px' }}>{successData.sessionName || 'حصة عامة'}</strong>
+                  <strong style={{ color: 'var(--accent-purple)', fontSize: '13.5px' }}>{successData.sessionName || 'حصة عامة'}</strong>
                 </div>
 
                 {successData.phone && (
@@ -646,7 +646,7 @@ export default function SingleVisitModal({
                     flex: 1,
                     height: '44px',
                     borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                    background: 'var(--btn-primary-bg)',
                     border: 'none',
                     color: '#ffffff',
                     fontWeight: 800,

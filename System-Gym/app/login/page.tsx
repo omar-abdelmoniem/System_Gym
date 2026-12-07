@@ -11,7 +11,7 @@ const DEMO_ACCOUNTS = [
     username: 'admin',
     password: 'admin123',
     badge: 'ADMIN',
-    accent: '#818cf8',
+    accent: 'var(--accent-purple)',
   },
   {
     label: 'حساب كاشير تجريبي (وردية BOYS)',
@@ -123,7 +123,7 @@ const Login = () => {
             padding: '14px',
             borderRadius: '14px',
             background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(99, 102, 241, 0.22)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
             textAlign: 'right',
           }}
         >
@@ -132,7 +132,7 @@ const Login = () => {
             style={{
               fontSize: '12px',
               fontWeight: 700,
-              color: '#c7d2fe',
+              color: 'var(--text-secondary)',
               marginBottom: '10px',
               display: 'flex',
               alignItems: 'center',
@@ -188,7 +188,7 @@ const Login = () => {
                     padding: '3px 8px',
                     borderRadius: '6px',
                     color: acc.accent,
-                    background: 'rgba(99, 102, 241, 0.14)',
+                    background: 'rgba(255, 255, 255, 0.09)',
                     flexShrink: 0,
                   }}
                 >

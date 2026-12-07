@@ -31,7 +31,7 @@ const StatCard = ({
   icon,
   label,
   value,
-  color = '#6366f1',
+  color = 'var(--btn-primary-bg)',
   sub,
 }: {
   icon: string;
@@ -188,7 +188,7 @@ const MemberProfile = () => {
             marginBottom: 20,
             position: 'relative',
             overflow: 'hidden',
-            boxShadow: '0 0 60px rgba(99,102,241,0.08)',
+            boxShadow: '0 0 60px rgba(255, 255, 255, 0.04)',
           }}
         >
           {/* glow blob */}
@@ -196,7 +196,7 @@ const MemberProfile = () => {
             position: 'absolute', top: -60, right: -60,
             width: 220, height: 220,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, transparent 70%)',
             pointerEvents: 'none',
           }} />
 
@@ -257,7 +257,7 @@ const MemberProfile = () => {
                     حتى: <strong style={{ color: 'var(--text-heading)' }}>{fmtDate(subscription.endDate)}</strong>
                   </span>
                   <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    الباقة: <strong style={{ color: '#6366f1' }}>{subscription.plan?.name || '—'}</strong>
+                    الباقة: <strong style={{ color: 'var(--btn-primary-bg)' }}>{subscription.plan?.name || '—'}</strong>
                   </span>
                 </div>
               )}
@@ -339,7 +339,7 @@ const MemberProfile = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                 <span style={{ fontSize: 18 }}>📋</span>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>الاشتراك</h3>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--btn-primary-bg)', margin: 0 }}>الاشتراك</h3>
               </div>
 
               {subscription ? (
@@ -464,7 +464,7 @@ const MemberProfile = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                 <span style={{ fontSize: 18 }}>💳</span>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>سجل المدفوعات</h3>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--btn-primary-bg)', margin: 0 }}>سجل المدفوعات</h3>
               </div>
 
               {payments?.history?.length > 0 ? (
@@ -542,7 +542,7 @@ const MemberProfile = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                   <span style={{ fontSize: 18 }}>✅</span>
-                  <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--btn-primary-bg)', margin: 0 }}>
                     سجل الحضور ({attendance.recent.length})
                   </h3>
                 </div>
@@ -629,7 +629,7 @@ const MemberProfile = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
                 <span style={{ fontSize: 18 }}>📊</span>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>إحصائيات الحضور</h3>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--btn-primary-bg)', margin: 0 }}>إحصائيات الحضور</h3>
               </div>
 
               <div style={{ textAlign: 'center', marginBottom: 20 }}>
@@ -670,7 +670,7 @@ const MemberProfile = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                 <span style={{ fontSize: 18 }}>🏋️</span>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>جدول التمرين</h3>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--btn-primary-bg)', margin: 0 }}>جدول التمرين</h3>
               </div>
 
               {workoutPlan ? (
@@ -719,7 +719,7 @@ const MemberProfile = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                 <span style={{ fontSize: 18 }}>🥗</span>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#6366f1', margin: 0 }}>النظام الغذائي</h3>
+                <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--btn-primary-bg)', margin: 0 }}>النظام الغذائي</h3>
               </div>
 
               {dietPlan ? (
@@ -833,7 +833,7 @@ const MemberProfile = () => {
           <span>
             هل أنت متأكد من سداد مبلغ بقيمة{' '}
             <strong style={{ color: '#22c55e' }}>{payAmount} ج.م</strong> لـ{' '}
-            <strong style={{ color: '#6366f1' }}>{member?.name}</strong>؟
+            <strong style={{ color: 'var(--btn-primary-bg)' }}>{member?.name}</strong>؟
           </span>
         }
         confirmText="تأكيد ونقل المبلغ"

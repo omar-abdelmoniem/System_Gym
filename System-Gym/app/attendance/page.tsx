@@ -127,7 +127,8 @@ export default function AttendancePage() {
           <button
             onClick={() => setShowCamera(true)}
             style={{
-              background: '#6366f1',
+              background: 'var(--btn-primary-bg)',
+              border: '1px solid var(--btn-primary-border)',
               color: '#ffffff',
               borderRadius: 8,
               padding: '10px 20px',
@@ -136,7 +137,6 @@ export default function AttendancePage() {
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
             }}
           >
             <CameraIcon style={{ width: 17, height: 17 }} />
@@ -348,7 +348,8 @@ export default function AttendancePage() {
                 disabled={!memberCodeInput.trim()}
                 style={{
                   width: '100%',
-                  background: '#6366f1',
+                  background: 'var(--btn-primary-bg)',
+                  border: '1px solid var(--btn-primary-border)',
                   color: '#fff',
                   padding: '9px 14px',
                   borderRadius: 8,

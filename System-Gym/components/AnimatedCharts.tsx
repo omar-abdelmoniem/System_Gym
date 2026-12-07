@@ -212,7 +212,7 @@ export const CumulativeRevenueChart = ({
           }}
         >
           <div style={{ fontWeight: 800, color: 'var(--text-heading)', marginBottom: 4 }}>{activePoint.label}</div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: '#818cf8', fontWeight: 700 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: 'var(--accent-purple)', fontWeight: 700 }}>
             <span>{currentLabel}:</span>
             <span>{activePoint.currentCumulative.toLocaleString()} ج.م</span>
           </div>
@@ -235,8 +235,8 @@ export const CumulativeRevenueChart = ({
         >
           <defs>
             <linearGradient id="gymproAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#e4e4e7" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#e4e4e7" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -276,7 +276,7 @@ export const CumulativeRevenueChart = ({
             <path
               d={currPath}
               fill="none"
-              stroke="#6366f1"
+              stroke="#e4e4e7"
               strokeWidth="3"
               strokeLinecap="round"
               className="chart-line-draw"
@@ -296,7 +296,7 @@ export const CumulativeRevenueChart = ({
                 strokeDasharray="3 3"
               />
               <circle cx={activePrevCoord.x} cy={activePrevCoord.y} r="4" fill="#00d4ff" stroke="#0c0d14" strokeWidth="2" />
-              <circle cx={activeCurrCoord.x} cy={activeCurrCoord.y} r="5.5" fill="#6366f1" stroke="#ffffff" strokeWidth="2" />
+              <circle cx={activeCurrCoord.x} cy={activeCurrCoord.y} r="5.5" fill="#e4e4e7" stroke="#000000" strokeWidth="2" />
             </>
           )}
 
@@ -305,15 +305,15 @@ export const CumulativeRevenueChart = ({
             cx={lastCoord.x}
             cy={lastCoord.y}
             r="9"
-            fill="rgba(99, 102, 241, 0.45)"
+            fill="rgba(255, 255, 255, 0.24)"
             className="chart-pulse-ring"
           />
           <circle
             cx={lastCoord.x}
             cy={lastCoord.y}
             r="4.5"
-            fill="#6366f1"
-            stroke="#ffffff"
+            fill="#e4e4e7"
+            stroke="#000000"
             strokeWidth="2"
           />
         </svg>
@@ -414,8 +414,8 @@ export const AnimatedBarChart = ({
                 background: isPeak
                   ? 'linear-gradient(180deg, #00d4ff 0%, #0ea5e9 100%)'
                   : isHovered
-                  ? '#818cf8'
-                  : '#6366f1',
+                  ? 'var(--text-heading)'
+                  : 'var(--accent-purple)',
                 boxShadow: isPeak
                   ? '0 0 16px rgba(0, 212, 255, 0.35)'
                   : isHovered
@@ -584,7 +584,7 @@ export const AnimatedGroupedBarChart = ({
                     }}
                   >
                     <div style={{ color: 'var(--text-heading)', fontWeight: 800, marginBottom: 2 }}>{item.label}</div>
-                    <div style={{ color: '#818cf8', fontWeight: 700 }}>إيراد: {item.income.toLocaleString()} ج.م</div>
+                    <div style={{ color: 'var(--accent-purple)', fontWeight: 700 }}>إيراد: {item.income.toLocaleString()} ج.م</div>
                     <div style={{ color: '#00d4ff', fontWeight: 700 }}>مصروف: {item.expense.toLocaleString()} ج.م</div>
                   </div>
                 )}
@@ -594,7 +594,7 @@ export const AnimatedGroupedBarChart = ({
                   style={{
                     width: 18,
                     height: `${incPct}%`,
-                    background: '#6366f1',
+                    background: 'var(--accent-purple)',
                     borderRadius: '4px 4px 1px 1px',
                     opacity: item.income > 0 ? 1 : 0.25,
                     animationDelay: `${idx * 75}ms`,

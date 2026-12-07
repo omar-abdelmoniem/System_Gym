@@ -177,13 +177,13 @@ export default function CoachesPage() {
             <button
               onClick={openAddModal}
               style={{
-                background: '#6366f1',
+                background: 'var(--btn-primary-bg)',
+                border: '1px solid var(--btn-primary-border)',
                 color: '#ffffff',
                 borderRadius: 8,
                 padding: '10px 22px',
                 fontWeight: 700,
                 fontSize: 13,
-                boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
               }}
             >
               + إضافة كابتن
@@ -211,7 +211,7 @@ export default function CoachesPage() {
             <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={totalBaseSalaries} />
             </div>
-            <div style={{ fontSize: 11, color: '#818cf8', fontWeight: 700, marginTop: 12 }}>ج.م · التزام شهري</div>
+            <div style={{ fontSize: 11, color: 'var(--accent-purple)', fontWeight: 700, marginTop: 12 }}>ج.م · التزام شهري</div>
           </div>
 
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
@@ -332,7 +332,8 @@ export default function CoachesPage() {
                       onClick={() => openSalaryModal(c)}
                       style={{
                         flex: 2,
-                        background: '#6366f1',
+                        background: 'var(--btn-primary-bg)',
+                        border: '1px solid var(--btn-primary-border)',
                         color: '#ffffff',
                         borderRadius: 8,
                         padding: '9px 0',
@@ -470,7 +471,7 @@ export default function CoachesPage() {
               </div>
 
               <div style={{ display: 'flex', gap: 10 }}>
-                <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}>
+                <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}>
                   {isSubmitting ? 'جاري الحفظ...' : editingCoach ? 'حفظ التعديلات' : 'إضافة الكابتن'}
                 </button>
                 <button type="button" onClick={() => setShowAddModal(false)} style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px' }}>
@@ -519,7 +520,8 @@ export default function CoachesPage() {
                 <label>ملاحظات</label>
                 <input value={salaryForm.notes} onChange={e => setSalaryForm({ ...salaryForm, notes: e.target.value })} placeholder="اختياري..." />
               </div>
-              <button type="submit" disabled={isSubmitting} style={{ width: '100%', background: '#6366f1', color: '#fff', borderRadius: 8, padding: 12, fontWeight: 700 }}>
+              <button type="submit" disabled={isSubmitting} style={{ width: '100%', background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: 12, fontWeight: 700 }}>
+              border: '1px solid var(--btn-primary-border)',
                 {isSubmitting ? 'جاري التسجيل...' : 'تأكيد صرف الراتب'}
               </button>
             </form>

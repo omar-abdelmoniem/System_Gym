@@ -224,11 +224,11 @@ export default function DashboardPage() {
                 height: 46,
                 borderRadius: 13,
                 background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(0, 212, 255, 0.14))',
-                border: '1px solid rgba(99, 102, 241, 0.35)',
+                border: '1px solid rgba(255, 255, 255, 0.24)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#818cf8',
+                color: 'var(--accent-purple)',
                 flexShrink: 0,
               }}
             >
@@ -241,7 +241,7 @@ export default function DashboardPage() {
                   {greetingPrefix}،{' '}
                   <span
                     style={{
-                      background: 'linear-gradient(135deg, #818cf8 0%, #00d4ff 100%)',
+                      background: 'linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%)',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
                     }}
@@ -259,9 +259,9 @@ export default function DashboardPage() {
                     fontWeight: 700,
                     padding: '3px 10px',
                     borderRadius: 999,
-                    background: 'rgba(99, 102, 241, 0.12)',
-                    border: '1px solid rgba(99, 102, 241, 0.28)',
-                    color: '#a5b4fc',
+                    background: 'rgba(255, 255, 255, 0.09)',
+                    border: '1px solid rgba(255, 255, 255, 0.09)',
+                    color: 'var(--text-secondary)',
                   }}
                 >
                   <BoltIcon style={{ width: 12, height: 12 }} />
@@ -297,7 +297,8 @@ export default function DashboardPage() {
             <button
               onClick={() => router.push('/members')}
               style={{
-                background: '#6366f1',
+                background: 'var(--btn-primary-bg)',
+                border: '1px solid var(--btn-primary-border)',
                 color: '#ffffff',
                 borderRadius: 10,
                 padding: '10px 20px',
@@ -338,7 +339,7 @@ export default function DashboardPage() {
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
                 <AnimatedNumber value={totalMembersVal} />
               </div>
-              <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
+              <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             {renderGrowthBadge(membersGrowth)}
           </div>
@@ -350,7 +351,7 @@ export default function DashboardPage() {
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
                 <AnimatedNumber value={activeSubsVal} />
               </div>
-              <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
+              <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             {renderGrowthBadge(subsGrowth)}
           </div>
@@ -362,7 +363,7 @@ export default function DashboardPage() {
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>
                 <AnimatedNumber value={monthRevVal} />
               </div>
-              <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
+              <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             {renderGrowthBadge(revGrowth)}
           </div>
@@ -406,7 +407,8 @@ export default function DashboardPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#6366f1', display: 'inline-block' }} />
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--btn-primary-bg)', display: 'inline-block' }} />
+                  border: '1px solid var(--btn-primary-border)',
                   {stats.currentMonthLabel || 'هذا الشهر'}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -441,13 +443,13 @@ export default function DashboardPage() {
                   onClick={() => router.push('/members')}
                   style={{
                     flex: 1,
-                    background: '#6366f1',
+                    background: 'var(--btn-primary-bg)',
+                    border: '1px solid var(--btn-primary-border)',
                     color: '#ffffff',
                     borderRadius: 8,
                     padding: '10px 0',
                     fontWeight: 700,
                     fontSize: 13,
-                    boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
                   }}
                 >
                   + عضو جديد
@@ -584,7 +586,7 @@ export default function DashboardPage() {
                       width: 7,
                       height: 7,
                       borderRadius: '50%',
-                      background: act.accent || '#818cf8',
+                      background: act.accent || 'var(--accent-purple)',
                       marginTop: 6,
                       display: 'inline-block',
                       flexShrink: 0,

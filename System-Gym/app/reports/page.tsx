@@ -228,7 +228,8 @@ const ReportsPage = () => {
           <button
             onClick={() => window.print()}
             style={{
-              background: '#6366f1',
+              background: 'var(--btn-primary-bg)',
+              border: '1px solid var(--btn-primary-border)',
               color: '#fff',
               padding: '9px 18px',
               borderRadius: 10,
@@ -237,7 +238,6 @@ const ReportsPage = () => {
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
             }}
           >
             <ArrowDownTrayIcon style={{ width: 15, height: 15 }} />
@@ -261,7 +261,7 @@ const ReportsPage = () => {
                 <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
                   {loading ? '...' : <AnimatedNumber value={totalRevenue} />}
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: '#6366f1' }} />
+                <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
               </div>
               <div style={{ fontSize: 11, color: revenueGrowthPct >= 0 ? '#22c55e' : '#f87171', fontWeight: 600 }}>
                 {revenueGrowthPct >= 0 ? '↑' : '↓'} {Math.abs(revenueGrowthPct)}% عن {prevMonthName}
@@ -274,7 +274,7 @@ const ReportsPage = () => {
                 <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
                   <AnimatedNumber value={renewalRate} />%
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: '#6366f1' }} />
+                <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
               </div>
               <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>
                 {report?.subscriptions?.count || 0} اشتراكاً مسجلاً هذا الشهر
@@ -287,7 +287,7 @@ const ReportsPage = () => {
                 <div style={{ fontSize: 28, fontWeight: 900, color: '#fff' }}>
                   <AnimatedNumber value={avgDailyVisits} />
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: '#6366f1' }} />
+                <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
               </div>
               <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>
                 إجمالي زيارات الشهر: {totalVisits.toLocaleString()}
@@ -320,8 +320,8 @@ const ReportsPage = () => {
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>نمو الإيرادات التراكمي</div>
                   <div style={{ display: 'flex', gap: 14, marginTop: 6, fontSize: 11 }}>
-                    <span style={{ color: '#818cf8', display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#818cf8', display: 'inline-block' }} />
+                    <span style={{ color: 'var(--accent-purple)', display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--accent-purple)', display: 'inline-block' }} />
                       {currMonthName} {year}
                     </span>
                     <span style={{ color: '#00d4ff', display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -381,7 +381,7 @@ const ReportsPage = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 {planPerformance.map((plan: any, idx: number) => {
                   const pct = plan.revenue > 0 ? Math.max(8, Math.round((plan.revenue / maxPlanAmt) * 100)) : 4;
-                  const barColor = idx % 2 === 0 ? '#6366f1' : '#00d4ff';
+                  const barColor = idx % 2 === 0 ? 'var(--btn-primary-bg)' : '#00d4ff';
                   return (
                     <div key={plan.name + idx}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
@@ -426,7 +426,7 @@ const ReportsPage = () => {
                 {[
                   { label: 'إجمالي إيراد اليوم', val: dailyReport.financial?.totalIncome || 0, suffix: 'ج.م', color: '#22c55e' },
                   { label: 'المصروفات', val: dailyReport.financial?.totalExpense || 0, suffix: 'ج.م', color: '#ef4444' },
-                  { label: 'صافي اليوم', val: dailyReport.financial?.netProfit || 0, suffix: 'ج.م', color: '#6366f1' },
+                  { label: 'صافي اليوم', val: dailyReport.financial?.netProfit || 0, suffix: 'ج.م', color: 'var(--btn-primary-bg)' },
                   { label: 'مبيعات المتجر', val: dailyReport.sales?.revenue || 0, suffix: `(${dailyReport.sales?.count || 0})`, color: '#00d4ff' },
                   { label: 'حضور اليوم', val: dailyReport.attendance?.totalVisits || 0, suffix: 'زيارة', color: '#f59e0b' },
                 ].map((c, idx) => (

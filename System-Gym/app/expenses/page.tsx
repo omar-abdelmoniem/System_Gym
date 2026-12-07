@@ -176,13 +176,13 @@ export default function ExpensesPage() {
           <button
             onClick={() => setShowAddModal(true)}
             style={{
-              background: '#6366f1',
+              background: 'var(--btn-primary-bg)',
+              border: '1px solid var(--btn-primary-border)',
               color: '#ffffff',
               borderRadius: 8,
               padding: '10px 24px',
               fontWeight: 700,
               fontSize: 13,
-              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
             }}
           >
             + إضافة مصروف
@@ -331,7 +331,7 @@ export default function ExpensesPage() {
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                         <button
                           onClick={() => setReceiptItem(item)}
-                          style={{ background: 'transparent', color: '#818cf8', fontSize: 12, fontWeight: 600 }}
+                          style={{ background: 'transparent', color: 'var(--accent-purple)', fontSize: 12, fontWeight: 600 }}
                         >
                           عرض الإيصال
                         </button>
@@ -378,7 +378,7 @@ export default function ExpensesPage() {
                     width: 28,
                     height: 28,
                     borderRadius: 6,
-                    background: currentPage === page ? '#6366f1' : 'var(--bg-input)',
+                    background: currentPage === page ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
                     color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
                     border: '1px solid var(--border-color)',
                     fontSize: 12,
@@ -462,7 +462,7 @@ export default function ExpensesPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}
+                  style={{ flex: 1, background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}
                 >
                   {isSubmitting ? 'جاري الحفظ...' : 'حفظ المصروف'}
                 </button>

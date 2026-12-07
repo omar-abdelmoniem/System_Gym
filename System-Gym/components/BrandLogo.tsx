@@ -31,30 +31,30 @@ const BrandLogo: React.FC<BrandLogoProps> = ({ size = 40, className }) => {
     >
       <defs>
         <linearGradient id={bgId} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1e1b4b" />
-          <stop offset="50%" stopColor="#312e81" />
-          <stop offset="100%" stopColor="#151628" />
+          <stop offset="0%" stopColor="#18181b" />
+          <stop offset="50%" stopColor="#0f0f12" />
+          <stop offset="100%" stopColor="#050507" />
         </linearGradient>
 
         <linearGradient id={borderId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#818cf8" />
-          <stop offset="50%" stopColor="#6366f1" />
-          <stop offset="100%" stopColor="#00d4ff" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="50%" stopColor="#a1a1aa" />
+          <stop offset="100%" stopColor="#52525b" />
         </linearGradient>
 
         <linearGradient id={barId} x1="12" y1="20" x2="52" y2="44" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#e0e7ff" />
+          <stop offset="100%" stopColor="#d4d4d8" />
         </linearGradient>
 
         <linearGradient id={accentId} x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#00d4ff" />
-          <stop offset="100%" stopColor="#6366f1" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#a1a1aa" />
         </linearGradient>
 
         <radialGradient id={glowId} cx="50%" cy="35%" r="55%">
-          <stop offset="0%" stopColor="#6366f1" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -76,8 +76,8 @@ const BrandLogo: React.FC<BrandLogoProps> = ({ size = 40, className }) => {
         d="M32 9L51 17.5V34.5C51 44.5 42.8 52.2 32 55.5C21.2 52.2 13 44.5 13 34.5V17.5L32 9Z"
         fill="#0c0d18"
         fillOpacity="0.52"
-        stroke="#818cf8"
-        strokeOpacity="0.28"
+        stroke="#a1a1aa"
+        strokeOpacity="0.32"
         strokeWidth="1.2"
       />
 
@@ -102,8 +102,8 @@ const BrandLogo: React.FC<BrandLogoProps> = ({ size = 40, className }) => {
       <rect x="48.8" y="25.2" width="4" height="13.6" rx="2" fill={`url(#${accentId})`} />
 
       {/* Collar Caps */}
-      <rect x="8" y="29.5" width="2.5" height="5" rx="1.2" fill="#a5b4fc" />
-      <rect x="53.5" y="29.5" width="2.5" height="5" rx="1.2" fill="#a5b4fc" />
+      <rect x="8" y="29.5" width="2.5" height="5" rx="1.2" fill="#d4d4d8" />
+      <rect x="53.5" y="29.5" width="2.5" height="5" rx="1.2" fill="#d4d4d8" />
 
       {/* Bottom Pulse / Kinetic Arc */}
       <path

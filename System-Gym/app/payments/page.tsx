@@ -131,13 +131,13 @@ export default function PaymentsPage() {
             <button
               onClick={() => setShowPaymentModal(true)}
               style={{
-                background: '#6366f1',
+                background: 'var(--btn-primary-bg)',
+                border: '1px solid var(--btn-primary-border)',
                 color: '#ffffff',
                 borderRadius: 8,
                 padding: '10px 22px',
                 fontWeight: 700,
                 fontSize: 13,
-                boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
               }}
             >
               + تسجيل دفعة
@@ -170,7 +170,7 @@ export default function PaymentsPage() {
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الإيرادات</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={monthRev} /></div>
-              <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
+              <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>
               ج.م · خلال {d.currentMonthLabel || 'الشهر الحالي'}
@@ -181,7 +181,7 @@ export default function PaymentsPage() {
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي المصروفات</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}><AnimatedNumber value={monthExp} /></div>
-              <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
+              <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>
               ج.م · {expPctOfRev}% من الإيرادات
@@ -194,7 +194,7 @@ export default function PaymentsPage() {
               <div style={{ fontSize: 32, fontWeight: 800, color: netProfit >= 0 ? '#ffffff' : '#f87171', lineHeight: 1 }}>
                 <AnimatedNumber value={netProfit} />
               </div>
-              <span style={{ width: 3, height: 26, background: '#6366f1', borderRadius: 2 }} />
+              <span style={{ width: 3, height: 26, background: 'var(--btn-primary-bg)', borderRadius: 2 }} />
             </div>
             <div style={{ fontSize: 11, color: netProfit >= 0 ? '#22c55e' : '#f87171', fontWeight: 700, marginTop: 12 }}>
               ج.م · هامش الربح {marginPct}%
@@ -238,7 +238,8 @@ export default function PaymentsPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#6366f1', display: 'inline-block' }} />
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--btn-primary-bg)', display: 'inline-block' }} />
+                  border: '1px solid var(--btn-primary-border)',
                   الإيرادات
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -267,7 +268,7 @@ export default function PaymentsPage() {
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>نقدي</span>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cashAmt.toLocaleString()} ج.م</span>
                 </div>
-                <AnimatedProgressBar pct={Math.round((cashAmt / totalMethodAmt) * 100)} color="#6366f1" delayMs={50} />
+                <AnimatedProgressBar pct={Math.round((cashAmt / totalMethodAmt) * 100)} color="var(--accent-purple)" delayMs={50} />
               </div>
 
               <div>
@@ -413,7 +414,7 @@ export default function PaymentsPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}
+                  style={{ flex: 1, background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700 }}
                 >
                   {isSubmitting ? 'جاري الحفظ...' : 'تأكيد وحفظ الدفعة'}
                 </button>

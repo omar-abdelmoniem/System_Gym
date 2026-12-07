@@ -216,13 +216,13 @@ export default function MembersPage() {
           <button
             onClick={handleOpenAddModal}
             style={{
-              background: '#6366f1',
+              background: 'var(--btn-primary-bg)',
+              border: '1px solid var(--btn-primary-border)',
               color: '#ffffff',
               borderRadius: 8,
               padding: '10px 24px',
               fontWeight: 700,
               fontSize: 13,
-              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
             }}
           >
             + إضافة عضو
@@ -370,7 +370,7 @@ export default function MembersPage() {
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
                           <Link
                             href={`/members/${member._id}/profile`}
-                            style={{ color: '#818cf8', textDecoration: 'none', fontSize: 12, fontWeight: 600 }}
+                            style={{ color: 'var(--accent-purple)', textDecoration: 'none', fontSize: 12, fontWeight: 600 }}
                           >
                             عرض الملف ←
                           </Link>
@@ -420,7 +420,7 @@ export default function MembersPage() {
                     width: 28,
                     height: 28,
                     borderRadius: 6,
-                    background: currentPage === page ? '#6366f1' : 'var(--bg-input)',
+                    background: currentPage === page ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
                     color: currentPage === page ? '#ffffff' : 'var(--text-muted)',
                     border: '1px solid var(--border-color)',
                     fontSize: 12,
@@ -485,7 +485,7 @@ export default function MembersPage() {
               </div>
 
               <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
-                <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: '#6366f1', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700, fontSize: 13 }}>
+                <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: 'var(--btn-primary-bg)', color: '#fff', borderRadius: 8, padding: '12px', fontWeight: 700, fontSize: 13 }}>
                   {isSubmitting ? 'جاري الحفظ...' : editingId ? 'تحديث البيانات' : 'حفظ العضو'}
                 </button>
                 <button type="button" onClick={() => setShowMemberModal(false)} style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>

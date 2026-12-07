@@ -174,7 +174,7 @@ const CustomBarTooltip = ({ active, payload }: any) => {
         boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
       }}
     >
-      <div style={{ fontWeight: 700, color: '#818cf8', marginBottom: 4 }}>الساعة {item.hourLabel}</div>
+      <div style={{ fontWeight: 700, color: 'var(--accent-purple)', marginBottom: 4 }}>الساعة {item.hourLabel}</div>
       <div>إجمالي الزيارات: <strong>{item.totalVisits}</strong></div>
       <div>متوسط يومي: <strong>{item.avgVisitsPerDay} زيارة</strong></div>
     </div>
@@ -384,9 +384,9 @@ export default function AiAssistantPage() {
             </div>
           </div>
 
-          <div style={{ ...CARD_STYLE, borderRight: '3px solid #6366f1' }}>
+          <div style={{ ...CARD_STYLE, borderRight: '3px solid var(--accent-purple)' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>أكثر وقت ذروة ازدحاماً</div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: '#818cf8' }}>
+            <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--accent-purple)' }}>
               {peakLoading ? '...' : topPeakSlot ? `${topPeakSlot.dayName} · ${topPeakSlot.hourLabel}` : 'لا توجد بيانات'}
             </div>
             {topPeakSlot && (
@@ -416,7 +416,7 @@ export default function AiAssistantPage() {
                   width: 38,
                   height: 38,
                   borderRadius: 10,
-                  background: 'linear-gradient(135deg, #6366f1, #00d4ff)',
+                  background: 'linear-gradient(135deg, #27272a, #3f3f46)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -488,8 +488,8 @@ export default function AiAssistantPage() {
                 onClick={() => handleSendQuestion(q)}
                 style={{
                   background: 'var(--bg-card-hover)',
-                  color: '#c7d2fe',
-                  border: '1px solid rgba(99, 102, 241, 0.25)',
+                  color: 'var(--text-secondary)',
+                  border: '1px solid rgba(255, 255, 255, 0.09)',
                   borderRadius: 20,
                   padding: '6px 13px',
                   fontSize: 12,
@@ -533,7 +533,7 @@ export default function AiAssistantPage() {
                       padding: '11px 15px',
                       borderRadius: 12,
                       background: isUser
-                        ? 'linear-gradient(135deg, #4f46e5, #6366f1)'
+                        ? 'var(--btn-primary-bg)'
                         : msg.isError
                         ? 'rgba(239, 68, 68, 0.14)'
                         : 'var(--bg-input)',
@@ -568,8 +568,8 @@ export default function AiAssistantPage() {
                               fontSize: 10.5,
                               padding: '2px 8px',
                               borderRadius: 6,
-                              background: 'rgba(99, 102, 241, 0.16)',
-                              color: '#a5b4fc',
+                              background: 'rgba(255, 255, 255, 0.09)',
+                              color: 'var(--text-secondary)',
                             }}
                           >
                             {TOOL_LABELS_AR[t.tool] || t.tool} ({t.durationMs}ms)
@@ -594,7 +594,7 @@ export default function AiAssistantPage() {
                     borderRadius: 12,
                     padding: '10px 16px',
                     fontSize: 13,
-                    color: '#a5b4fc',
+                    color: 'var(--text-secondary)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
@@ -644,7 +644,8 @@ export default function AiAssistantPage() {
               onClick={() => handleSendQuestion()}
               disabled={!isAdmin || chatLoading || !questionInput.trim()}
               style={{
-                background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                background: 'var(--btn-primary-bg)',
+                border: '1px solid var(--btn-primary-border)',
                 color: '#fff',
                 padding: '12px 20px',
                 borderRadius: 12,
@@ -652,7 +653,6 @@ export default function AiAssistantPage() {
                 alignItems: 'center',
                 gap: 8,
                 height: 52,
-                boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
               }}
             >
               <PaperAirplaneIcon style={{ width: 18, height: 18, transform: 'rotate(180deg)' }} />
@@ -681,7 +681,7 @@ export default function AiAssistantPage() {
                   style={{
                     padding: '6px 12px',
                     borderRadius: 8,
-                    background: peakChartTab === 'bar' ? '#6366f1' : 'transparent',
+                    background: peakChartTab === 'bar' ? 'var(--btn-primary-bg)' : 'transparent',
                     color: peakChartTab === 'bar' ? '#fff' : 'var(--text-muted)',
                     fontSize: 12,
                   }}
@@ -693,7 +693,7 @@ export default function AiAssistantPage() {
                   style={{
                     padding: '6px 12px',
                     borderRadius: 8,
-                    background: peakChartTab === 'heatmap' ? '#6366f1' : 'transparent',
+                    background: peakChartTab === 'heatmap' ? 'var(--btn-primary-bg)' : 'transparent',
                     color: peakChartTab === 'heatmap' ? '#fff' : 'var(--text-muted)',
                     fontSize: 12,
                   }}
@@ -747,12 +747,12 @@ export default function AiAssistantPage() {
                         axisLine={false}
                         allowDecimals={false}
                       />
-                      <Tooltip content={<CustomBarTooltip />} cursor={{ fill: 'rgba(99, 102, 241, 0.08)' }} />
+                      <Tooltip content={<CustomBarTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }} />
                       <Bar dataKey="totalVisits" radius={[6, 6, 0, 0]} maxBarSize={36}>
                         {(peakData?.hourlySummary || []).map((entry) => {
                           const ratio = entry.totalVisits / maxHourlyVisits;
                           const color =
-                            ratio >= 0.75 ? '#ef4444' : ratio >= 0.45 ? '#6366f1' : '#00d4ff';
+                            ratio >= 0.75 ? '#ef4444' : ratio >= 0.45 ? 'var(--accent-purple)' : '#00d4ff';
                           return <Cell key={`cell-${entry.hour}`} fill={color} />;
                         })}
                       </Bar>
@@ -932,7 +932,7 @@ export default function AiAssistantPage() {
                       padding: '6px 12px',
                       borderRadius: 8,
                       fontSize: 12,
-                      background: active ? '#6366f1' : 'var(--bg-input)',
+                      background: active ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
                       color: active ? '#fff' : '#9ca3af',
                       border: '1px solid var(--border-color)',
                     }}
@@ -995,7 +995,7 @@ export default function AiAssistantPage() {
                         <td style={{ padding: '12px' }}>
                           <Link
                             href={`/members/${m.memberId}/profile`}
-                            style={{ color: '#e0e7ff', fontWeight: 700, textDecoration: 'none' }}
+                            style={{ color: 'var(--text-heading)', fontWeight: 700, textDecoration: 'none' }}
                           >
                             {m.name}
                           </Link>
