@@ -1,16 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg-dark: #0c0d14;
-  --bg-card: #151622;
-  --bg-card-hover: #1a1b2a;
-  --bg-sidebar: #12131d;
-  --bg-input: #181926;
-  --bg-subtle: #11121d;
+  --bg-dark: #000000;
+  --bg-card: #0a0a0a;
+  --bg-card-hover: #141414;
+  --bg-sidebar: #050505;
+  --bg-input: #111111;
+  --bg-subtle: #0d0d0d;
   
   --primary: #6366f1;
   --primary-hover: #4f46e5;
-  --secondary: #202330;
+  --secondary: #171717;
   
   --accent-purple: #818cf8;
   --accent-cyan: #00d4ff;
@@ -214,7 +214,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .gympro-branch-card {
-  background: #171822;
+  background: var(--bg-input);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 12px 14px;
@@ -380,7 +380,7 @@ label {
 }
 
 .confirm-card {
-  background: #13141f;
+  background: var(--bg-card);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 20px;
   padding: 32px 28px 24px;
@@ -800,8 +800,8 @@ label {
   animation: overlayFadeIn 0.2s ease;
 }
 .qr-modal-card {
-  background: #151622;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 32px 28px 24px;
   text-align: center;
@@ -913,7 +913,7 @@ label {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #090a11 0%, #111322 45%, #16142a 75%, #0c0d14 100%);
+  background: radial-gradient(circle at top right, #121212 0%, #000000 55%, #050505 100%);
   position: relative;
   overflow: hidden;
   padding: 20px;
@@ -941,8 +941,8 @@ label {
   animation: orbFloat 9s ease-in-out infinite reverse;
 }
 .login-card {
-  background: linear-gradient(145deg, rgba(25, 27, 42, 0.94) 0%, rgba(16, 17, 28, 0.96) 100%);
-  border: 1px solid rgba(99, 102, 241, 0.28);
+  background: linear-gradient(145deg, rgba(14, 14, 14, 0.96) 0%, rgba(8, 8, 8, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 44px 40px;
   border-radius: 28px;
   width: 430px;
@@ -981,7 +981,7 @@ label {
   width: 102px;
   height: 102px;
   border-radius: 26px;
-  background: rgba(12, 13, 20, 0.92);
+  background: #050505;
   border: 1px solid rgba(99, 102, 241, 0.35);
   display: flex;
   align-items: center;
