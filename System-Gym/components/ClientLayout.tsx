@@ -1,14 +1,18 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
+import { subscribeNetworkLoading } from '../lib/axios';
 import Sidebar from './Sidebar';
 import GlobalQRScannerListener from './GlobalQRScannerListener';
+import PageLoader from './PageLoader';
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const { cashier, loading, isAuthenticated } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [networkLoading, setNetworkLoading] = useState(false);
 
   const isPublicRoute = pathname === '/login' || pathname?.startsWith('/member/qr/');
 
@@ -22,28 +26,81 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     }
   }, [loading, isAuthenticated, isPublicRoute, pathname, router]);
 
+  // Clear route transition bar whenever pathname finishes changing
+  useEffect(() => {
+    setRouteLoading(false);
+  }, [pathname]);
+
+  // Detect slow internal link navigation to show sleek top loading bar
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = (e.target as HTMLElement | null)?.closest('a');
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+
+      const href = anchor.getAttribute('href');
+      if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+
+      const targetPath = href.split('?')[0].split('#')[0];
+      if (targetPath && targetPath !== pathname) {
+        setRouteLoading(true);
+      }
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, [pathname]);
+
+  // Safety timeout so top bar never stays stuck if navigation is aborted
+  useEffect(() => {
+    if (!routeLoading) return;
+    const t = setTimeout(() => setRouteLoading(false), 10000);
+    return () => clearTimeout(t);
+  }, [routeLoading]);
+
+  // Subscribe to global Axios in-flight requests
+  useEffect(() => {
+    return subscribeNetworkLoading(setNetworkLoading);
+  }, []);
+
+  const showTopBar = routeLoading || networkLoading;
+
   if (loading && !isPublicRoute) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0c0d14', color: '#fff', gap: '12px' }}>
-        <div style={{ width: '28px', height: '28px', border: '3px solid rgba(99,102,241,0.3)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spinRing 0.8s linear infinite' }} />
-        <span style={{ fontSize: '15px', color: '#8c90a4' }}>جاري التحقق من الجلسة...</span>
-      </div>
+      <PageLoader
+        message="جاري التحقق من الجلسة..."
+        subMessage="ثوانٍ ونفتح لوحة التحكم"
+        fullScreen={true}
+      />
     );
   }
 
   if (!loading && !isAuthenticated && !isPublicRoute) {
-    return null;
-  }
-
-  if (isPublicRoute) {
-    return <>{children}</>;
+    return (
+      <PageLoader
+        message="جاري التحويل لتسجيل الدخول..."
+        subMessage="يرجى الانتظار"
+        fullScreen={true}
+      />
+    );
   }
 
   return (
-    <div className="app-container">
-      <GlobalQRScannerListener />
-      {cashier && <Sidebar />}
-      <div className="app-content">{children}</div>
-    </div>
+    <>
+      {showTopBar && (
+        <div className="gym-top-progress-wrap" aria-hidden="true">
+          <div className="gym-top-progress-bar" />
+        </div>
+      )}
+      {isPublicRoute ? (
+        <>{children}</>
+      ) : (
+        <div className="app-container">
+          <GlobalQRScannerListener />
+          {cashier && <Sidebar />}
+          <div className="app-content">{children}</div>
+        </div>
+      )}
+    </>
   );
 }
