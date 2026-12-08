@@ -6,12 +6,12 @@ import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
 import { AnimatedNumber } from '../../components/AnimatedCharts';
 import {
-  XMarkIcon,
-  BanknotesIcon,
-  PencilSquareIcon,
-  TrashIcon,
-  UserGroupIcon,
-} from '@heroicons/react/24/outline';
+  X,
+  Banknote,
+  Pencil,
+  Trash2,
+  Dumbbell,
+} from 'lucide-react';
 
 export default function CoachesPage() {
   const now = new Date();
@@ -236,7 +236,7 @@ export default function CoachesPage() {
             color: 'var(--text-muted)',
             marginBottom: 24,
           }}>
-            <UserGroupIcon style={{ width: 44, height: 44, margin: '0 auto 10px', opacity: 0.4 }} />
+            <Dumbbell size={42} style={{ margin: '0 auto 10px', opacity: 0.4 }} />
             <div>لا يوجد كباتن مسجلين حالياً، اضغط "+ إضافة كابتن" للبدء</div>
           </div>
         ) : (
@@ -345,7 +345,7 @@ export default function CoachesPage() {
                         gap: 5,
                       }}
                     >
-                      <BanknotesIcon style={{ width: 15, height: 15 }} />
+                      <Banknote size={15} />
                       صرف راتب
                     </button>
                     <button
@@ -358,7 +358,7 @@ export default function CoachesPage() {
                         padding: '9px 12px',
                       }}
                     >
-                      <PencilSquareIcon style={{ width: 15, height: 15 }} />
+                      <Pencil size={15} />
                     </button>
                     <button
                       onClick={() => setDeleteTarget(c)}
@@ -370,7 +370,7 @@ export default function CoachesPage() {
                         padding: '9px 12px',
                       }}
                     >
-                      <TrashIcon style={{ width: 15, height: 15 }} />
+                      <Trash2 size={15} />
                     </button>
                   </div>
                 </div>
@@ -442,7 +442,7 @@ export default function CoachesPage() {
                 {editingCoach ? 'تعديل بيانات الكابتن' : 'إضافة كابتن جديد'}
               </h3>
               <button onClick={() => setShowAddModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
-                <XMarkIcon style={{ width: 20, height: 20 }} />
+                <X size={20} />
               </button>
             </div>
 
@@ -490,7 +490,7 @@ export default function CoachesPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>صرف راتب: {salaryCoach.name}</h3>
               <button onClick={() => setSalaryCoach(null)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
-                <XMarkIcon style={{ width: 20, height: 20 }} />
+                <X size={20} />
               </button>
             </div>
             <form onSubmit={handlePaySalary}>

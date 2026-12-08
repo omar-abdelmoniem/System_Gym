@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { subscribeNetworkLoading } from '../lib/axios';
 import Sidebar from './Sidebar';
 import GlobalQRScannerListener from './GlobalQRScannerListener';
@@ -9,6 +10,7 @@ import PageLoader from './PageLoader';
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const { cashier, loading, isAuthenticated } = useAuth();
+  const { pick } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const [routeLoading, setRouteLoading] = useState(false);
@@ -68,8 +70,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   if (loading && !isPublicRoute) {
     return (
       <PageLoader
-        message="جاري التحقق من الجلسة..."
-        subMessage="ثوانٍ ونفتح لوحة التحكم"
+        message={pick('جاري التحقق من الجلسة...', 'Verifying your session...')}
+        subMessage={pick('ثوانٍ ونفتح لوحة التحكم', 'Opening workspace shortly')}
         fullScreen={true}
       />
     );
@@ -78,8 +80,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   if (!loading && !isAuthenticated && !isPublicRoute) {
     return (
       <PageLoader
-        message="جاري التحويل لتسجيل الدخول..."
-        subMessage="يرجى الانتظار"
+        message={pick('جاري التحويل لتسجيل الدخول...', 'Redirecting to login...')}
+        subMessage={pick('يرجى الانتظار', 'Please wait')}
         fullScreen={true}
       />
     );

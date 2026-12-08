@@ -4,12 +4,12 @@ import { useFastQuery } from '../../lib/swr';
 import api from '../../lib/axios';
 import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
-import { AnimatedNumber } from '../../components/AnimatedCharts';
+import { AnimatedNumber, AnimatedStatEqualizer } from '../../components/AnimatedCharts';
 import {
-  MagnifyingGlassIcon,
-  XMarkIcon,
-  TrashIcon,
-} from '@heroicons/react/24/outline';
+  Search,
+  X,
+  Trash2,
+} from 'lucide-react';
 
 const CATEGORY_MAP: Record<string, string> = {
   RENT: 'إيجار',
@@ -196,10 +196,13 @@ export default function ExpensesPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>مصروفات الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
-              <AnimatedNumber value={monthTotal} />
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
+                <AnimatedNumber value={monthTotal} />
+              </div>
+              <AnimatedStatEqualizer color="#f59e0b" bars={5} height={24} />
             </div>
             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>
               ج.م · {currentMonthLabel} (الإجمالي الكلي: {allTimeTotal.toLocaleString()} ج.م)
@@ -282,7 +285,7 @@ export default function ExpensesPage() {
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <MagnifyingGlassIcon style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#55586d' }} />
+            <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
           </div>
         </div>
 
@@ -340,7 +343,7 @@ export default function ExpensesPage() {
                           title="حذف المصروف"
                           style={{ background: 'transparent', color: '#f87171', padding: 4 }}
                         >
-                          <TrashIcon style={{ width: 15, height: 15 }} />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>
@@ -400,7 +403,7 @@ export default function ExpensesPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>إضافة مصروف جديد</h3>
               <button onClick={() => setShowAddModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
-                <XMarkIcon style={{ width: 20, height: 20 }} />
+                <X size={20} />
               </button>
             </div>
 
@@ -486,7 +489,7 @@ export default function ExpensesPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#fff' }}>تفاصيل إيصال المصروف</h3>
               <button onClick={() => setReceiptItem(null)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
-                <XMarkIcon style={{ width: 20, height: 20 }} />
+                <X size={20} />
               </button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>

@@ -3,14 +3,17 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import api from '../../lib/axios';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { getLocalDateString } from '../../lib/qrUtils';
+import TopHeader from '../../components/TopHeader';
 import {
   AnimatedNumber,
+  AnimatedStatEqualizer,
   CumulativeRevenueChart,
   AnimatedBarChart,
   AnimatedProgressBar,
 } from '../../components/AnimatedCharts';
-import { ArrowDownTrayIcon, DocumentTextIcon, ChartBarSquareIcon } from '@heroicons/react/24/outline';
+import { Download, FileText, BarChart3 } from 'lucide-react';
 
 const ARABIC_MONTHS = [
   '', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -36,6 +39,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const ReportsPage = () => {
   const { cashier } = useAuth();
+  const { dir, pick } = useLanguage();
   const now = new Date();
   const [viewMode, setViewMode] = useState<'analytics' | 'daily'>('analytics');
 
@@ -129,13 +133,17 @@ const ReportsPage = () => {
   }, [year]);
 
   return (
-    <div className="page" style={{ direction: 'rtl' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('التقارير', 'Reports')} />
+      <main style={{ padding: '24px 36px 40px' }}>
+      {/* Action Toolbar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>حوّل الأرقام إلى فرص للنمو</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-            حلل أداء الجيم وتابع اتجاهات العضوية والإيرادات والحضور لحظياً.
+          <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>
+            {pick('تحليلات الأداء والتقارير المالية', 'Performance & Financial Analytics')}
+          </h2>
+          <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 4 }}>
+            {pick('مقارنة الإيرادات الشهرية ومعدلات التجديد والحضور اليومي.', 'Monthly revenue comparison, renewals, and attendance breakdown.')}
           </p>
         </div>
 
@@ -157,13 +165,13 @@ const ReportsPage = () => {
           >
             {viewMode === 'analytics' ? (
               <>
-                <DocumentTextIcon style={{ width: 15, height: 15 }} />
-                التقرير اليومي المفصل
+                <FileText size={15} />
+                {pick('التقرير اليومي المفصل', 'Daily Report')}
               </>
             ) : (
               <>
-                <ChartBarSquareIcon style={{ width: 15, height: 15 }} />
-                لوحة التحليلات
+                <BarChart3 size={15} />
+                {pick('لوحة التحليلات', 'Analytics View')}
               </>
             )}
           </button>
@@ -240,8 +248,8 @@ const ReportsPage = () => {
               gap: 6,
             }}
           >
-            <ArrowDownTrayIcon style={{ width: 15, height: 15 }} />
-            تصدير PDF
+            <Download size={15} />
+            {pick('تصدير PDF', 'Export PDF')}
           </button>
         </div>
       </div>
@@ -256,54 +264,54 @@ const ReportsPage = () => {
             marginBottom: 20,
           }}>
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>الإيرادات</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>{pick('الإيرادات', 'Revenue')}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   {loading ? '...' : <AnimatedNumber value={totalRevenue} />}
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
+                <AnimatedStatEqualizer color="#a3e635" bars={4} height={24} />
               </div>
               <div style={{ fontSize: 11, color: revenueGrowthPct >= 0 ? '#a3e635' : '#f87171', fontWeight: 600 }}>
-                {revenueGrowthPct >= 0 ? '↑' : '↓'} {Math.abs(revenueGrowthPct)}% عن {prevMonthName}
+                {revenueGrowthPct >= 0 ? '↑' : '↓'} {Math.abs(revenueGrowthPct)}% {pick(`عن ${prevMonthName}`, `vs ${prevMonthName}`)}
               </div>
             </div>
 
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '70ms' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>معدل التجديد</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>{pick('معدل التجديد', 'Renewal Rate')}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   <AnimatedNumber value={renewalRate} />%
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
+                <AnimatedStatEqualizer color="#84cc16" bars={4} height={24} />
               </div>
               <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 600 }}>
-                {report?.subscriptions?.count || 0} اشتراكاً مسجلاً هذا الشهر
+                {report?.subscriptions?.count || 0} {pick('اشتراكاً مسجلاً هذا الشهر', 'subscriptions this month')}
               </div>
             </div>
 
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '140ms' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>متوسط الزيارة اليومي</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>{pick('متوسط الزيارة اليومي', 'Avg Daily Visits')}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   <AnimatedNumber value={avgDailyVisits} />
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
+                <AnimatedStatEqualizer color="#a3e635" bars={4} height={24} />
               </div>
               <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 600 }}>
-                إجمالي زيارات الشهر: {totalVisits.toLocaleString()}
+                {pick('إجمالي زيارات الشهر:', 'Monthly total:')} {totalVisits.toLocaleString()}
               </div>
             </div>
 
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '210ms' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>متوسط إيراد العضو</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>{pick('متوسط إيراد العضو', 'Avg Member Value')}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   <AnimatedNumber value={avgMemberRevenue} decimals={2} />
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: '#4ade80' }} />
+                <AnimatedStatEqualizer color="#4ade80" bars={4} height={24} />
               </div>
               <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 600 }}>
-                ج.م · لكل اشتراك نشط ({activeSubsCount})
+                {pick(`ج.م · لكل اشتراك نشط (${activeSubsCount})`, `EGP · per active sub (${activeSubsCount})`)}
               </div>
             </div>
           </div>
@@ -472,6 +480,7 @@ const ReportsPage = () => {
           )}
         </div>
       )}
+      </main>
     </div>
   );
 };

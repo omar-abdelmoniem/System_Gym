@@ -1,26 +1,11 @@
 'use client';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { LogIn, KeyRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import BrandLogo from '../../components/BrandLogo';
-import ThemeToggle from '../../components/ThemeToggle';
-
-const DEMO_ACCOUNTS = [
-  {
-    label: 'حساب المدير (Admin — كامل الصلاحيات)',
-    username: 'admin',
-    password: 'admin123',
-    badge: 'ADMIN',
-    accent: 'var(--accent-purple)',
-  },
-  {
-    label: 'حساب كاشير تجريبي (وردية BOYS)',
-    username: 'demo_cashier_boys',
-    password: 'demo1234',
-    badge: 'CASHIER',
-    accent: '#4ade80',
-  },
-];
+import LanguageToggle from '../../components/LanguageToggle';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -28,7 +13,25 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { isAr, pick } = useLanguage();
   const router = useRouter();
+
+  const demoAccounts = [
+    {
+      label: pick('حساب المدير (Admin — كامل الصلاحيات)', 'Admin Account (Full Access)'),
+      username: 'admin',
+      password: 'admin123',
+      badge: 'ADMIN',
+      accent: '#a3e635',
+    },
+    {
+      label: pick('حساب كاشير تجريبي (وردية BOYS)', 'Demo Cashier (BOYS Shift)'),
+      username: 'demo_cashier_boys',
+      password: 'demo1234',
+      badge: 'CASHIER',
+      accent: '#4ade80',
+    },
+  ];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -39,9 +42,14 @@ const Login = () => {
       router.push('/');
     } catch (err: any) {
       if (!err.response) {
-        setError('تعذر الاتصال بالسيرفر (جاري إيقاظ الخدمة)... اضغط ENTER للمحاولة مرة أخرى');
+        setError(
+          pick(
+            'تعذر الاتصال بالسيرفر (جاري إيقاظ الخدمة)... اضغط دخول مرة أخرى',
+            'Unable to reach server (waking service up)... Press Sign In again'
+          )
+        );
       } else {
-        setError(err.response?.data?.message || 'اليوزرنيم أو الباسورد غلط');
+        setError(err.response?.data?.message || pick('اليوزرنيم أو الباسورد غير صحيح', 'Invalid username or password'));
       }
     } finally {
       setLoading(false);
@@ -56,9 +64,9 @@ const Login = () => {
 
   return (
     <div className="login-page">
-      {/* Theme Toggle */}
+      {/* Language Switcher */}
       <div style={{ position: 'absolute', top: 20, left: 20, zIndex: 10 }}>
-        <ThemeToggle />
+        <LanguageToggle compact />
       </div>
 
       {/* Background Orbs */}
@@ -76,46 +84,63 @@ const Login = () => {
         </div>
 
         <div className="login-gym-name">Gym Management System</div>
-        <div className="login-subtitle">نظام إدارة الجيم — تسجيل دخول</div>
+        <div className="login-subtitle">
+          {pick('نظام إدارة الجيم — تسجيل الدخول', 'Club Operations — Staff Sign In')}
+        </div>
 
         {error && <div className="error-msg">{error}</div>}
 
-        <div className="login-form-group">
-          <label>اليوزرنيم</label>
+        <div className="login-form-group" style={{ textAlign: isAr ? 'right' : 'left' }}>
+          <label>{pick('اسم المستخدم', 'Username')}</label>
           <input
             className="login-input"
             value={username}
-            onChange={e => setUsername(e.target.value)}
+            onChange={(e) => setUsername(e.target.value)}
             required
             autoFocus
             autoComplete="username"
-            placeholder="أدخل اليوزرنيم"
+            placeholder={pick('أدخل اسم المستخدم', 'Enter username')}
           />
         </div>
 
-        <div className="login-form-group">
-          <label>الباسورد</label>
+        <div className="login-form-group" style={{ textAlign: isAr ? 'right' : 'left' }}>
+          <label>{pick('كلمة المرور', 'Password')}</label>
           <input
             className="login-input"
             type="password"
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete="current-password"
-            placeholder="أدخل الباسورد"
+            placeholder={pick('أدخل كلمة المرور', 'Enter password')}
           />
         </div>
 
         <button type="submit" className="login-btn" disabled={loading}>
           {loading ? (
-            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              <span style={{ width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spinRing 0.8s linear infinite', display: 'inline-block' }} />
-              جاري الدخول...
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <span
+                style={{
+                  width: 16,
+                  height: 16,
+                  border: '2px solid rgba(7,16,4,0.3)',
+                  borderTopColor: '#071004',
+                  borderRadius: '50%',
+                  animation: 'spinRing 0.8s linear infinite',
+                  display: 'inline-block',
+                }}
+              />
+              {pick('جاري الدخول...', 'Signing in...')}
             </span>
-          ) : 'ENTER'}
+          ) : (
+            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <LogIn size={17} strokeWidth={2.3} />
+              <span>{pick('تسجيل الدخول', 'SIGN IN')}</span>
+            </span>
+          )}
         </button>
 
-        {/* Demo Credentials Box for HR / Evaluators */}
+        {/* Demo Credentials */}
         <div
           className="gym-demo-box"
           style={{
@@ -123,8 +148,8 @@ const Login = () => {
             padding: '14px',
             borderRadius: '14px',
             background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(255, 255, 255, 0.09)',
-            textAlign: 'right',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            textAlign: isAr ? 'right' : 'left',
           }}
         >
           <div
@@ -139,12 +164,17 @@ const Login = () => {
               justifyContent: 'space-between',
             }}
           >
-            <span>بيانات الدخول التجريبية (HR / Demo)</span>
-            <span style={{ fontSize: '10.5px', color: '#8c90a4', fontWeight: 500 }}>اضغط للتعبئة</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <KeyRound size={13} style={{ color: '#a3e635' }} />
+              {pick('بيانات الدخول التجريبية', 'Demo Accounts')}
+            </span>
+            <span style={{ fontSize: '10.5px', color: '#8b9bb4', fontWeight: 500 }}>
+              {pick('اضغط للتعبئة', 'Click to fill')}
+            </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {DEMO_ACCOUNTS.map((acc) => (
+            {demoAccounts.map((acc) => (
               <button
                 key={acc.username}
                 type="button"
@@ -152,10 +182,10 @@ const Login = () => {
                 onClick={() => fillDemoAccount(acc.username, acc.password)}
                 style={{
                   width: '100%',
-                  textAlign: 'right',
+                  textAlign: isAr ? 'right' : 'left',
                   padding: '9px 12px',
                   borderRadius: '10px',
-                  background: 'rgba(18, 19, 30, 0.85)',
+                  background: 'rgba(14, 20, 27, 0.85)',
                   border: '1px solid rgba(255, 255, 255, 0.07)',
                   color: '#f3f4f6',
                   display: 'flex',
@@ -174,7 +204,7 @@ const Login = () => {
                       color: '#9ca3af',
                       fontFamily: 'monospace',
                       direction: 'ltr',
-                      textAlign: 'right',
+                      textAlign: isAr ? 'right' : 'left',
                       marginTop: '2px',
                     }}
                   >
@@ -188,7 +218,7 @@ const Login = () => {
                     padding: '3px 8px',
                     borderRadius: '6px',
                     color: acc.accent,
-                    background: 'rgba(255, 255, 255, 0.09)',
+                    background: 'rgba(163, 230, 53, 0.1)',
                     flexShrink: 0,
                   }}
                 >
@@ -199,8 +229,8 @@ const Login = () => {
           </div>
         </div>
 
-        <div style={{ marginTop: '18px', fontSize: '11px', color: '#4a4d66', letterSpacing: '1px' }}>
-          GYM MANAGEMENT SYSTEM v2.4
+        <div style={{ marginTop: '18px', fontSize: '11px', color: '#64748b', letterSpacing: '1px' }}>
+          GYM MANAGEMENT SYSTEM v2.5
         </div>
       </form>
     </div>

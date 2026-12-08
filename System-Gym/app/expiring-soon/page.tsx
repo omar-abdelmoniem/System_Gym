@@ -5,9 +5,9 @@ import api from '../../lib/axios';
 import TopHeader from '../../components/TopHeader';
 import { AnimatedNumber } from '../../components/AnimatedCharts';
 import {
-  MagnifyingGlassIcon,
-  ArrowTopRightOnSquareIcon,
-} from '@heroicons/react/24/outline';
+  Search,
+  ExternalLink,
+} from 'lucide-react';
 
 export default function ExpiringSoonPage() {
   const [search, setSearch] = useState('');
@@ -267,7 +267,7 @@ export default function ExpiringSoonPage() {
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <MagnifyingGlassIcon style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#55586d' }} />
+            <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
           </div>
         </div>
 
@@ -333,7 +333,7 @@ export default function ExpiringSoonPage() {
                           gap: 6,
                         }}
                       >
-                        <ArrowTopRightOnSquareIcon style={{ width: 14, height: 14 }} />
+                        <ExternalLink size={14} />
                         واتساب
                       </button>
                     </td>

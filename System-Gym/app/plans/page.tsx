@@ -3,13 +3,10 @@
 import React, { useState } from 'react';
 import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
+import { useLanguage } from '../../context/LanguageContext';
+import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
-import {
-  PlusIcon,
-  TrashIcon,
-  CheckIcon,
-  ClipboardDocumentListIcon,
-} from '@heroicons/react/24/outline';
+import { Plus, Trash2, Check, Layers } from 'lucide-react';
 
 interface SubscriptionPlan {
   _id: string;
@@ -41,6 +38,7 @@ const formatDurationText = (plan: SubscriptionPlan) => {
 };
 
 const Plans = () => {
+  const { dir, pick } = useLanguage();
   const { data: plansData, mutate: mutatePlans } = useFastQuery('/subscriptions/plans');
   const subscriptionPlans: SubscriptionPlan[] = Array.isArray(plansData) ? plansData : [];
 
@@ -186,13 +184,17 @@ const Plans = () => {
   ];
 
   return (
-    <div className="page" style={{ direction: 'rtl' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28, gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('الخطط', 'Plans')} />
+      <main style={{ padding: '24px 36px 40px' }}>
+      {/* Action Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>خطط مرنة لكل هدف</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-            صمّم باقات الاشتراك والأسعار والمزايا المناسبة لأعضائك.
+          <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>
+            {pick('إدارة خطط الاشتراك والباقات', 'Membership Plans & Pricing')}
+          </h2>
+          <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 4 }}>
+            {pick('تنظيم الباقات الشهرية والأسعار وعدد أيام التجميد.', 'Configure subscription tiers, pricing, and freeze limits.')}
           </p>
         </div>
         <button
@@ -201,7 +203,7 @@ const Plans = () => {
             background: 'var(--btn-primary-bg)',
             border: '1px solid var(--btn-primary-border)',
             color: 'var(--btn-primary-text)',
-            padding: '10px 22px',
+            padding: '10px 20px',
             borderRadius: 10,
             fontWeight: 700,
             fontSize: 13,
@@ -210,8 +212,8 @@ const Plans = () => {
             gap: 6,
           }}
         >
-          <PlusIcon style={{ width: 16, height: 16 }} />
-          إضافة خطة
+          <Plus size={16} strokeWidth={2.2} />
+          {pick('إضافة خطة', 'Add Plan')}
         </button>
       </div>
 
@@ -241,7 +243,7 @@ const Plans = () => {
           color: 'var(--text-muted)',
           marginBottom: 24,
         }}>
-          <ClipboardDocumentListIcon style={{ width: 48, height: 48, margin: '0 auto 12px', opacity: 0.4 }} />
+          <Layers size={44} style={{ margin: '0 auto 12px', opacity: 0.4 }} />
           <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>لا توجد خطط اشتراك بعد</div>
           <div style={{ fontSize: 13 }}>اضغط على "إضافة خطة" لإنشاء أول باقة اشتراك</div>
         </div>
@@ -269,7 +271,7 @@ const Plans = () => {
                 className="card-animate-in"
                 style={{
                   background: cfg.isPopular
-                    ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, #151622 100%)'
+                    ? 'linear-gradient(180deg, rgba(163, 230, 53, 0.06) 0%, var(--bg-card) 100%)'
                     : 'var(--bg-card)',
                   border: `1.5px solid ${cfg.border}`,
                   borderRadius: 16,
@@ -277,7 +279,7 @@ const Plans = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   position: 'relative',
-                  boxShadow: cfg.isPopular ? '0 0 28px rgba(255, 255, 255, 0.09)' : 'none',
+                  boxShadow: cfg.isPopular ? '0 0 28px rgba(163, 230, 53, 0.08)' : 'none',
                   animationDelay: `${idx * 80}ms`,
                 }}
               >
@@ -303,7 +305,7 @@ const Plans = () => {
                       alignItems: 'center',
                     }}
                   >
-                    <TrashIcon style={{ width: 14, height: 14 }} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
 
@@ -329,13 +331,13 @@ const Plans = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 11, marginBottom: 24, flex: 1 }}>
                   {feats.map((feat, fi) => (
                     <div key={fi} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
-                      <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? 'var(--accent-purple)' : '#94a3b8', flexShrink: 0 }} />
+                      <Check size={15} style={{ color: cfg.isPopular ? '#a3e635' : '#94a3b8', flexShrink: 0 }} />
                       <span>{feat}</span>
                     </div>
                   ))}
                   {plan.privateSessionsCount ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
-                      <CheckIcon style={{ width: 15, height: 15, color: cfg.isPopular ? 'var(--accent-purple)' : '#94a3b8', flexShrink: 0 }} />
+                      <Check size={15} style={{ color: cfg.isPopular ? '#a3e635' : '#94a3b8', flexShrink: 0 }} />
                       <span>{plan.privateSessionsCount} جلسة تدريب شخصي</span>
                     </div>
                   ) : null}
@@ -559,6 +561,7 @@ const Plans = () => {
         onConfirm={handleDeletePlan}
         onCancel={() => setPlanToDelete(null)}
       />
+      </main>
     </div>
   );
 };

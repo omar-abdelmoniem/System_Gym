@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import api from '../lib/axios';
 import { invalidateData } from '../lib/swr';
 import { cleanScanCode } from '../lib/qrUtils';
-import { CheckCircleIcon, ExclamationCircleIcon, ArrowRightEndOnRectangleIcon } from '@heroicons/react/24/outline';
+import { CheckCircle2, AlertCircle, LogOut } from 'lucide-react';
 
 // Web Audio API chimes (instant & offline, no files needed)
 const playSound = (type: 'success' | 'warning' | 'error') => {
@@ -231,9 +231,9 @@ export default function GlobalQRScannerListener() {
           color: notification.type === 'success' ? '#4ade80' : notification.type === 'checkout' ? '#60a5fa' : '#f87171',
         }}
       >
-        {notification.type === 'success' && <CheckCircleIcon style={{ width: '26px', height: '26px' }} />}
-        {notification.type === 'checkout' && <ArrowRightEndOnRectangleIcon style={{ width: '26px', height: '26px' }} />}
-        {notification.type === 'error' && <ExclamationCircleIcon style={{ width: '26px', height: '26px' }} />}
+        {notification.type === 'success' && <CheckCircle2 size={26} />}
+        {notification.type === 'checkout' && <LogOut size={26} />}
+        {notification.type === 'error' && <AlertCircle size={26} />}
       </div>
 
       <div style={{ flex: 1 }}>

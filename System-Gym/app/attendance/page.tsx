@@ -7,11 +7,11 @@ import TopHeader from '../../components/TopHeader';
 import CameraQRScanner from '../../components/CameraQRScanner';
 import { AnimatedNumber } from '../../components/AnimatedCharts';
 import {
-  MagnifyingGlassIcon,
-  QrCodeIcon,
-  CameraIcon,
-  ArrowRightStartOnRectangleIcon,
-} from '@heroicons/react/24/outline';
+  Search,
+  QrCode,
+  Camera,
+  LogOut,
+} from 'lucide-react';
 
 export default function AttendancePage() {
   const today = getLocalDateString();
@@ -139,7 +139,7 @@ export default function AttendancePage() {
               gap: 8,
             }}
           >
-            <CameraIcon style={{ width: 17, height: 17 }} />
+            <Camera size={17} />
             فتح كاميرا المسح
           </button>
         </div>
@@ -226,7 +226,7 @@ export default function AttendancePage() {
                     color: 'var(--text-heading)',
                   }}
                 />
-                <MagnifyingGlassIcon style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#55586d' }} />
+                <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
               </div>
 
               <div style={{ overflowX: 'auto' }}>
@@ -263,7 +263,7 @@ export default function AttendancePage() {
                                   gap: 4,
                                 }}
                               >
-                                <ArrowRightStartOnRectangleIcon style={{ width: 13, height: 13 }} />
+                                <LogOut size={13} />
                                 خروج
                               </button>
                             </div>
@@ -315,11 +315,11 @@ export default function AttendancePage() {
                   cursor: 'pointer',
                 }}
               >
-                <div style={{ position: 'absolute', top: 14, right: 14, width: 20, height: 20, borderTop: '2px solid #818cf8', borderRight: '2px solid #818cf8' }} />
-                <div style={{ position: 'absolute', top: 14, left: 14, width: 20, height: 20, borderTop: '2px solid #818cf8', borderLeft: '2px solid #818cf8' }} />
-                <div style={{ position: 'absolute', bottom: 14, right: 14, width: 20, height: 20, borderBottom: '2px solid #818cf8', borderRight: '2px solid #818cf8' }} />
-                <div style={{ position: 'absolute', bottom: 14, left: 14, width: 20, height: 20, borderBottom: '2px solid #818cf8', borderLeft: '2px solid #818cf8' }} />
-                <QrCodeIcon style={{ width: 52, height: 52, color: '#3b3e5b' }} />
+                <div style={{ position: 'absolute', top: 14, right: 14, width: 20, height: 20, borderTop: '2px solid #a3e635', borderRight: '2px solid #a3e635' }} />
+                <div style={{ position: 'absolute', top: 14, left: 14, width: 20, height: 20, borderTop: '2px solid #a3e635', borderLeft: '2px solid #a3e635' }} />
+                <div style={{ position: 'absolute', bottom: 14, right: 14, width: 20, height: 20, borderBottom: '2px solid #a3e635', borderRight: '2px solid #a3e635' }} />
+                <div style={{ position: 'absolute', bottom: 14, left: 14, width: 20, height: 20, borderBottom: '2px solid #a3e635', borderLeft: '2px solid #a3e635' }} />
+                <QrCode size={52} style={{ color: '#475569' }} />
               </div>
 
               <div style={{ marginBottom: 10 }}>

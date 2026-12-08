@@ -16,17 +16,17 @@ import {
   Cell,
 } from 'recharts';
 import {
-  SparklesIcon,
-  PaperAirplaneIcon,
-  ExclamationTriangleIcon,
-  ClockIcon,
-  ArrowPathIcon,
-  TrashIcon,
-  FireIcon,
-  CalendarDaysIcon,
-  ShieldExclamationIcon,
-  MagnifyingGlassIcon,
-} from '@heroicons/react/24/outline';
+  Bot,
+  Send,
+  AlertTriangle,
+  Clock,
+  RefreshCw,
+  Trash2,
+  Flame,
+  CalendarDays,
+  ShieldAlert,
+  Search,
+} from 'lucide-react';
 
 // ── Types ─────────────────────────────────────────────────────
 interface ToolUsageMeta {
@@ -422,7 +422,7 @@ export default function AiAssistantPage() {
                   justifyContent: 'center',
                 }}
               >
-                <SparklesIcon style={{ width: 20, height: 20, color: '#fff' }} />
+                <Bot size={20} style={{ color: '#a3e635' }} />
               </div>
               <div>
                 <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>مساعد التقارير الذكي</h2>
@@ -454,7 +454,7 @@ export default function AiAssistantPage() {
                 border: '1px solid var(--border-color)',
               }}
             >
-              <TrashIcon style={{ width: 15, height: 15 }} />
+              <Trash2 size={15} />
               مسح المحادثة
             </button>
           </div>
@@ -474,7 +474,7 @@ export default function AiAssistantPage() {
                 color: '#fbbf24',
               }}
             >
-              <ShieldExclamationIcon style={{ width: 20, height: 20, flexShrink: 0 }} />
+              <ShieldAlert size={20} style={{ flexShrink: 0 }} />
               <span>محادثة التقارير بالذكاء الاصطناعي مخصصة لحساب الأدمن / المالك فقط.</span>
             </div>
           )}
@@ -600,7 +600,7 @@ export default function AiAssistantPage() {
                     gap: 8,
                   }}
                 >
-                  <ArrowPathIcon style={{ width: 16, height: 16, animation: 'spinRing 1s linear infinite' }} />
+                  <RefreshCw size={16} style={{ animation: 'spinRing 1s linear infinite' }} />
                   جاري قراءة التقارير وتحليل البيانات...
                 </div>
               </div>
@@ -655,7 +655,7 @@ export default function AiAssistantPage() {
                 height: 52,
               }}
             >
-              <PaperAirplaneIcon style={{ width: 18, height: 18, transform: 'rotate(180deg)' }} />
+              <Send size={17} />
               إرسال
             </button>
           </div>
@@ -665,7 +665,7 @@ export default function AiAssistantPage() {
         <section style={CARD_STYLE}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <ClockIcon style={{ width: 22, height: 22, color: '#a3e635' }} />
+              <Clock size={21} style={{ color: '#a3e635' }} />
               <div>
                 <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>تحليل ساعات الذروة وتوقعات الحضور</h2>
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
@@ -825,7 +825,7 @@ export default function AiAssistantPage() {
                 {/* Busiest */}
                 <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(239,68,68,0.2)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#f87171', fontWeight: 700, fontSize: 13.5 }}>
-                    <FireIcon style={{ width: 18, height: 18 }} />
+                    <Flame size={18} />
                     أكثر الفترات ازدحاماً
                   </div>
                   {(peakData?.busiestSlots || []).length === 0 ? (
@@ -845,7 +845,7 @@ export default function AiAssistantPage() {
                 {/* Quietest */}
                 <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(34,197,94,0.2)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#4ade80', fontWeight: 700, fontSize: 13.5 }}>
-                    <ClockIcon style={{ width: 18, height: 18 }} />
+                    <Clock size={18} />
                     أهدأ فترات التشغيل
                   </div>
                   {(peakData?.quietestSlots || []).length === 0 ? (
@@ -865,7 +865,7 @@ export default function AiAssistantPage() {
                 {/* 7-Day Forecast */}
                 <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(163, 230, 53, 0.24)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#a3e635', fontWeight: 700, fontSize: 13.5 }}>
-                    <CalendarDaysIcon style={{ width: 18, height: 18 }} />
+                    <CalendarDays size={18} />
                     توقعات الـ 7 أيام القادمة
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
@@ -889,7 +889,7 @@ export default function AiAssistantPage() {
         <section style={CARD_STYLE}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <ExclamationTriangleIcon style={{ width: 22, height: 22, color: '#f59e0b' }} />
+              <AlertTriangle size={22} style={{ color: '#f59e0b' }} />
               <div>
                 <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>الأعضاء المعرضون لعدم التجديد (Churn Risk)</h2>
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
@@ -900,8 +900,9 @@ export default function AiAssistantPage() {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <div style={{ position: 'relative' }}>
-                <MagnifyingGlassIcon
-                  style={{ width: 15, height: 15, color: 'var(--text-muted)', position: 'absolute', right: 10, top: 10 }}
+                <Search
+                  size={15}
+                  style={{ color: 'var(--text-muted)', position: 'absolute', right: 10, top: 10 }}
                 />
                 <input
                   type="text"
@@ -955,7 +956,7 @@ export default function AiAssistantPage() {
                   alignItems: 'center',
                 }}
               >
-                <ArrowPathIcon style={{ width: 16, height: 16 }} />
+                <RefreshCw size={16} />
               </button>
             </div>
           </div>

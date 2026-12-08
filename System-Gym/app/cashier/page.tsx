@@ -3,16 +3,18 @@ import React, { useState } from 'react';
 import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
 import {
-  ShoppingBagIcon,
-  ShoppingCartIcon,
-  TrashIcon,
-  PencilSquareIcon,
-  PlusIcon,
-  MagnifyingGlassIcon,
-  ReceiptPercentIcon,
-} from '@heroicons/react/24/outline';
+  ShoppingBag,
+  ShoppingCart,
+  Trash2,
+  Pencil,
+  Plus,
+  Search,
+  Receipt,
+} from 'lucide-react';
 
 const BASE_CATEGORIES = ['كل المنتجات', 'ملابس رياضية', 'كرياتين', 'بروتين', 'بروتين بار', 'شيك بروتين', 'شيكر', 'سبلمينت', 'عام'];
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -29,6 +31,7 @@ type PaymentMethod = 'cash' | 'card' | 'wallet';
 
 const Cashier = () => {
   const { cashier } = useAuth();
+  const { dir, pick } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('كل المنتجات');
   const [search, setSearch] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
@@ -200,13 +203,17 @@ const Cashier = () => {
   const todaySalesTotal = todaySales.reduce((s, sale) => s + (sale.total || 0), 0);
 
   return (
-    <div className="page" style={{ direction: 'rtl' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('المتجر والكاشير', 'POS & Store')} />
+      <main style={{ padding: '24px 36px 40px' }}>
+      {/* Action Toolbar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>بيع أسرع. تجربة أفضل.</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-            منتجات الجيم ومبيعات الكاشير في مكان واحد.
+          <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>
+            {pick('نقطة البيع والمخزون', 'Point of Sale & Inventory')}
+          </h2>
+          <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 4 }}>
+            {pick('إدارة منتجات الجيم والفواتير اليومية وحركة المخزن.', 'Manage club products, daily checkout, and stock levels.')}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
@@ -225,8 +232,8 @@ const Cashier = () => {
               gap: 6,
             }}
           >
-            <PlusIcon style={{ width: 15, height: 15 }} />
-            منتج جديد
+            <Plus size={15} strokeWidth={2.2} />
+            {pick('منتج جديد', 'New Product')}
           </button>
           <button
             onClick={() => setShowSalesHistory(true)}
@@ -243,8 +250,8 @@ const Cashier = () => {
               gap: 6,
             }}
           >
-            <ReceiptPercentIcon style={{ width: 15, height: 15 }} />
-            سجل المبيعات ({todaySales.length})
+            <Receipt size={15} />
+            {pick('سجل المبيعات', 'Sales Log')} ({todaySales.length})
           </button>
         </div>
       </div>
@@ -260,7 +267,7 @@ const Cashier = () => {
         <div>
           {/* Search Bar */}
           <div style={{ position: 'relative', marginBottom: 14 }}>
-            <MagnifyingGlassIcon style={{ width: 16, height: 16, position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <Search size={16} style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
               placeholder="بحث باسم المنتج أو مسح الباركود"
               value={search}
@@ -341,7 +348,7 @@ const Cashier = () => {
                         border: '1px solid var(--border-color)',
                       }}
                     >
-                      <PencilSquareIcon style={{ width: 14, height: 14 }} />
+                      <Pencil size={14} />
                     </button>
                     <button
                       onClick={() => setProductToDelete(p)}
@@ -358,7 +365,7 @@ const Cashier = () => {
                         border: '1px solid rgba(239,68,68,0.2)',
                       }}
                     >
-                      <TrashIcon style={{ width: 14, height: 14 }} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
 
@@ -379,7 +386,7 @@ const Cashier = () => {
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                       />
                     ) : (
-                      <ShoppingBagIcon style={{ width: 42, height: 42, color: '#475569' }} />
+                      <ShoppingBag size={40} style={{ color: '#475569' }} />
                     )}
                   </div>
 
@@ -424,7 +431,7 @@ const Cashier = () => {
                 border: '1px dashed var(--border-color)',
                 color: 'var(--text-muted)',
               }}>
-                <ShoppingBagIcon style={{ width: 44, height: 44, margin: '0 auto 10px', opacity: 0.4 }} />
+                <ShoppingBag size={42} style={{ margin: '0 auto 10px', opacity: 0.4 }} />
                 <div>لا توجد منتجات مطابقة حالياً</div>
               </div>
             )}
@@ -517,7 +524,7 @@ const Cashier = () => {
 
             {cart.length === 0 && (
               <div style={{ textAlign: 'center', padding: '24px 10px', color: 'var(--text-muted)', fontSize: 12 }}>
-                <ShoppingCartIcon style={{ width: 32, height: 32, margin: '0 auto 8px', opacity: 0.35 }} />
+                <ShoppingCart size={32} style={{ margin: '0 auto 8px', opacity: 0.35 }} />
                 <div>اضغط "+ إضافة" على أي منتج</div>
               </div>
             )}
@@ -639,7 +646,7 @@ const Cashier = () => {
                   }}>
                     {imagePreview
                       ? <img src={imagePreview} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      : <ShoppingBagIcon style={{ width: 32, height: 32, color: 'var(--text-muted)' }} />
+                      : <ShoppingBag size={30} style={{ color: 'var(--text-muted)' }} />
                     }
                   </div>
                   <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>اضغط لاختيار صورة (اختياري)</span>
@@ -734,7 +741,7 @@ const Cashier = () => {
                           title="إلغاء واسترجاع للمخزون"
                           style={{ padding: 6, borderRadius: 8, background: 'rgba(239,68,68,0.12)', color: '#f87171' }}
                         >
-                          <TrashIcon style={{ width: 15, height: 15 }} />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </div>
@@ -769,6 +776,7 @@ const Cashier = () => {
         onConfirm={handleConfirmDeleteSale}
         onCancel={() => setSaleToDelete(null)}
       />
+      </main>
     </div>
   );
 };

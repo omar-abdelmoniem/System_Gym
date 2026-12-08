@@ -9,7 +9,7 @@ import {
   AnimatedGroupedBarChart,
   AnimatedProgressBar,
 } from '../../components/AnimatedCharts';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { X } from 'lucide-react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   subscription: 'اشتراك جديد',
@@ -362,7 +362,7 @@ export default function PaymentsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>تسجيل دفعة جديدة</h3>
               <button onClick={() => setShowPaymentModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
-                <XMarkIcon style={{ width: 20, height: 20 }} />
+                <X size={20} />
               </button>
             </div>
 
@@ -437,7 +437,7 @@ export default function PaymentsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>جميع المعاملات ({allTransactions.length})</h3>
               <button onClick={() => setShowAllModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
-                <XMarkIcon style={{ width: 20, height: 20 }} />
+                <X size={20} />
               </button>
             </div>
             <div style={{ maxHeight: '65vh', overflowY: 'auto' }}>

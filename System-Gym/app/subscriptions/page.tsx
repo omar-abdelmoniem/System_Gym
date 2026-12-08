@@ -7,12 +7,12 @@ import ConfirmModal from '../../components/ConfirmModal';
 import { AnimatedNumber } from '../../components/AnimatedCharts';
 import { getLocalDateString } from '../../lib/qrUtils';
 import {
-  MagnifyingGlassIcon,
-  XMarkIcon,
-  PauseCircleIcon,
-  PlayCircleIcon,
-  TrashIcon,
-} from '@heroicons/react/24/outline';
+  Search,
+  X,
+  PauseCircle,
+  PlayCircle,
+  Trash2,
+} from 'lucide-react';
 
 export default function SubscriptionsPage() {
   const todayStr = getLocalDateString();
@@ -299,7 +299,7 @@ export default function SubscriptionsPage() {
                 fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <MagnifyingGlassIcon style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#55586d' }} />
+            <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
           </div>
         </div>
 
@@ -367,7 +367,7 @@ export default function SubscriptionsPage() {
                             title={isFrozen ? 'إلغاء التجميد' : 'تجميد الاشتراك'}
                             style={{ background: 'transparent', color: isFrozen ? '#22c55e' : '#f59e0b', padding: 4 }}
                           >
-                            {isFrozen ? <PlayCircleIcon style={{ width: 17, height: 17 }} /> : <PauseCircleIcon style={{ width: 17, height: 17 }} />}
+                            {isFrozen ? <PlayCircle size={17} /> : <PauseCircle size={17} />}
                           </button>
                           <button
                             onClick={() => {
@@ -386,7 +386,7 @@ export default function SubscriptionsPage() {
                             title="حذف الاشتراك"
                             style={{ background: 'transparent', color: '#ef4444', padding: 4 }}
                           >
-                            <TrashIcon style={{ width: 16, height: 16 }} />
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </td>
@@ -447,7 +447,7 @@ export default function SubscriptionsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>اشتراك جديد / تجديد</h3>
               <button onClick={() => setShowSubModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
-                <XMarkIcon style={{ width: 20, height: 20 }} />
+                <X size={20} />
               </button>
             </div>
 

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import BrandLogo from './BrandLogo';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PageLoaderProps {
   message?: string;
@@ -14,10 +15,14 @@ interface PageLoaderProps {
  * or initial authentication checks.
  */
 const PageLoader: React.FC<PageLoaderProps> = ({
-  message = 'جاري تحميل الصفحة...',
-  subMessage = 'يرجى الانتظار لحظات',
+  message,
+  subMessage,
   fullScreen = true,
 }) => {
+  const { dir, pick } = useLanguage();
+  const titleText = message ?? pick('جاري تحميل الصفحة...', 'Loading workspace...');
+  const subtitleText = subMessage ?? pick('يرجى الانتظار لحظات', 'Just a moment');
+
   return (
     <div
       style={{
@@ -32,7 +37,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
         position: 'relative',
         overflow: 'hidden',
         padding: '24px',
-        direction: 'rtl',
+        direction: dir,
       }}
     >
       {/* Subtle Ambient Background Orbs */}
@@ -90,7 +95,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
             letterSpacing: '0.2px',
           }}
         >
-          {message}
+          {titleText}
         </div>
 
         {/* Subtitle + Bouncing Dots */}
@@ -104,7 +109,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
             marginBottom: 20,
           }}
         >
-          <span>{subMessage}</span>
+          <span>{subtitleText}</span>
           <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
             <span className="gym-loader-dot" style={{ animationDelay: '0s' }} />
             <span className="gym-loader-dot" style={{ animationDelay: '0.18s' }} />

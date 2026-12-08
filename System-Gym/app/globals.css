@@ -681,6 +681,77 @@ label {
   animation: gymproSlideUpFade 0.5s ease-out backwards;
 }
 
+@keyframes statEqualizer {
+  0%, 100% {
+    transform: scaleY(0.32);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes statFloatY {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes barLiveWave {
+  0%, 100% {
+    transform: scaleY(0.92);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.stat-eq-bar {
+  transform-origin: bottom center;
+  animation: statEqualizer 1.6s ease-in-out infinite;
+}
+
+.stat-float-y {
+  animation: statFloatY 2.8s ease-in-out infinite;
+}
+
+.chart-bar-live {
+  transform-origin: bottom center;
+  animation: barLiveWave 2.6s ease-in-out infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== English LTR Direction Overrides ===== */
+html[dir='ltr'] body,
+html[dir='ltr'] .app-container {
+  direction: ltr;
+}
+
+html[dir='ltr'] .gympro-sidebar {
+  border-left: none;
+  border-right: 1px solid var(--border-color);
+}
+
+html[dir='ltr'] .gympro-brand-info,
+html[dir='ltr'] .gympro-section-label,
+html[dir='ltr'] .gympro-nav-label,
+html[dir='ltr'] .gympro-branch-card,
+html[dir='ltr'] .gympro-user-info,
+html[dir='ltr'] .login-form-group {
+  text-align: left;
+}
+
+html[dir='ltr'] .chart-progress-fill {
+  transform-origin: left center;
+}
+
 /* ===== Shared Buttons, Badges & Modals ===== */
 .btn-primary {
   background: var(--btn-primary-bg);

@@ -3,16 +3,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import api from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import {
-  XMarkIcon,
-  CheckCircleIcon,
-  PrinterIcon,
-  SparklesIcon,
-  CurrencyDollarIcon,
-  UserIcon,
-  PhoneIcon,
-  BanknotesIcon,
-  BoltIcon,
-} from '@heroicons/react/24/outline';
+  X,
+  CheckCircle2,
+  Printer,
+  Dumbbell,
+  DollarSign,
+  User,
+  Phone,
+  Banknote,
+  Zap,
+} from 'lucide-react';
 
 interface SingleVisitModalProps {
   open: boolean;
@@ -227,9 +227,9 @@ export default function SingleVisitModal({
               }}
             >
               {successData ? (
-                <CheckCircleIcon style={{ width: '22px', height: '22px' }} />
+                <CheckCircle2 size={22} />
               ) : (
-                <BoltIcon style={{ width: '21px', height: '21px' }} />
+                <Zap size={20} />
               )}
             </div>
             <div style={{ textAlign: 'right' }}>
@@ -260,7 +260,7 @@ export default function SingleVisitModal({
               flexShrink: 0,
             }}
           >
-            <XMarkIcon style={{ width: '18px', height: '18px' }} />
+            <X size={18} />
           </button>
         </div>
 
@@ -367,7 +367,7 @@ export default function SingleVisitModal({
               {/* Name Field */}
               <div style={{ marginBottom: '15px' }}>
                 <label style={labelStyle}>
-                  <UserIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
+                  <User size={15} style={{ color: 'var(--accent-purple)', flexShrink: 0 }} />
                   <span>الاسم</span>
                   <span style={{ color: '#ef4444' }}>*</span>
                 </label>
@@ -385,7 +385,7 @@ export default function SingleVisitModal({
               {/* Session / Class Name Field */}
               <div style={{ marginBottom: '15px' }}>
                 <label style={labelStyle}>
-                  <SparklesIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
+                  <Dumbbell size={15} style={{ color: 'var(--accent-purple)', flexShrink: 0 }} />
                   <span>اسم / نوع الحصة</span>
                 </label>
                 <input
@@ -425,7 +425,7 @@ export default function SingleVisitModal({
               {/* Phone Field */}
               <div style={{ marginBottom: '15px' }}>
                 <label style={labelStyle}>
-                  <PhoneIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
+                  <Phone size={15} style={{ color: 'var(--accent-purple)', flexShrink: 0 }} />
                   <span>رقم الموبايل</span>
                   <span style={{ fontSize: '11px', fontWeight: 500, color: '#6b7280' }}>(اختياري)</span>
                 </label>
@@ -442,7 +442,7 @@ export default function SingleVisitModal({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '18px' }}>
                 <div>
                   <label style={labelStyle}>
-                    <CurrencyDollarIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
+                    <DollarSign size={15} style={{ color: 'var(--accent-purple)', flexShrink: 0 }} />
                     <span>المبلغ (ج.م)</span>
                     <span style={{ color: '#ef4444' }}>*</span>
                   </label>
@@ -463,7 +463,7 @@ export default function SingleVisitModal({
 
                 <div>
                   <label style={labelStyle}>
-                    <BanknotesIcon style={{ width: '15px', height: '15px', color: 'var(--accent-purple)', flexShrink: 0 }} />
+                    <Banknote size={15} style={{ color: 'var(--accent-purple)', flexShrink: 0 }} />
                     <span>طريقة الدفع</span>
                   </label>
                   <select
@@ -471,8 +471,8 @@ export default function SingleVisitModal({
                     onChange={(e) => setPaymentMethod(e.target.value as any)}
                     style={{ ...inputStyle, padding: '0 10px', cursor: 'pointer' }}
                   >
-                    <option value="CASH">💵 كاش (Cash)</option>
-                    <option value="CARD">💳 بطاقة (Card)</option>
+                    <option value="CASH">كاش (Cash)</option>
+                    <option value="CARD">بطاقة (Card)</option>
                     <option value="ONLINE">🌐 تحويل / أونلاين</option>
                     <option value="OTHER">أخرى</option>
                   </select>
@@ -502,7 +502,7 @@ export default function SingleVisitModal({
                     gap: '7px',
                   }}
                 >
-                  <BoltIcon style={{ width: '17px', height: '17px' }} />
+                  <Zap size={17} />
                   <span>{loading ? 'جاري التسجيل...' : 'تأكيد الدفع والتسجيل'}</span>
                 </button>
                 <button
@@ -534,7 +534,7 @@ export default function SingleVisitModal({
                   borderBottom: '1px dashed rgba(255, 255, 255, 0.12)',
                 }}
               >
-                <CheckCircleIcon style={{ width: '54px', height: '54px', color: '#22c55e', margin: '0 auto 8px' }} />
+                <CheckCircle2 size={54} style={{ color: '#a3e635', margin: '0 auto 8px' }} />
                 <h4 style={{ margin: 0, fontSize: '17px', color: 'var(--text-heading)', fontWeight: 800 }}>
                   تم تسجيل الحصة الفردية بنجاح!
                 </h4>
@@ -636,7 +636,7 @@ export default function SingleVisitModal({
                     cursor: 'pointer',
                   }}
                 >
-                  <PrinterIcon style={{ width: '18px', height: '18px' }} />
+                  <Printer size={18} />
                   طباعة الإيصال
                 </button>
                 <button

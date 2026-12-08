@@ -3,15 +3,17 @@ import React, { useState, useMemo } from 'react';
 import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
-import { AnimatedNumber } from '../../components/AnimatedCharts';
+import { AnimatedNumber, AnimatedStatEqualizer } from '../../components/AnimatedCharts';
 import {
-  PlusIcon,
-  MagnifyingGlassIcon,
-  ArrowDownTrayIcon,
-  KeyIcon,
-  ShieldCheckIcon,
-} from '@heroicons/react/24/outline';
+  Plus,
+  Search,
+  Download,
+  KeyRound,
+  ShieldCheck,
+} from 'lucide-react';
 
 const isOnlineNow = (lastActiveAt?: string | null, isCurrentUser?: boolean) => {
   if (isCurrentUser) return true;
@@ -37,6 +39,7 @@ const formatLastActivity = (c: any, currentUserId?: string) => {
 
 const CashierUsersPage = () => {
   const { cashier: currentCashier } = useAuth();
+  const { dir, pick } = useLanguage();
   const { data: cashiersData, mutate: mutateCashiers } = useFastQuery('/auth/cashiers', { refreshInterval: 30000 });
   const cashiers: any[] = Array.isArray(cashiersData) ? cashiersData : [];
 
@@ -161,13 +164,17 @@ const CashierUsersPage = () => {
   const endIdx = Math.min(currentPage * itemsPerPage, filtered.length);
 
   return (
-    <div className="page" style={{ direction: 'rtl' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('حسابات الكاشير', 'Staff Accounts')} />
+      <main style={{ padding: '24px 36px 40px' }}>
+      {/* Action Toolbar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>فريقك، بصلاحيات واضحة</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-            أدر حسابات الموظفين ووردياتهم وصلاحيات الوصول بشكل مباشر.
+          <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-heading)', margin: 0 }}>
+            {pick('إدارة حسابات الموظفين والصلاحيات', 'Staff Accounts & Role Permissions')}
+          </h2>
+          <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 4 }}>
+            {pick('أدر حسابات الموظفين ووردياتهم وصلاحيات الوصول بشكل مباشر.', 'Manage staff accounts, assigned shifts, and access controls.')}
           </p>
         </div>
         <button
@@ -176,7 +183,7 @@ const CashierUsersPage = () => {
             background: 'var(--btn-primary-bg)',
             border: '1px solid var(--btn-primary-border)',
             color: 'var(--btn-primary-text)',
-            padding: '10px 22px',
+            padding: '10px 20px',
             borderRadius: 10,
             fontWeight: 700,
             fontSize: 13,
@@ -185,8 +192,8 @@ const CashierUsersPage = () => {
             gap: 6,
           }}
         >
-          <PlusIcon style={{ width: 16, height: 16 }} />
-          إضافة حساب
+          <Plus size={16} strokeWidth={2.2} />
+          {pick('إضافة حساب', 'Add Account')}
         </button>
       </div>
 
@@ -202,10 +209,13 @@ const CashierUsersPage = () => {
           alignItems: 'center',
         }}>
           <div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>إجمالي الحسابات</div>
-            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 600 }}>حسابات إدارية وتشغيلية</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>{pick('إجمالي الحسابات', 'Total Accounts')}</div>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 600 }}>{pick('حسابات إدارية وتشغيلية', 'Admin & front desk accounts')}</div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={totalCount} /></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <AnimatedStatEqualizer color="#a3e635" bars={4} height={22} />
+            <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={totalCount} /></div>
+          </div>
         </div>
 
         <div className="card-animate-in" style={{
@@ -219,10 +229,13 @@ const CashierUsersPage = () => {
           animationDelay: '70ms',
         }}>
           <div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>متصلون الآن</div>
-            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>{activeShiftLabel}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>{pick('متصلون الآن', 'Online Now')}</div>
+            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 600 }}>{activeShiftLabel}</div>
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={activeNow} /></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <AnimatedStatEqualizer color="#4ade80" bars={4} height={22} active={activeNow > 0} />
+            <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={activeNow} /></div>
+          </div>
         </div>
 
         <div className="card-animate-in" style={{
@@ -236,9 +249,9 @@ const CashierUsersPage = () => {
           animationDelay: '140ms',
         }}>
           <div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>ورديات النظام</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>{pick('ورديات النظام', 'Active Shifts')}</div>
             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 600 }}>
-              {Array.from(shiftTypesSet).join(' · ') || 'الإدارة العامة'}
+              {Array.from(shiftTypesSet).join(' · ') || pick('الإدارة العامة', 'Administration')}
             </div>
           </div>
           <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={uniqueShifts} /></div>
@@ -296,7 +309,7 @@ const CashierUsersPage = () => {
         </div>
 
         <div style={{ position: 'relative' }}>
-          <MagnifyingGlassIcon style={{ width: 14, height: 14, position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+          <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
             placeholder="بحث بالاسم أو اسم المستخدم"
             value={search}
@@ -342,7 +355,7 @@ const CashierUsersPage = () => {
               gap: 6,
             }}
           >
-            <ArrowDownTrayIcon style={{ width: 14, height: 14 }} />
+            <Download size={14} />
             تصدير Excel
           </button>
         </div>
@@ -521,7 +534,7 @@ const CashierUsersPage = () => {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 420 }}>
             <div className="modal-header">
               <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ShieldCheckIcon style={{ width: 20, height: 20, color: 'var(--btn-primary-bg)' }} />
+                <ShieldCheck size={19} style={{ color: 'var(--btn-primary-bg)' }} />
                 إدارة حساب: {manageCashier.name}
               </h3>
               <button className="modal-close" onClick={() => setManageCashier(null)}>✕</button>
@@ -541,7 +554,7 @@ const CashierUsersPage = () => {
                     onClick={() => { setConfirmAction('resetPassword'); setConfirmOpen(true); }}
                     style={{ padding: '9px 14px', borderRadius: 8, background: 'var(--btn-primary-bg)', border: '1px solid var(--btn-primary-border)', color: 'var(--btn-primary-text)', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
                   >
-                    <KeyIcon style={{ width: 14, height: 14 }} />
+                    <KeyRound size={14} />
                     حفظ
                   </button>
                 </div>
@@ -599,6 +612,7 @@ const CashierUsersPage = () => {
         onConfirm={executeConfirmedAction}
         onCancel={() => setConfirmOpen(false)}
       />
+      </main>
     </div>
   );
 };

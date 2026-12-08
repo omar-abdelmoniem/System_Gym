@@ -13,6 +13,7 @@ import CoachSalary from './models/CoachSalary';
 import Product from './models/Product';
 import Sale from './models/Sale';
 import Attendance from './models/Attendance';
+import SingleVisit from './models/SingleVisit';
 import { getBusinessDateString, toCairoUtc } from './utils/businessDay';
 
 /**
@@ -99,12 +100,47 @@ async function seedDemoData() {
   const annualPlan = plansMap['الباقة السنوية'];
   console.log('✅ Demo plans ensured');
 
-  // Avoid duplicating demo members/data if already seeded
+  const isRefresh = process.argv.includes('--refresh');
+
+  // Avoid duplicating demo members/data unless --refresh is passed
   const alreadySeededCount = await Member.countDocuments({ notes: 'DEMO_DATA' });
-  if (alreadySeededCount > 0) {
+  if (alreadySeededCount > 0 && !isRefresh) {
     console.log(`ℹ️ Demo data already exists (${alreadySeededCount} demo members). Skipping duplicate insert.`);
     await mongoose.disconnect();
     return;
+  }
+
+  if (alreadySeededCount > 0 && isRefresh) {
+    const oldDemoMembers = await Member.find({ notes: 'DEMO_DATA' }).select('_id');
+    const oldMemberIds = oldDemoMembers.map((m) => m._id);
+    const oldDemoExpenses = await Expense.find({ notes: 'DEMO_DATA' }).select('transactionId');
+    const oldDemoSalaries = await CoachSalary.find({ notes: 'DEMO_DATA' }).select('_id');
+    const oldDemoSales = await Sale.find({ notes: 'DEMO_DATA' }).select('_id');
+    const oldDemoVisits = await SingleVisit.find({ notes: 'DEMO_DATA' }).select('transactionId');
+
+    const txIdsToDelete = [
+      ...oldDemoExpenses.map((e: any) => e.transactionId).filter(Boolean),
+      ...oldDemoVisits.map((v: any) => v.transactionId).filter(Boolean),
+    ];
+
+    await Attendance.deleteMany({ member: { $in: oldMemberIds } });
+    await Payment.deleteMany({ $or: [{ notes: 'DEMO_DATA' }, { member: { $in: oldMemberIds } }] });
+    await Subscription.deleteMany({ $or: [{ notes: 'DEMO_DATA' }, { member: { $in: oldMemberIds } }] });
+    await Transaction.deleteMany({
+      $or: [
+        { _id: { $in: txIdsToDelete } },
+        { memberId: { $in: oldMemberIds } },
+        { coachSalaryId: { $in: oldDemoSalaries.map((s) => s._id) } },
+        { saleId: { $in: oldDemoSales.map((s) => s._id) } },
+        { description: /تجريبي/ },
+      ],
+    });
+    await Expense.deleteMany({ notes: 'DEMO_DATA' });
+    await CoachSalary.deleteMany({ notes: 'DEMO_DATA' });
+    await Sale.deleteMany({ notes: 'DEMO_DATA' });
+    await SingleVisit.deleteMany({ notes: 'DEMO_DATA' });
+    await Member.deleteMany({ notes: 'DEMO_DATA' });
+    console.log('♻️ Cleared previous DEMO_DATA records for fresh seeding...');
   }
 
   const now = new Date();
@@ -212,18 +248,26 @@ async function seedDemoData() {
   }
 
   // Add extra realistic renewal transactions spread across previous & current months for smooth charts
-  const extraTxSpecs = [
+  const extraTxSpecs: { y: number; m: number; d: number; amt: number; method: string; cat: string; idx: number }[] = [
     { y: prevYear, m: prevMonth, d: 3, amt: 850, method: 'CASH', cat: 'renewal', idx: 0 },
     { y: prevYear, m: prevMonth, d: 8, amt: 1200, method: 'CARD', cat: 'renewal', idx: 1 },
     { y: prevYear, m: prevMonth, d: 14, amt: 1700, method: 'CASH', cat: 'subscription', idx: 2 },
     { y: prevYear, m: prevMonth, d: 20, amt: 950, method: 'ONLINE', cat: 'renewal', idx: 3 },
     { y: prevYear, m: prevMonth, d: 26, amt: 1500, method: 'CASH', cat: 'subscription', idx: 4 },
-    { y: currYear, m: currMonth, d: 2, amt: 1700, method: 'CASH', cat: 'renewal', idx: 5 },
-    { y: currYear, m: currMonth, d: 6, amt: 1300, method: 'CARD', cat: 'subscription', idx: 6 },
-    { y: currYear, m: currMonth, d: 11, amt: 2100, method: 'ONLINE', cat: 'renewal', idx: 7 },
-    { y: currYear, m: currMonth, d: 17, amt: 1650, method: 'CASH', cat: 'subscription', idx: 8 },
-    { y: currYear, m: currMonth, d: Math.min(24, currDay), amt: 1950, method: 'CARD', cat: 'renewal', idx: 9 },
   ];
+
+  const currMonthDailyAmts = [900, 1450, 1150, 1850, 1300, 2100, 1650, 2400, 1750, 1950];
+  for (let d = 1; d <= currDay; d++) {
+    extraTxSpecs.push({
+      y: currYear,
+      m: currMonth,
+      d,
+      amt: currMonthDailyAmts[(d - 1) % currMonthDailyAmts.length],
+      method: d % 3 === 0 ? 'CARD' : d % 2 === 0 ? 'ONLINE' : 'CASH',
+      cat: d % 2 === 0 ? 'renewal' : 'subscription',
+      idx: d,
+    });
+  }
 
   for (const t of extraTxSpecs) {
     const dt = makeCairoDate(t.y, t.m, t.d, 16, 30);
@@ -288,14 +332,17 @@ async function seedDemoData() {
   const currMonthStr = `${currYear}-${String(currMonth + 1).padStart(2, '0')}`;
 
   for (const cs of coachSpecs) {
-    const coach = await Coach.create({
-      name: cs.name,
-      salary: cs.salary,
-      specialty: cs.specialty,
-      schedule: cs.schedule,
-      phone: cs.phone,
-      active: true,
-    });
+    let coach = await Coach.findOne({ name: cs.name, active: true });
+    if (!coach) {
+      coach = await Coach.create({
+        name: cs.name,
+        salary: cs.salary,
+        specialty: cs.specialty,
+        schedule: cs.schedule,
+        phone: cs.phone,
+        active: true,
+      });
+    }
 
     if (cs.paid > 0) {
       const rem = Math.max(0, cs.salary - cs.paid);
@@ -339,11 +386,14 @@ async function seedDemoData() {
 
   const createdProducts: any[] = [];
   for (const ps of productSpecs) {
-    const prod = await Product.create({ ...ps, active: true });
+    let prod = await Product.findOne({ name: ps.name, active: true });
+    if (!prod) {
+      prod = await Product.create({ ...ps, active: true });
+    }
     createdProducts.push(prod);
   }
 
-  const saleDays = [3, 7, 12, 16, 21, currDay];
+  const saleDays = Array.from(new Set([1, 3, Math.max(1, currDay - 2), Math.max(1, currDay - 1), currDay]));
   for (let i = 0; i < saleDays.length; i++) {
     const p1 = createdProducts[i % createdProducts.length];
     const p2 = createdProducts[(i + 2) % createdProducts.length];
@@ -407,6 +457,40 @@ async function seedDemoData() {
     }
   }
   console.log('✅ Demo attendance records seeded');
+
+  // 9. Demo Single Visits (today)
+  const singleVisitSpecs = [
+    { name: 'زائر تجريبي - طارق نبيل', sessionName: 'حديد ولياقة', amount: 80, shiftType: 'BOYS' as const, method: 'CASH' as const },
+    { name: 'زائر تجريبي - سيف الدين', sessionName: 'كارديو', amount: 100, shiftType: 'BOYS' as const, method: 'CARD' as const },
+    { name: 'زائرة تجريبية - هبة عادل', sessionName: 'كلاسات', amount: 90, shiftType: 'GIRLS' as const, method: 'CASH' as const },
+  ];
+  for (let i = 0; i < singleVisitSpecs.length; i++) {
+    const sv = singleVisitSpecs[i];
+    const visitedAt = new Date(now.getTime() - (i + 1) * 45 * 60 * 1000);
+    const tx = await Transaction.create({
+      type: 'income',
+      category: 'single_visit',
+      amount: sv.amount,
+      date: visitedAt,
+      shiftType: sv.shiftType,
+      paymentMethod: sv.method,
+      description: `حصة فردية (${sv.sessionName}) - ${sv.name}`,
+      createdBy: adminUser._id,
+    });
+    await SingleVisit.create({
+      name: sv.name,
+      sessionName: sv.sessionName,
+      phone: `0100000020${i + 1}`,
+      amount: sv.amount,
+      paymentMethod: sv.method,
+      shiftType: sv.shiftType,
+      createdBy: adminUser._id,
+      visitedAt,
+      notes: 'DEMO_DATA',
+      transactionId: tx._id,
+    });
+  }
+  console.log('✅ Demo single visits seeded');
 
   console.log('🎉 All demo data successfully added without real customer phone numbers!');
   await mongoose.disconnect();

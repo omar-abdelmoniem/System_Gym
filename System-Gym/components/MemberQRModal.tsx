@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import api from '../lib/axios';
-import { XMarkIcon, PrinterIcon, ArrowPathIcon, NoSymbolIcon, CheckCircleIcon, ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
+import { X, Printer, RefreshCw, Ban, CheckCircle2, MessageCircle } from 'lucide-react';
 
 interface MemberQRModalProps {
   member: {
@@ -145,7 +145,7 @@ const MemberQRModal: React.FC<MemberQRModalProps> = ({ member, onClose }) => {
     <div className="qr-modal-overlay" onClick={onClose}>
       <div className="qr-modal-card" onClick={(e) => e.stopPropagation()}>
         <button className="qr-modal-close" onClick={onClose}>
-          <XMarkIcon style={{ width: 20, height: 20 }} />
+          <X size={20} />
         </button>
 
         <div id="qr-print-area">
@@ -198,7 +198,7 @@ const MemberQRModal: React.FC<MemberQRModalProps> = ({ member, onClose }) => {
                   marginTop: '4px',
                 }}
               >
-                <ChatBubbleLeftRightIcon style={{ width: 17, height: 17 }} />
+                <MessageCircle size={17} />
                 ابعت يدوي من واتساب ويب
               </a>
             )}
@@ -224,17 +224,17 @@ const MemberQRModal: React.FC<MemberQRModalProps> = ({ member, onClose }) => {
                 gap: '5px'
               }}
             >
-              <ChatBubbleLeftRightIcon style={{ width: 18, height: 18 }} />
+              <MessageCircle size={18} />
               {sendingWa ? 'جاري الإرسال...' : 'إرسال بالواتساب'}
             </button>
             <button className="btn-small" onClick={handlePrint} disabled={!isQrActive || !qrCodeData}>
-              <PrinterIcon style={{ width: 18, height: 18, marginRight: 6 }} /> طباعة
+              <Printer size={16} /> طباعة
             </button>
             <button className="btn-small" onClick={handleRegenerate} disabled={loading}>
-              <ArrowPathIcon style={{ width: 18, height: 18, marginRight: 6 }} /> تجديد
+              <RefreshCw size={16} /> تجديد
             </button>
             <button className="btn-small btn-danger" onClick={handleToggle} disabled={loading}>
-              {isQrActive ? <NoSymbolIcon style={{ width: 18, height: 18, marginRight: 6 }} /> : <CheckCircleIcon style={{ width: 18, height: 18, marginRight: 6 }} />}
+              {isQrActive ? <Ban size={16} /> : <CheckCircle2 size={16} />}
               {isQrActive ? 'تعطيل' : 'تفعيل'}
             </button>
           </div>
