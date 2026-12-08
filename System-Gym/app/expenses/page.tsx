@@ -469,7 +469,7 @@ export default function ExpensesPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px' }}
+                  style={{ background: 'var(--secondary)', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px' }}
                 >
                   إلغاء
                 </button>

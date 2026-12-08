@@ -135,18 +135,18 @@ const Plans = () => {
     if (isPopular) {
       return {
         label: 'الأكثر اشتراكاً',
-        bg: 'rgba(255, 255, 255, 0.09)',
-        color: 'var(--accent-purple)',
-        border: 'rgba(99, 102, 241, 0.7)',
+        bg: 'rgba(163, 230, 53, 0.14)',
+        color: '#a3e635',
+        border: 'rgba(163, 230, 53, 0.5)',
         isPopular: true,
       };
     }
     if (idx === 0) {
       return {
         label: 'بداية قوية',
-        bg: 'rgba(0, 212, 255, 0.08)',
-        color: '#00d4ff',
-        border: 'rgba(255, 255, 255, 0.07)',
+        bg: 'rgba(74, 222, 128, 0.1)',
+        color: '#4ade80',
+        border: 'rgba(255, 255, 255, 0.08)',
         isPopular: false,
       };
     }
@@ -348,11 +348,11 @@ const Plans = () => {
                     width: '100%',
                     padding: '11px 0',
                     borderRadius: 10,
-                    background: cfg.isPopular ? 'var(--btn-primary-bg)' : '#202330',
-                    color: 'var(--btn-primary-text)',
+                    background: cfg.isPopular ? 'var(--btn-primary-bg)' : 'var(--bg-input)',
+                    border: cfg.isPopular ? '1px solid var(--btn-primary-border)' : '1px solid var(--border-color)',
+                    color: cfg.isPopular ? 'var(--btn-primary-text)' : 'var(--text-main)',
                     fontSize: 13,
                     fontWeight: 700,
-                    boxShadow: cfg.isPopular ? '0 4px 16px rgba(255, 255, 255, 0.24)' : 'none',
                   }}
                 >
                   تعديل الخطة

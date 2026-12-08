@@ -31,30 +31,30 @@ const BrandLogo: React.FC<BrandLogoProps> = ({ size = 40, className }) => {
     >
       <defs>
         <linearGradient id={bgId} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#18181b" />
-          <stop offset="50%" stopColor="#0f0f12" />
-          <stop offset="100%" stopColor="#050507" />
+          <stop offset="0%" stopColor="#141e26" />
+          <stop offset="50%" stopColor="#0c1218" />
+          <stop offset="100%" stopColor="#070b0f" />
         </linearGradient>
 
         <linearGradient id={borderId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="50%" stopColor="#a1a1aa" />
-          <stop offset="100%" stopColor="#52525b" />
+          <stop offset="0%" stopColor="#bef264" />
+          <stop offset="50%" stopColor="#a3e635" />
+          <stop offset="100%" stopColor="#4d7c0f" />
         </linearGradient>
 
         <linearGradient id={barId} x1="12" y1="20" x2="52" y2="44" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#d4d4d8" />
+          <stop offset="100%" stopColor="#d9f99d" />
         </linearGradient>
 
         <linearGradient id={accentId} x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#a1a1aa" />
+          <stop offset="0%" stopColor="#bef264" />
+          <stop offset="100%" stopColor="#84cc16" />
         </linearGradient>
 
         <radialGradient id={glowId} cx="50%" cy="35%" r="55%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0%" stopColor="#a3e635" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#a3e635" stopOpacity="0" />
         </radialGradient>
       </defs>
 

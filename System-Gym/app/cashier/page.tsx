@@ -398,8 +398,8 @@ const Cashier = () => {
                       onClick={() => addToCart(p)}
                       disabled={isOutOfStock}
                       style={{
-                        background: '#202330',
-                        color: '#fff',
+                        background: 'var(--secondary)',
+                        color: 'var(--text-main)',
                         padding: '8px 18px',
                         borderRadius: 8,
                         fontSize: 12,
@@ -500,7 +500,7 @@ const Cashier = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
-                    background: '#202330',
+                    background: 'var(--secondary)',
                     borderRadius: 8,
                     padding: '4px 10px',
                   }}>
@@ -599,11 +599,10 @@ const Cashier = () => {
                 width: '100%',
                 padding: '12px 16px',
                 borderRadius: 10,
-                background: cart.length > 0 ? 'var(--btn-primary-bg)' : '#202330',
+                background: cart.length > 0 ? 'var(--btn-primary-bg)' : 'var(--secondary)',
                 color: cart.length > 0 ? 'var(--btn-primary-text)' : 'var(--text-muted)',
                 fontSize: 13,
                 fontWeight: 800,
-                boxShadow: cart.length > 0 ? '0 4px 16px rgba(255, 255, 255, 0.24)' : 'none',
               }}
             >
               تأكيد الدفع · {total.toLocaleString()} ج.م

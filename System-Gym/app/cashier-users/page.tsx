@@ -203,7 +203,7 @@ const CashierUsersPage = () => {
         }}>
           <div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 14 }}>إجمالي الحسابات</div>
-            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 600 }}>حسابات إدارية وتشغيلية</div>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 600 }}>حسابات إدارية وتشغيلية</div>
           </div>
           <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}><AnimatedNumber value={totalCount} /></div>
         </div>

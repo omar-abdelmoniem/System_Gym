@@ -165,7 +165,7 @@ const CustomBarTooltip = ({ active, payload }: any) => {
     <div
       style={{
         background: 'var(--bg-card-hover)',
-        border: '1px solid rgba(99, 102, 241, 0.4)',
+        border: '1px solid rgba(163, 230, 53, 0.35)',
         borderRadius: 10,
         padding: '10px 14px',
         direction: 'rtl',
@@ -396,9 +396,9 @@ export default function AiAssistantPage() {
             )}
           </div>
 
-          <div style={{ ...CARD_STYLE, borderRight: '3px solid #00d4ff' }}>
+          <div style={{ ...CARD_STYLE, borderRight: '3px solid #4ade80' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>توقعات حضور الغد</div>
-            <div style={{ fontSize: 28, fontWeight: 800, color: '#00d4ff' }}>
+            <div style={{ fontSize: 28, fontWeight: 800, color: '#4ade80' }}>
               {peakLoading ? '...' : tomorrowForecast?.predictedVisits ?? 0}
               <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', marginRight: 6 }}>
                 زيارة ({tomorrowForecast?.dayName || ''})
@@ -590,7 +590,7 @@ export default function AiAssistantPage() {
                 <div
                   style={{
                     background: 'var(--bg-input)',
-                    border: '1px solid rgba(99, 102, 241, 0.3)',
+                    border: '1px solid rgba(163, 230, 53, 0.3)',
                     borderRadius: 12,
                     padding: '10px 16px',
                     fontSize: 13,
@@ -665,7 +665,7 @@ export default function AiAssistantPage() {
         <section style={CARD_STYLE}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <ClockIcon style={{ width: 22, height: 22, color: '#00d4ff' }} />
+              <ClockIcon style={{ width: 22, height: 22, color: '#a3e635' }} />
               <div>
                 <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>تحليل ساعات الذروة وتوقعات الحضور</h2>
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
@@ -752,7 +752,7 @@ export default function AiAssistantPage() {
                         {(peakData?.hourlySummary || []).map((entry) => {
                           const ratio = entry.totalVisits / maxHourlyVisits;
                           const color =
-                            ratio >= 0.75 ? '#ef4444' : ratio >= 0.45 ? 'var(--accent-purple)' : '#00d4ff';
+                            ratio >= 0.75 ? '#ef4444' : ratio >= 0.45 ? '#a3e635' : '#4ade80';
                           return <Cell key={`cell-${entry.hour}`} fill={color} />;
                         })}
                       </Bar>
@@ -782,14 +782,14 @@ export default function AiAssistantPage() {
                             const intensity = count / heatmapGrid.maxCount;
                             const bg =
                               count === 0
-                                ? '#11121c'
+                                ? '#0f161d'
                                 : intensity >= 0.75
                                 ? 'rgba(239, 68, 68, 0.75)'
                                 : intensity >= 0.5
-                                ? 'rgba(99, 102, 241, 0.75)'
+                                ? 'rgba(163, 230, 53, 0.72)'
                                 : intensity >= 0.25
-                                ? 'rgba(99, 102, 241, 0.4)'
-                                : 'rgba(0, 212, 255, 0.22)';
+                                ? 'rgba(163, 230, 53, 0.38)'
+                                : 'rgba(74, 222, 128, 0.2)';
                             return (
                               <td
                                 key={`${dayName}-${h.hour}`}
@@ -863,8 +863,8 @@ export default function AiAssistantPage() {
                 </div>
 
                 {/* 7-Day Forecast */}
-                <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(0,212,255,0.2)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#00d4ff', fontWeight: 700, fontSize: 13.5 }}>
+                <div style={{ background: 'var(--bg-subtle)', borderRadius: 12, padding: 16, border: '1px solid rgba(163, 230, 53, 0.24)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: '#a3e635', fontWeight: 700, fontSize: 13.5 }}>
                     <CalendarDaysIcon style={{ width: 18, height: 18 }} />
                     توقعات الـ 7 أيام القادمة
                   </div>

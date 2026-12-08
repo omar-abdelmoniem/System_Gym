@@ -227,7 +227,7 @@ export default function SubscriptionsPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الاشتراكات النشطة</div>
             <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
-            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>
               {activePct}% من إجمالي الاشتراكات ({displaySubs.length})
             </div>
           </div>
@@ -235,13 +235,13 @@ export default function SubscriptionsPage() {
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>اشتراكات هذا الشهر</div>
             <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={renewalsThisMonth} /></div>
-            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>اشتراكاً جديداً ومجدداً</div>
+            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>اشتراكاً جديداً ومجدداً</div>
           </div>
 
           <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إيراد باقات الشهر</div>
             <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={totalValue} /></div>
-            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>ج.م · خلال الشهر الحالي</div>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>ج.م · خلال الشهر الحالي</div>
           </div>
         </div>
 
@@ -514,7 +514,7 @@ export default function SubscriptionsPage() {
                 <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 8, padding: '12px', fontWeight: 700, fontSize: 13 }}>
                   {isSubmitting ? 'جاري التأكيد...' : 'إتمام وتفعيل الاشتراك'}
                 </button>
-                <button type="button" onClick={() => setShowSubModal(false)} style={{ background: '#202330', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
+                <button type="button" onClick={() => setShowSubModal(false)} style={{ background: 'var(--secondary)', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
                   إلغاء
                 </button>
               </div>

@@ -166,7 +166,7 @@ export default function AttendancePage() {
             <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={activeNowCount} />
             </div>
-            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>
               نشطون حالياً بدون تسجيل خروج
             </div>
           </div>
@@ -176,7 +176,7 @@ export default function AttendancePage() {
             <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
               <AnimatedNumber value={avgDuration} />
             </div>
-            <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 700, marginTop: 12 }}>
+            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>
               {avgDuration > 0 ? 'دقيقة لكل زيارة مكتملة' : 'يُحسب بعد تسجيل الخروج'}
             </div>
           </div>
@@ -378,7 +378,7 @@ export default function AttendancePage() {
                   <button
                     onClick={handleManualCheckIn}
                     disabled={!selectedMemberId}
-                    style={{ background: '#202330', color: '#fff', padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700 }}
+                    style={{ background: 'var(--secondary)', color: 'var(--text-main)', border: '1px solid var(--border-color)', padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700 }}
                   >
                     دخول
                   </button>

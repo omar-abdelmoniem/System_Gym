@@ -1,31 +1,31 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg-dark: #000000;
-  --bg-card: #0a0a0a;
-  --bg-card-hover: #141414;
-  --bg-sidebar: #050505;
-  --bg-input: #111111;
-  --bg-subtle: #0d0d0d;
+  --bg-dark: #070b0f;
+  --bg-card: #0e141b;
+  --bg-card-hover: #141d26;
+  --bg-sidebar: #090e13;
+  --bg-input: #131b24;
+  --bg-subtle: #111821;
   
-  --primary: #d4d4d8;
-  --primary-hover: #ffffff;
-  --secondary: #171717;
-  --btn-primary-bg: #f4f4f5;
-  --btn-primary-hover: #ffffff;
-  --btn-primary-border: #f4f4f5;
-  --btn-primary-text: #09090b;
+  --primary: #a3e635;
+  --primary-hover: #bef264;
+  --secondary: #16202a;
+  --btn-primary-bg: #a3e635;
+  --btn-primary-hover: #bef264;
+  --btn-primary-border: #a3e635;
+  --btn-primary-text: #071004;
   
-  --accent-purple: #e4e4e7;
-  --accent-cyan: #a1a1aa;
+  --accent-purple: #a3e635;
+  --accent-cyan: #4ade80;
   
-  --text-heading: #ffffff;
-  --text-main: #f3f4f6;
-  --text-secondary: #d1d5db;
-  --text-muted: #8c90a4;
+  --text-heading: #f8fafc;
+  --text-main: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb4;
   
-  --border-color: rgba(255, 255, 255, 0.07);
-  --border-light: rgba(255, 255, 255, 0.04);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(163, 230, 53, 0.14);
   
   --success: #22c55e;
   --danger: #ef4444;
@@ -54,7 +54,7 @@ html, body {
 /* Custom Scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: var(--bg-dark); }
-::-webkit-scrollbar-thumb { background: #232536; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
 /* Typography */
@@ -120,7 +120,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 14px rgba(163, 230, 53, 0.28);
 }
 
 .gympro-brand-info {
@@ -174,18 +174,18 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .gympro-nav-item:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(163, 230, 53, 0.06);
   color: #fff;
 }
 
 .gympro-nav-item.active {
-  background: #1a1a1e;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(163, 230, 53, 0.14);
+  color: #f8fafc;
+  border: 1px solid rgba(163, 230, 53, 0.34);
 }
 
 .gympro-nav-item.active .gympro-nav-icon {
-  color: #ffffff;
+  color: #a3e635;
 }
 
 .gympro-nav-icon {
@@ -284,14 +284,14 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #27272a 0%, #111113 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, rgba(163, 230, 53, 0.22) 0%, #111920 100%);
+  border: 1px solid rgba(163, 230, 53, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
   font-size: 14px;
-  color: #fff;
+  color: #d9f99d;
   position: relative;
   flex-shrink: 0;
 }
@@ -330,7 +330,7 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.16);
 }
 
 label {
@@ -692,7 +692,7 @@ label {
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--btn-primary-hover);
-  border-color: rgba(255, 255, 255, 0.36);
+  border-color: var(--primary-hover);
   transform: translateY(-1px);
 }
 .btn-secondary {
@@ -702,13 +702,13 @@ label {
   border-radius: 10px;
 }
 .btn-secondary:hover:not(:disabled) {
-  background: #2b2f40;
+  background: #1f2d3b;
 }
 .btn-small {
   padding: 6px 12px;
   font-size: 12px;
   border-radius: 8px;
-  background: #202330;
+  background: #131b24;
   color: #e2e8f0;
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: inline-flex;
@@ -716,7 +716,8 @@ label {
   gap: 5px;
 }
 .btn-small:hover:not(:disabled) {
-  background: #2b2f42;
+  background: #1a2531;
+  border-color: rgba(163, 230, 53, 0.35);
   color: #fff;
 }
 .btn-danger {
@@ -790,8 +791,8 @@ label {
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 @keyframes avatarGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
-  50%       { box-shadow: 0 0 0 12px rgba(99, 102, 241, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.45); }
+  50%       { box-shadow: 0 0 0 12px rgba(163, 230, 53, 0); }
 }
 
 .qr-modal-overlay {
@@ -896,8 +897,8 @@ label {
   100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
-  50%       { box-shadow: 0 0 38px 10px rgba(99, 102, 241, 0.18); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.4); }
+  50%       { box-shadow: 0 0 38px 10px rgba(163, 230, 53, 0.16); }
 }
 @keyframes shimmer {
   0%   { background-position: -200% center; }
@@ -912,8 +913,8 @@ label {
   to   { opacity: 1; transform: scale(1); }
 }
 @keyframes inputFocusGlow {
-  from { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
-  to   { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15); }
+  from { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.4); }
+  to   { box-shadow: 0 0 0 4px rgba(163, 230, 53, 0.15); }
 }
 
 .login-page {
@@ -921,7 +922,7 @@ label {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at top right, #121212 0%, #000000 55%, #050505 100%);
+  background: radial-gradient(circle at top right, rgba(163, 230, 53, 0.16) 0%, #070b0f 48%, #04070a 100%);
   position: relative;
   overflow: hidden;
   padding: 20px;
@@ -935,7 +936,7 @@ label {
 .login-orb-1 {
   width: 450px;
   height: 450px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(163, 230, 53, 0.16) 0%, rgba(163, 230, 53, 0) 70%);
   top: -120px;
   right: -120px;
   animation: orbFloat 7s ease-in-out infinite;
@@ -943,14 +944,14 @@ label {
 .login-orb-2 {
   width: 380px;
   height: 380px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(74, 222, 128, 0.1) 0%, rgba(74, 222, 128, 0) 70%);
   bottom: -100px;
   left: -100px;
   animation: orbFloat 9s ease-in-out infinite reverse;
 }
 .login-card {
-  background: linear-gradient(145deg, rgba(14, 14, 14, 0.96) 0%, rgba(8, 8, 8, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, rgba(14, 20, 27, 0.96) 0%, rgba(9, 14, 19, 0.98) 100%);
+  border: 1px solid rgba(163, 230, 53, 0.2);
   padding: 44px 40px;
   border-radius: 28px;
   width: 430px;
@@ -959,7 +960,7 @@ label {
   position: relative;
   z-index: 1;
   backdrop-filter: blur(25px);
-  box-shadow: 0 35px 100px rgba(0, 0, 0, 0.85), 0 0 60px rgba(99, 102, 241, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 35px 100px rgba(0, 0, 0, 0.85), 0 0 60px rgba(163, 230, 53, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   animation: fadeInScale 0.6s ease forwards;
 }
 .login-logo-wrap {
@@ -975,22 +976,22 @@ label {
   position: absolute;
   inset: -10px;
   border-radius: 30px;
-  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border: 2px dashed rgba(163, 230, 53, 0.4);
   animation: spinRing 14s linear infinite;
 }
 .login-logo-ring-2 {
   position: absolute;
   inset: -18px;
   border-radius: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(163, 230, 53, 0.16);
   animation: spinRing 20s linear infinite reverse;
 }
 .login-logo-icon {
   width: 102px;
   height: 102px;
   border-radius: 26px;
-  background: #050505;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #0a1016;
+  border: 1px solid rgba(163, 230, 53, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1003,7 +1004,7 @@ label {
   font-size: 22px;
   font-weight: 900;
   letter-spacing: 1px;
-  background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 50%, #ffffff 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #bef264 50%, #a3e635 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1048,7 +1049,7 @@ label {
   margin-bottom: 0;
 }
 .login-input:focus {
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(163, 230, 53, 0.55);
   background: rgba(255, 255, 255, 0.06);
   animation: inputFocusGlow 0.3s ease forwards;
 }
@@ -1118,7 +1119,7 @@ label {
   position: absolute;
   inset: -6px;
   border-radius: 28px;
-  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border: 2px dashed rgba(163, 230, 53, 0.4);
   animation: spinRing 10s linear infinite;
 }
 
@@ -1126,8 +1127,8 @@ label {
   position: absolute;
   inset: -13px;
   border-radius: 34px;
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  border-top-color: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(163, 230, 53, 0.16);
+  border-top-color: #a3e635;
   animation: spinRing 3.2s linear infinite reverse;
 }
 
@@ -1147,7 +1148,7 @@ label {
   width: 45%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #52525b, #ffffff, #a1a1aa);
+  background: linear-gradient(90deg, #65a30d, #bef264, #a3e635);
   animation: gymLoaderSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
@@ -1155,7 +1156,7 @@ label {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #e4e4e7;
+  background: #a3e635;
   display: inline-block;
   animation: gymLoaderBounce 1.2s ease-in-out infinite;
 }
@@ -1179,7 +1180,7 @@ label {
   height: 100%;
   width: 40%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #52525b, #ffffff, #a1a1aa);
+  background: linear-gradient(90deg, #65a30d, #bef264, #a3e635);
   animation: gymTopProgress 1.2s ease-in-out infinite;
 }
 

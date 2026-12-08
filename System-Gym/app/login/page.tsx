@@ -18,7 +18,7 @@ const DEMO_ACCOUNTS = [
     username: 'demo_cashier_boys',
     password: 'demo1234',
     badge: 'CASHIER',
-    accent: '#00d4ff',
+    accent: '#4ade80',
   },
 ];
 

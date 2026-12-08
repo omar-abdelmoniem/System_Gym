@@ -216,7 +216,7 @@ export const CumulativeRevenueChart = ({
             <span>{currentLabel}:</span>
             <span>{activePoint.currentCumulative.toLocaleString()} ج.م</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: '#00d4ff', fontWeight: 700, marginTop: 2 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: '#94a3b8', fontWeight: 700, marginTop: 2 }}>
             <span>{prevLabel}:</span>
             <span>{activePoint.prevCumulative.toLocaleString()} ج.م</span>
           </div>
@@ -235,8 +235,8 @@ export const CumulativeRevenueChart = ({
         >
           <defs>
             <linearGradient id="gymproAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#e4e4e7" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#e4e4e7" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#a3e635" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#a3e635" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -258,25 +258,25 @@ export const CumulativeRevenueChart = ({
             <path d={currAreaPath} fill="url(#gymproAreaGrad)" className="chart-area-fade" />
           )}
 
-          {/* Previous Month Dashed Cyan Line */}
+          {/* Previous Month Dashed Slate Line */}
           {prevPath && (
             <path
               d={prevPath}
               fill="none"
-              stroke="#00d4ff"
+              stroke="#64748b"
               strokeWidth="2"
               strokeDasharray="5 5"
-              opacity="0.85"
+              opacity="0.8"
               className="chart-area-fade"
             />
           )}
 
-          {/* Current Month Solid Animated Purple Line */}
+          {/* Current Month Solid Animated Lime Line */}
           {currPath && (
             <path
               d={currPath}
               fill="none"
-              stroke="#e4e4e7"
+              stroke="#a3e635"
               strokeWidth="3"
               strokeLinecap="round"
               className="chart-line-draw"
@@ -291,12 +291,12 @@ export const CumulativeRevenueChart = ({
                 y1={padTop}
                 x2={activeCurrCoord.x}
                 y2={H - padBottom}
-                stroke="rgba(255,255,255,0.18)"
+                stroke="rgba(163, 230, 53, 0.28)"
                 strokeWidth="1"
                 strokeDasharray="3 3"
               />
-              <circle cx={activePrevCoord.x} cy={activePrevCoord.y} r="4" fill="#00d4ff" stroke="#0c0d14" strokeWidth="2" />
-              <circle cx={activeCurrCoord.x} cy={activeCurrCoord.y} r="5.5" fill="#e4e4e7" stroke="#000000" strokeWidth="2" />
+              <circle cx={activePrevCoord.x} cy={activePrevCoord.y} r="4" fill="#64748b" stroke="var(--bg-card)" strokeWidth="2" />
+              <circle cx={activeCurrCoord.x} cy={activeCurrCoord.y} r="5.5" fill="#a3e635" stroke="var(--bg-card)" strokeWidth="2" />
             </>
           )}
 
@@ -305,15 +305,15 @@ export const CumulativeRevenueChart = ({
             cx={lastCoord.x}
             cy={lastCoord.y}
             r="9"
-            fill="rgba(255, 255, 255, 0.24)"
+            fill="rgba(163, 230, 53, 0.28)"
             className="chart-pulse-ring"
           />
           <circle
             cx={lastCoord.x}
             cy={lastCoord.y}
             r="4.5"
-            fill="#e4e4e7"
-            stroke="#000000"
+            fill="#a3e635"
+            stroke="var(--bg-card)"
             strokeWidth="2"
           />
         </svg>
@@ -412,14 +412,14 @@ export const AnimatedBarChart = ({
                 height: `${hPct}%`,
                 borderRadius: '6px 6px 2px 2px',
                 background: isPeak
-                  ? 'linear-gradient(180deg, #00d4ff 0%, #0ea5e9 100%)'
+                  ? 'linear-gradient(180deg, #bef264 0%, #84cc16 100%)'
                   : isHovered
-                  ? 'var(--text-heading)'
-                  : 'var(--accent-purple)',
+                  ? '#d9f99d'
+                  : 'linear-gradient(180deg, rgba(163, 230, 53, 0.72) 0%, rgba(101, 163, 13, 0.42) 100%)',
                 boxShadow: isPeak
-                  ? '0 0 16px rgba(0, 212, 255, 0.35)'
+                  ? '0 0 16px rgba(163, 230, 53, 0.35)'
                   : isHovered
-                  ? '0 0 12px rgba(99, 102, 241, 0.4)'
+                  ? '0 0 12px rgba(163, 230, 53, 0.4)'
                   : 'none',
                 opacity: item.visits === 0 ? 0.28 : 1,
                 animationDelay: `${idx * 70}ms`,
@@ -448,7 +448,7 @@ export const AnimatedProgressBar = ({
   delayMs?: number;
   animKey?: string | number;
 }) => (
-  <div style={{ height: 6, borderRadius: 6, background: '#202330', overflow: 'hidden' }}>
+  <div style={{ height: 6, borderRadius: 6, background: '#16202a', overflow: 'hidden' }}>
     <div
       key={animKey}
       className="chart-progress-fill"
@@ -584,8 +584,8 @@ export const AnimatedGroupedBarChart = ({
                     }}
                   >
                     <div style={{ color: 'var(--text-heading)', fontWeight: 800, marginBottom: 2 }}>{item.label}</div>
-                    <div style={{ color: 'var(--accent-purple)', fontWeight: 700 }}>إيراد: {item.income.toLocaleString()} ج.م</div>
-                    <div style={{ color: '#00d4ff', fontWeight: 700 }}>مصروف: {item.expense.toLocaleString()} ج.م</div>
+                    <div style={{ color: '#a3e635', fontWeight: 700 }}>إيراد: {item.income.toLocaleString()} ج.م</div>
+                    <div style={{ color: '#94a3b8', fontWeight: 700 }}>مصروف: {item.expense.toLocaleString()} ج.م</div>
                   </div>
                 )}
 
@@ -594,11 +594,11 @@ export const AnimatedGroupedBarChart = ({
                   style={{
                     width: 18,
                     height: `${incPct}%`,
-                    background: 'var(--accent-purple)',
+                    background: 'linear-gradient(180deg, #bef264 0%, #84cc16 100%)',
                     borderRadius: '4px 4px 1px 1px',
                     opacity: item.income > 0 ? 1 : 0.25,
                     animationDelay: `${idx * 75}ms`,
-                    boxShadow: isHovered ? '0 0 12px rgba(99,102,241,0.5)' : 'none',
+                    boxShadow: isHovered ? '0 0 12px rgba(163, 230, 53, 0.45)' : 'none',
                   }}
                 />
                 <div
@@ -606,11 +606,11 @@ export const AnimatedGroupedBarChart = ({
                   style={{
                     width: 16,
                     height: `${expPct}%`,
-                    background: '#00d4ff',
+                    background: '#475569',
                     borderRadius: '4px 4px 1px 1px',
                     opacity: item.expense > 0 ? 1 : 0.25,
                     animationDelay: `${idx * 75 + 40}ms`,
-                    boxShadow: isHovered ? '0 0 12px rgba(0,212,255,0.5)' : 'none',
+                    boxShadow: isHovered ? '0 0 12px rgba(148, 163, 184, 0.4)' : 'none',
                   }}
                 />
               </div>

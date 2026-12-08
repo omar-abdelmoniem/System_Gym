@@ -258,12 +258,12 @@ const ReportsPage = () => {
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>الإيرادات</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--btn-primary-text)' }}>
+                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   {loading ? '...' : <AnimatedNumber value={totalRevenue} />}
                 </div>
                 <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
               </div>
-              <div style={{ fontSize: 11, color: revenueGrowthPct >= 0 ? '#22c55e' : '#f87171', fontWeight: 600 }}>
+              <div style={{ fontSize: 11, color: revenueGrowthPct >= 0 ? '#a3e635' : '#f87171', fontWeight: 600 }}>
                 {revenueGrowthPct >= 0 ? '↑' : '↓'} {Math.abs(revenueGrowthPct)}% عن {prevMonthName}
               </div>
             </div>
@@ -271,12 +271,12 @@ const ReportsPage = () => {
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '70ms' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>معدل التجديد</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--btn-primary-text)' }}>
+                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   <AnimatedNumber value={renewalRate} />%
                 </div>
                 <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
               </div>
-              <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>
+              <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 600 }}>
                 {report?.subscriptions?.count || 0} اشتراكاً مسجلاً هذا الشهر
               </div>
             </div>
@@ -284,12 +284,12 @@ const ReportsPage = () => {
             <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: '18px 20px', animationDelay: '140ms' }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>متوسط الزيارة اليومي</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--btn-primary-text)' }}>
+                <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   <AnimatedNumber value={avgDailyVisits} />
                 </div>
                 <div style={{ width: 4, height: 32, borderRadius: 4, background: 'var(--btn-primary-bg)' }} />
               </div>
-              <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 600 }}>
+              <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 600 }}>
                 إجمالي زيارات الشهر: {totalVisits.toLocaleString()}
               </div>
             </div>
@@ -300,9 +300,9 @@ const ReportsPage = () => {
                 <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--text-heading)' }}>
                   <AnimatedNumber value={avgMemberRevenue} decimals={2} />
                 </div>
-                <div style={{ width: 4, height: 32, borderRadius: 4, background: '#00d4ff' }} />
+                <div style={{ width: 4, height: 32, borderRadius: 4, background: '#4ade80' }} />
               </div>
-              <div style={{ fontSize: 11, color: '#00d4ff', fontWeight: 600 }}>
+              <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 600 }}>
                 ج.م · لكل اشتراك نشط ({activeSubsCount})
               </div>
             </div>
@@ -324,8 +324,8 @@ const ReportsPage = () => {
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--accent-purple)', display: 'inline-block' }} />
                       {currMonthName} {year}
                     </span>
-                    <span style={{ color: '#00d4ff', display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <span style={{ width: 12, height: 2, borderBottom: '2px dashed #00d4ff', display: 'inline-block' }} />
+                    <span style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <span style={{ width: 12, height: 2, borderBottom: '2px dashed #64748b', display: 'inline-block' }} />
                       {prevMonthName} {prevYearNum}
                     </span>
                   </div>
@@ -346,7 +346,7 @@ const ReportsPage = () => {
               <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>ما الذي تقوله الأرقام؟</div>
 
               <div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#00d4ff', marginBottom: 4 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#a3e635', marginBottom: 4 }}>
                   {revenueGrowthPct >= 0 ? 'نمو مستمر' : 'تراجع نسبي'}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
@@ -355,7 +355,7 @@ const ReportsPage = () => {
               </div>
 
               <div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#00d4ff', marginBottom: 4 }}>أفضل أوقات الحضور</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#4ade80', marginBottom: 4 }}>أفضل أوقات الحضور</div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
                   {peakHourRange}.
                 </div>
@@ -381,7 +381,7 @@ const ReportsPage = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 {planPerformance.map((plan: any, idx: number) => {
                   const pct = plan.revenue > 0 ? Math.max(8, Math.round((plan.revenue / maxPlanAmt) * 100)) : 4;
-                  const barColor = idx % 2 === 0 ? 'var(--btn-primary-bg)' : '#00d4ff';
+                  const barColor = idx % 2 === 0 ? 'var(--btn-primary-bg)' : '#4ade80';
                   return (
                     <div key={plan.name + idx}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
@@ -427,7 +427,7 @@ const ReportsPage = () => {
                   { label: 'إجمالي إيراد اليوم', val: dailyReport.financial?.totalIncome || 0, suffix: 'ج.م', color: '#22c55e' },
                   { label: 'المصروفات', val: dailyReport.financial?.totalExpense || 0, suffix: 'ج.م', color: '#ef4444' },
                   { label: 'صافي اليوم', val: dailyReport.financial?.netProfit || 0, suffix: 'ج.م', color: 'var(--btn-primary-bg)' },
-                  { label: 'مبيعات المتجر', val: dailyReport.sales?.revenue || 0, suffix: `(${dailyReport.sales?.count || 0})`, color: '#00d4ff' },
+                  { label: 'مبيعات المتجر', val: dailyReport.sales?.revenue || 0, suffix: `(${dailyReport.sales?.count || 0})`, color: '#4ade80' },
                   { label: 'حضور اليوم', val: dailyReport.attendance?.totalVisits || 0, suffix: 'زيارة', color: '#f59e0b' },
                 ].map((c, idx) => (
                   <div key={idx} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: 18 }}>

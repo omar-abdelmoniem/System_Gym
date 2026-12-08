@@ -183,7 +183,7 @@ export default function SingleVisitModal({
           maxWidth: '470px',
           maxHeight: '92vh',
           overflowY: 'auto',
-          boxShadow: '0 32px 80px rgba(0, 0, 0, 0.78), 0 0 40px rgba(99, 102, 241, 0.1)',
+          boxShadow: '0 32px 80px rgba(0, 0, 0, 0.78), 0 0 40px rgba(163, 230, 53, 0.08)',
           position: 'relative',
           animation: 'modalSlideIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
         }}
@@ -192,7 +192,7 @@ export default function SingleVisitModal({
         <div
           style={{
             height: '3px',
-            background: 'linear-gradient(90deg, #27272a 0%, #ffffff 50%, #27272a 100%)',
+            background: 'linear-gradient(90deg, #111920 0%, #a3e635 50%, #111920 100%)',
           }}
         />
 
@@ -652,7 +652,6 @@ export default function SingleVisitModal({
                     fontWeight: 800,
                     fontSize: '14px',
                     cursor: 'pointer',
-                    boxShadow: '0 4px 16px rgba(99, 102, 241, 0.3)',
                   }}
                 >
                   تم الانتهاء
