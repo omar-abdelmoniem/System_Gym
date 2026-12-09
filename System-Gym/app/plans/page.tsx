@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatCurrencyLabel, translateApiText } from '../../lib/i18n';
 import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
 import { Plus, Trash2, Check, Layers } from 'lucide-react';
@@ -24,21 +25,22 @@ interface SubscriptionPlan {
   popular?: boolean;
 }
 
-const formatDurationText = (plan: SubscriptionPlan) => {
+const formatDurationText = (plan: SubscriptionPlan, isAr = true) => {
   if (plan.subscriptionType === 'sessions' && plan.sessionsLimit) {
-    return `${plan.sessionsLimit} حصة`;
+    return `${plan.sessionsLimit} ${isAr ? 'حصة' : 'sessions'}`;
   }
   const days = plan.durationInDays || (plan.durationMonths ? plan.durationMonths * 30 : 30);
-  if (days >= 360) return '12 شهراً';
+  if (days >= 360) return isAr ? '12 شهراً' : '12 Months';
   if (days % 30 === 0) {
     const months = days / 30;
-    return months === 1 ? 'شهر واحد' : `${months} أشهر`;
+    return months === 1 ? (isAr ? 'شهر واحد' : '1 Month') : `${months} ${isAr ? 'أشهر' : 'Months'}`;
   }
-  return `${days} ${days > 10 ? 'يوماً' : 'أيام'}`;
+  return `${days} ${isAr ? (days > 10 ? 'يوماً' : 'أيام') : 'days'}`;
 };
 
 const Plans = () => {
-  const { dir, pick } = useLanguage();
+  const { lang, dir, isAr, pick } = useLanguage();
+  const currency = formatCurrencyLabel(lang);
   const { data: plansData, mutate: mutatePlans } = useFastQuery('/subscriptions/plans');
   const subscriptionPlans: SubscriptionPlan[] = Array.isArray(plansData) ? plansData : [];
 
@@ -132,7 +134,7 @@ const Plans = () => {
     const isPopular = hasCustomPopular ? Boolean(plan.popular) : idx === 1;
     if (isPopular) {
       return {
-        label: 'الأكثر اشتراكاً',
+        label: pick('الأكثر اشتراكاً', 'Most Popular'),
         bg: 'rgba(163, 230, 53, 0.14)',
         color: '#a3e635',
         border: 'rgba(163, 230, 53, 0.5)',
@@ -141,7 +143,7 @@ const Plans = () => {
     }
     if (idx === 0) {
       return {
-        label: 'بداية قوية',
+        label: pick('بداية قوية', 'Starter'),
         bg: 'rgba(74, 222, 128, 0.1)',
         color: '#4ade80',
         border: 'rgba(255, 255, 255, 0.08)',
@@ -149,7 +151,7 @@ const Plans = () => {
       };
     }
     return {
-      label: 'أفضل قيمة',
+      label: pick('أفضل قيمة', 'Best Value'),
       bg: 'rgba(34, 197, 94, 0.1)',
       color: '#22c55e',
       border: 'rgba(255, 255, 255, 0.07)',
@@ -159,27 +161,32 @@ const Plans = () => {
 
   const comparisonFeatures = [
     {
-      key: 'مدة الاشتراك',
-      getValue: (p: SubscriptionPlan) => formatDurationText(p),
+      key: pick('مدة الاشتراك', 'Duration'),
+      getValue: (p: SubscriptionPlan) => formatDurationText(p, isAr),
     },
     {
-      key: 'جلسات التدريب الخاص',
-      getValue: (p: SubscriptionPlan) => (p.privateSessionsCount ? `${p.privateSessionsCount} جلسة` : '—'),
+      key: pick('جلسات التدريب الخاص', 'PT Sessions'),
+      getValue: (p: SubscriptionPlan) => (p.privateSessionsCount ? `${p.privateSessionsCount} ${pick('جلسة', 'sessions')}` : '—'),
     },
     {
-      key: 'أيام التجميد',
+      key: pick('أيام التجميد', 'Freeze Days'),
       getValue: (p: SubscriptionPlan) => {
         const f = p.freezeDays ?? 3;
-        return f > 0 ? `${f} ${f > 10 ? 'يوماً' : 'أيام'}` : 'غير متاح';
+        return f > 0 ? `${f} ${isAr ? (f > 10 ? 'يوماً' : 'أيام') : 'days'}` : pick('غير متاح', 'N/A');
       },
     },
     {
-      key: 'الشفت المتاح',
-      getValue: (p: SubscriptionPlan) => (p.shiftType === 'GIRLS' ? 'بنات فقط' : p.shiftType === 'BOYS' ? 'شباب فقط' : 'جميع الشفتات'),
+      key: pick('الشفت المتاح', 'Allowed Shift'),
+      getValue: (p: SubscriptionPlan) =>
+        p.shiftType === 'GIRLS'
+          ? pick('بنات فقط', 'GIRLS Only')
+          : p.shiftType === 'BOYS'
+          ? pick('شباب فقط', 'BOYS Only')
+          : pick('جميع الشفتات', 'All Shifts'),
     },
     {
-      key: 'الحالة',
-      getValue: () => 'متاحة للتسجيل',
+      key: pick('الحالة', 'Status'),
+      getValue: () => pick('متاحة للتسجيل', 'Available'),
     },
   ];
 
@@ -311,16 +318,16 @@ const Plans = () => {
 
                 {/* Plan Title */}
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 14 }}>
-                  {plan.name}
+                  {translateApiText(plan.name, lang)}
                 </div>
 
                 {/* Price */}
                 <div style={{ marginBottom: 18 }}>
-                  <div style={{ fontSize: 36, fontWeight: 900, color: 'var(--text-heading)', lineHeight: 1.1 }}>
+                  <div className="tabular-nums" style={{ fontSize: 36, fontWeight: 900, color: 'var(--text-heading)', lineHeight: 1.1 }}>
                     {plan.price.toLocaleString()}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-                    ج.م / {formatDurationText(plan)}
+                    {currency} / {formatDurationText(plan, isAr)}
                   </div>
                 </div>
 
@@ -329,7 +336,15 @@ const Plans = () => {
 
                 {/* Features */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 11, marginBottom: 24, flex: 1 }}>
-                  {feats.map((feat, fi) => (
+                  {(plan.features && plan.features.length > 0 && isAr
+                    ? plan.features
+                    : [
+                        pick('دخول مفتوح لصالة الجيم', 'Full gym floor access'),
+                        isAr ? (plan.description || `صلاحية لمدة ${formatDurationText(plan, true)}`) : `Valid for ${formatDurationText(plan, false)}`,
+                        pick('متابعة الحضور عبر QR', 'QR attendance tracking'),
+                        pick(`تجميد حتى ${plan.freezeDays ?? 3} ${(plan.freezeDays ?? 3) > 10 ? 'يوماً' : 'أيام'}`, `Up to ${plan.freezeDays ?? 3} freeze days`),
+                      ]
+                  ).map((feat, fi) => (
                     <div key={fi} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
                       <Check size={15} style={{ color: cfg.isPopular ? '#a3e635' : '#94a3b8', flexShrink: 0 }} />
                       <span>{feat}</span>
@@ -338,7 +353,7 @@ const Plans = () => {
                   {plan.privateSessionsCount ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
                       <Check size={15} style={{ color: cfg.isPopular ? '#a3e635' : '#94a3b8', flexShrink: 0 }} />
-                      <span>{plan.privateSessionsCount} جلسة تدريب شخصي</span>
+                      <span>{plan.privateSessionsCount} {pick('جلسة تدريب شخصي', 'PT sessions')}</span>
                     </div>
                   ) : null}
                 </div>
@@ -357,7 +372,7 @@ const Plans = () => {
                     fontWeight: 700,
                   }}
                 >
-                  تعديل الخطة
+                  {pick('تعديل الخطة', 'Edit Plan')}
                 </button>
               </div>
             );
@@ -374,17 +389,17 @@ const Plans = () => {
           border: '1px solid var(--border-color)',
         }}>
           <div style={{ marginBottom: 18 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>مقارنة المزايا والسياسات</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('مقارنة المزايا والسياسات', 'Plan Comparison')}</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-              الأسعار تشمل رسوم الاشتراك · العملة: الجنيه المصري
+              {pick('الأسعار تشمل رسوم الاشتراك · العملة: الجنيه المصري', `All prices include full membership access · Currency: ${currency}`)}
             </div>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: isAr ? 'right' : 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '12px 14px', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>الميزة</th>
+                  <th style={{ padding: '12px 14px', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>{pick('الميزة', 'Feature')}</th>
                   {subscriptionPlans.map((p, idx) => {
                     const cfg = getBadgeConfig(idx, p);
                     return (
@@ -398,7 +413,7 @@ const Plans = () => {
                           textAlign: 'center',
                         }}
                       >
-                        {p.name}
+                        {translateApiText(p.name, lang)}
                       </th>
                     );
                   })}

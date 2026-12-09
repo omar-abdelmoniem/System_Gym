@@ -2,9 +2,11 @@
 import React, { useState, useMemo } from 'react';
 import api from '../../lib/axios';
 import { useFastQuery, invalidateData } from '../../lib/swr';
+import { useLanguage } from '../../context/LanguageContext';
+import { translateApiText, formatCurrencyLabel } from '../../lib/i18n';
 import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
-import { AnimatedNumber } from '../../components/AnimatedCharts';
+import { AnimatedNumber, AnimatedStatEqualizer } from '../../components/AnimatedCharts';
 import { getLocalDateString } from '../../lib/qrUtils';
 import {
   Search,
@@ -15,6 +17,9 @@ import {
 } from 'lucide-react';
 
 export default function SubscriptionsPage() {
+  const { lang, dir, isAr, pick } = useLanguage();
+  const currency = formatCurrencyLabel(lang);
+  const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-US';
   const todayStr = getLocalDateString();
 
   const [search, setSearch] = useState('');
@@ -60,18 +65,18 @@ export default function SubscriptionsPage() {
       return {
         _id: s._id,
         memberId: s.member?._id || s.member || '',
-        memberName: s.member?.name || 'عضو غير معروف',
+        memberName: s.member?.name || pick('عضو غير معروف', 'Unknown Member'),
         planId: s.plan?._id || s.plan || '',
-        planName: s.plan?.name || 'باقة غير محددة',
-        startDate: s.startDate ? new Date(s.startDate).toLocaleDateString('ar-EG') : '—',
-        endDate: s.endDate ? new Date(s.endDate).toLocaleDateString('ar-EG') : '—',
+        planName: translateApiText(s.plan?.name || 'باقة غير محددة', lang),
+        startDate: s.startDate ? new Date(s.startDate).toLocaleDateString(dateLocale) : '—',
+        endDate: s.endDate ? new Date(s.endDate).toLocaleDateString(dateLocale) : '—',
         status,
         price: s.pricePaid ?? 0,
         createdAt: s.createdAt,
         raw: s,
       };
     });
-  }, [rawSubs]);
+  }, [rawSubs, lang, dateLocale, pick]);
 
   const activeCount = displaySubs.filter(s => s.status === 'active').length;
   const frozenCount = displaySubs.filter(s => s.status === 'frozen').length;
@@ -189,15 +194,17 @@ export default function SubscriptionsPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
-      <TopHeader title="الاشتراكات" />
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('الاشتراكات', 'Subscriptions')} />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>التجديد بضغطة زر</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)' }}>
+              {pick('إدارة الاشتراكات والتجديد', 'Subscriptions & Renewals')}
+            </div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-              تتبع كل اشتراك، فعّل، جدّد، أو جمّد الباقات في ثوانٍ.
+              {pick('تتبع كل اشتراك، فعّل، جدّد، أو جمّد الباقات في ثوانٍ.', 'Track memberships, renew plans, and manage freeze statuses.')}
             </div>
           </div>
 
@@ -213,7 +220,7 @@ export default function SubscriptionsPage() {
               fontSize: 13,
             }}
           >
-            + اشتراك جديد
+            {pick('+ اشتراك جديد', '+ New Subscription')}
           </button>
         </div>
 
@@ -224,24 +231,33 @@ export default function SubscriptionsPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الاشتراكات النشطة</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('الاشتراكات النشطة', 'Active Subscriptions')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
+              <AnimatedStatEqualizer color="#a3e635" bars={5} height={24} />
+            </div>
             <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>
-              {activePct}% من إجمالي الاشتراكات ({displaySubs.length})
+              {activePct}% {pick(`من إجمالي الاشتراكات (${displaySubs.length})`, `of total subscriptions (${displaySubs.length})`)}
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>اشتراكات هذا الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={renewalsThisMonth} /></div>
-            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>اشتراكاً جديداً ومجدداً</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('اشتراكات هذا الشهر', 'This Month')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={renewalsThisMonth} /></div>
+              <AnimatedStatEqualizer color="#4ade80" bars={5} height={24} />
+            </div>
+            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>{pick('اشتراكاً جديداً ومجدداً', 'new & renewed plans')}</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إيراد باقات الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={totalValue} /></div>
-            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>ج.م · خلال الشهر الحالي</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('إيراد باقات الشهر', 'Monthly Plan Revenue')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={totalValue} /></div>
+              <AnimatedStatEqualizer color="#a3e635" bars={5} height={24} />
+            </div>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>{currency} · {pick('خلال الشهر الحالي', 'current month')}</div>
           </div>
         </div>
 
@@ -260,10 +276,10 @@ export default function SubscriptionsPage() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             {[
-              { key: 'all', label: `كل الاشتراكات (${displaySubs.length})` },
-              { key: 'active', label: `ساري (${activeCount})` },
-              { key: 'frozen', label: `مجمد (${frozenCount})` },
-              { key: 'expired', label: `منتهي (${expiredCount})` },
+              { key: 'all', label: `${pick('كل الاشتراكات', 'All')} (${displaySubs.length})` },
+              { key: 'active', label: `${pick('ساري', 'Active')} (${activeCount})` },
+              { key: 'frozen', label: `${pick('مجمد', 'Frozen')} (${frozenCount})` },
+              { key: 'expired', label: `${pick('منتهي', 'Expired')} (${expiredCount})` },
             ].map(tab => (
               <button
                 key={tab.key}
@@ -285,7 +301,7 @@ export default function SubscriptionsPage() {
           <div style={{ position: 'relative', width: 260 }}>
             <input
               type="text"
-              placeholder="بحث بالاسم أو الخطة"
+              placeholder={pick('بحث بالاسم أو الخطة', 'Search member or plan...')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
@@ -293,13 +309,12 @@ export default function SubscriptionsPage() {
                 background: 'var(--bg-input)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 8,
-                padding: '8px 36px 8px 12px',
+                padding: isAr ? '8px 36px 8px 12px' : '8px 12px 8px 36px',
                 fontSize: 12,
                 color: 'var(--text-heading)',
-                fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+            <Search size={15} style={{ position: 'absolute', [isAr ? 'right' : 'left']: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
           </div>
         </div>
 
@@ -312,23 +327,23 @@ export default function SubscriptionsPage() {
           marginBottom: 20,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>السجلات الأخيرة</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{pick('السجلات الأخيرة', 'Recent Subscriptions')}</div>
             <button onClick={handleExportCSV} style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
-              تصدير Excel ↓
+              {pick('تصدير Excel ↓', 'Export CSV ↓')}
             </button>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: isAr ? 'right' : 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الخطة</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>البداية</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الانتهاء</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المبلغ</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'center' }}>الحالة</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'left' }}>الإجراءات</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('العضو', 'Member')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الخطة', 'Plan')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('البداية', 'Start')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الانتهاء', 'End')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('المبلغ', 'Amount')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'center' }}>{pick('الحالة', 'Status')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: isAr ? 'left' : 'right' }}>{pick('الإجراءات', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -344,27 +359,27 @@ export default function SubscriptionsPage() {
                       <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{sub.planName}</td>
                       <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{sub.startDate}</td>
                       <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{sub.endDate}</td>
-                      <td style={{ padding: '16px 14px', fontSize: 12, color: '#22c55e', fontWeight: 700 }}>{(sub.price || 0).toLocaleString()} ج.م</td>
+                      <td className="tabular-nums" style={{ padding: '16px 14px', fontSize: 12, color: '#a3e635', fontWeight: 700 }}>{(sub.price || 0).toLocaleString()} {currency}</td>
                       <td style={{ padding: '16px 14px', textAlign: 'center' }}>
                         {isFrozen ? (
-                          <span style={{ background: '#3b2e18', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>مجمد</span>
+                          <span style={{ background: '#3b2e18', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>{pick('مجمد', 'Frozen')}</span>
                         ) : isExpired ? (
-                          <span style={{ background: '#3d1a24', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>منتهي</span>
+                          <span style={{ background: '#3d1a24', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>{pick('منتهي', 'Expired')}</span>
                         ) : (
-                          <span style={{ background: '#143323', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>نشط</span>
+                          <span style={{ background: 'rgba(163, 230, 53, 0.12)', color: '#a3e635', border: '1px solid rgba(163, 230, 53, 0.28)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>{pick('نشط', 'Active')}</span>
                         )}
                       </td>
-                      <td style={{ padding: '16px 14px', textAlign: 'left' }}>
+                      <td style={{ padding: '16px 14px', textAlign: isAr ? 'left' : 'right' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
                           <button
                             onClick={() => handleOpenNewSub(sub.memberId, sub.planId)}
-                            style={{ background: 'transparent', color: 'var(--accent-purple)', fontSize: 12, fontWeight: 600 }}
+                            style={{ background: 'transparent', color: '#a3e635', fontSize: 12, fontWeight: 600 }}
                           >
-                            تجديد الاشتراك
+                            {pick('تجديد الاشتراك', 'Renew')}
                           </button>
                           <button
                             onClick={() => handleToggleFreeze(sub)}
-                            title={isFrozen ? 'إلغاء التجميد' : 'تجميد الاشتراك'}
+                            title={isFrozen ? pick('إلغاء التجميد', 'Unfreeze') : pick('تجميد الاشتراك', 'Freeze')}
                             style={{ background: 'transparent', color: isFrozen ? '#22c55e' : '#f59e0b', padding: 4 }}
                           >
                             {isFrozen ? <PlayCircle size={17} /> : <PauseCircle size={17} />}
@@ -373,8 +388,8 @@ export default function SubscriptionsPage() {
                             onClick={() => {
                               setConfirmModal({
                                 open: true,
-                                title: 'حذف الاشتراك',
-                                message: `هل أنت متأكد من حذف اشتراك ${sub.memberName}؟`,
+                                title: pick('حذف الاشتراك', 'Delete Subscription'),
+                                message: pick(`هل أنت متأكد من حذف اشتراك ${sub.memberName}؟`, `Are you sure you want to delete ${sub.memberName}'s subscription?`),
                                 onConfirm: async () => {
                                   await api.delete(`/subscriptions/${sub._id}`);
                                   invalidateData(/^\/(subscriptions|reports|payments)/);
@@ -383,7 +398,7 @@ export default function SubscriptionsPage() {
                                 },
                               });
                             }}
-                            title="حذف الاشتراك"
+                            title={pick('حذف الاشتراك', 'Delete Subscription')}
                             style={{ background: 'transparent', color: '#ef4444', padding: 4 }}
                           >
                             <Trash2 size={15} />
@@ -396,7 +411,7 @@ export default function SubscriptionsPage() {
                 {paginatedList.length === 0 && (
                   <tr>
                     <td colSpan={7} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
-                      لا توجد اشتراكات مسجلة
+                      {pick('لا توجد اشتراكات مسجلة', 'No subscriptions found')}
                     </td>
                   </tr>
                 )}
@@ -412,8 +427,8 @@ export default function SubscriptionsPage() {
             paddingTop: 16,
             borderTop: '1px solid var(--border-color)',
           }}>
-            <div style={{ fontSize: 12, color: '#55586d' }}>
-              عرض {startIdx}-{endIdx} من {filteredList.length} سجل
+            <div style={{ fontSize: 12, color: '#64748b' }}>
+              {pick(`عرض ${startIdx}-${endIdx} من ${filteredList.length} سجل`, `Showing ${startIdx}-${endIdx} of ${filteredList.length}`)}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -445,7 +460,7 @@ export default function SubscriptionsPage() {
         <div className="modal-overlay" onClick={() => setShowSubModal(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 540, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>اشتراك جديد / تجديد</h3>
+              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>{pick('اشتراك جديد / تجديد', 'New / Renew Subscription')}</h3>
               <button onClick={() => setShowSubModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <X size={20} />
               </button>
@@ -459,9 +474,9 @@ export default function SubscriptionsPage() {
 
             <form onSubmit={handleSubSubmit}>
               <div style={{ marginBottom: 14 }}>
-                <label>اختر العضو *</label>
+                <label>{pick('اختر العضو *', 'Select Member *')}</label>
                 <select required value={subForm.memberId} onChange={e => setSubForm({ ...subForm, memberId: e.target.value })}>
-                  <option value="">-- اضغط لاختيار عضو --</option>
+                  <option value="">{pick('-- اضغط لاختيار عضو --', '-- Choose member --')}</option>
                   {members.map(m => (
                     <option key={m._id} value={m._id}>{m.name} ({m.phone})</option>
                   ))}
@@ -469,53 +484,53 @@ export default function SubscriptionsPage() {
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label>باقة الاشتراك *</label>
+                <label>{pick('باقة الاشتراك *', 'Subscription Plan *')}</label>
                 <select required value={subForm.planId} onChange={e => handlePlanChange(e.target.value)}>
-                  <option value="">-- اختر الباقة --</option>
+                  <option value="">{pick('-- اختر الباقة --', '-- Choose plan --')}</option>
                   {plans.map(p => (
-                    <option key={p._id} value={p._id}>{p.name} - {p.price} ج.م</option>
+                    <option key={p._id} value={p._id}>{translateApiText(p.name, lang)} - {p.price} {currency}</option>
                   ))}
                 </select>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
-                  <label>المبلغ الإجمالي (ج.م) *</label>
+                  <label>{pick(`المبلغ الإجمالي (${currency}) *`, `Total Amount (${currency}) *`)}</label>
                   <input required type="number" value={subForm.pricePaid} onChange={e => setSubForm({ ...subForm, pricePaid: e.target.value })} />
                 </div>
                 <div>
-                  <label>المبلغ المدفوع الآن *</label>
+                  <label>{pick('المبلغ المدفوع الآن *', 'Paid Now *')}</label>
                   <input required type="number" value={subForm.paidAmount} onChange={e => setSubForm({ ...subForm, paidAmount: e.target.value })} />
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
-                  <label>طريقة الدفع</label>
+                  <label>{pick('طريقة الدفع', 'Payment Method')}</label>
                   <select value={subForm.paymentMethod} onChange={e => setSubForm({ ...subForm, paymentMethod: e.target.value })}>
-                    <option value="CASH">نقدي (Cash)</option>
-                    <option value="CARD">بطاقة / فيزا</option>
-                    <option value="BANK_TRANSFER">تحويل بنكي / محفظة</option>
-                    <option value="ONLINE">دفع إلكتروني</option>
+                    <option value="CASH">{pick('نقدي (Cash)', 'Cash')}</option>
+                    <option value="CARD">{pick('بطاقة / فيزا', 'Card / Visa')}</option>
+                    <option value="BANK_TRANSFER">{pick('تحويل بنكي / محفظة', 'Bank Transfer / Wallet')}</option>
+                    <option value="ONLINE">{pick('دفع إلكتروني', 'Online Payment')}</option>
                   </select>
                 </div>
                 <div>
-                  <label>تاريخ البداية</label>
+                  <label>{pick('تاريخ البداية', 'Start Date')}</label>
                   <input type="date" value={subForm.startDate} onChange={e => setSubForm({ ...subForm, startDate: e.target.value })} />
                 </div>
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <label>ملاحظات</label>
-                <input placeholder="اختياري" value={subForm.notes} onChange={e => setSubForm({ ...subForm, notes: e.target.value })} />
+                <label>{pick('ملاحظات', 'Notes')}</label>
+                <input placeholder={pick('اختياري', 'Optional')} value={subForm.notes} onChange={e => setSubForm({ ...subForm, notes: e.target.value })} />
               </div>
 
               <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
                 <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 8, padding: '12px', fontWeight: 700, fontSize: 13 }}>
-                  {isSubmitting ? 'جاري التأكيد...' : 'إتمام وتفعيل الاشتراك'}
+                  {isSubmitting ? pick('جاري التأكيد...', 'Confirming...') : pick('إتمام وتفعيل الاشتراك', 'Activate Subscription')}
                 </button>
                 <button type="button" onClick={() => setShowSubModal(false)} style={{ background: 'var(--secondary)', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
-                  إلغاء
+                  {pick('إلغاء', 'Cancel')}
                 </button>
               </div>
             </form>

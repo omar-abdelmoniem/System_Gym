@@ -2,9 +2,11 @@
 import React, { useState, useMemo } from 'react';
 import { useFastQuery } from '../../lib/swr';
 import api from '../../lib/axios';
+import { useLanguage } from '../../context/LanguageContext';
+import { formatCurrencyLabel, translateApiText } from '../../lib/i18n';
 import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
-import { AnimatedNumber } from '../../components/AnimatedCharts';
+import { AnimatedNumber, AnimatedStatEqualizer } from '../../components/AnimatedCharts';
 import {
   X,
   Banknote,
@@ -14,6 +16,8 @@ import {
 } from 'lucide-react';
 
 export default function CoachesPage() {
+  const { lang, dir, isAr, pick } = useLanguage();
+  const currency = formatCurrencyLabel(lang);
   const now = new Date();
   const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const [selectedMonth, setSelectedMonth] = useState(currentMonthStr);
@@ -147,15 +151,15 @@ export default function CoachesPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
-      <TopHeader title="الكباتن" />
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('الكباتن', 'Coaches')} />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>فريق التدريب الذي يصنع الفارق</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('طاقم التدريب والرواتب', 'Coaches & Payroll')}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-              أدر الكباتن والتخصصات والرواتب الشهرية وأوقات العمل.
+              {pick('أدر الكباتن والتخصصات والرواتب الشهرية وأوقات العمل.', 'Manage coaches, specialties, schedules, and monthly salaries.')}
             </div>
           </div>
 
@@ -186,7 +190,7 @@ export default function CoachesPage() {
                 fontSize: 13,
               }}
             >
-              + إضافة كابتن
+              {pick('+ إضافة كابتن', '+ Add Coach')}
             </button>
           </div>
         </div>
@@ -198,29 +202,38 @@ export default function CoachesPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>كباتن نشطون</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
-              <AnimatedNumber value={coaches.length} />
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('كباتن نشطون', 'Active Coaches')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
+                <AnimatedNumber value={coaches.length} />
+              </div>
+              <AnimatedStatEqualizer color="#4ade80" bars={5} height={24} />
             </div>
-            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>مسجلون في النظام</div>
+            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>{pick('مسجلون في النظام', 'registered in system')}</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الرواتب الشهرية</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
-              <AnimatedNumber value={totalBaseSalaries} />
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('إجمالي الرواتب الشهرية', 'Monthly Payroll')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
+                <AnimatedNumber value={totalBaseSalaries} />
+              </div>
+              <AnimatedStatEqualizer color="#a3e635" bars={5} height={24} />
             </div>
-            <div style={{ fontSize: 11, color: 'var(--accent-purple)', fontWeight: 700, marginTop: 12 }}>ج.م · التزام شهري</div>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>{currency} · {pick('التزام شهري', 'monthly commitment')}</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>المنصرف هذا الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
-              <AnimatedNumber value={totalPaidThisMonth} />
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('المنصرف هذا الشهر', 'Paid This Month')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
+                <AnimatedNumber value={totalPaidThisMonth} />
+              </div>
+              <AnimatedStatEqualizer color={remainingThisMonth === 0 ? '#a3e635' : '#f59e0b'} bars={5} height={24} />
             </div>
-            <div style={{ fontSize: 11, color: remainingThisMonth === 0 ? '#22c55e' : '#f59e0b', fontWeight: 700, marginTop: 12 }}>
-              متبقي: {remainingThisMonth.toLocaleString()} ج.م
+            <div style={{ fontSize: 11, color: remainingThisMonth === 0 ? '#a3e635' : '#f59e0b', fontWeight: 700, marginTop: 12 }}>
+              {pick('متبقي:', 'Remaining:')} {remainingThisMonth.toLocaleString()} {currency}
             </div>
           </div>
         </div>
@@ -237,7 +250,7 @@ export default function CoachesPage() {
             marginBottom: 24,
           }}>
             <Dumbbell size={42} style={{ margin: '0 auto 10px', opacity: 0.4 }} />
-            <div>لا يوجد كباتن مسجلين حالياً، اضغط "+ إضافة كابتن" للبدء</div>
+            <div>{pick('لا يوجد كباتن مسجلين حالياً، اضغط "+ إضافة كابتن" للبدء', 'No coaches registered yet. Click "+ Add Coach" to start.')}</div>
           </div>
         ) : (
           <div style={{
@@ -281,23 +294,23 @@ export default function CoachesPage() {
                           fontWeight: 800,
                           color: 'var(--text-heading)',
                         }}>
-                          {c.name?.charAt(0) || 'ك'}
+                          {c.name?.charAt(0) || (isAr ? 'ك' : 'C')}
                         </div>
                         <div>
                           <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>{c.name}</div>
-                          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{c.specialty || 'تدريب لياقة وبناء عضلات'}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{c.specialty || pick('تدريب لياقة وبناء عضلات', 'Strength & Conditioning')}</div>
                         </div>
                       </div>
 
                       <span style={{
                         fontSize: 10,
-                        color: isPaidFull ? '#22c55e' : '#f59e0b',
+                        color: isPaidFull ? '#a3e635' : '#f59e0b',
                         fontWeight: 700,
-                        background: isPaidFull ? 'rgba(34, 197, 94, 0.12)' : 'rgba(245, 158, 11, 0.12)',
+                        background: isPaidFull ? 'rgba(163, 230, 53, 0.12)' : 'rgba(245, 158, 11, 0.12)',
                         padding: '4px 10px',
                         borderRadius: 20,
                       }}>
-                        {isPaidFull ? 'تم صرف الراتب' : 'راتب مستحق'}
+                        {isPaidFull ? pick('تم صرف الراتب', 'Paid') : pick('راتب مستحق', 'Due')}
                       </span>
                     </div>
 
@@ -312,18 +325,18 @@ export default function CoachesPage() {
                       marginBottom: 14,
                     }}>
                       <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>الراتب الأساسي</div>
-                        <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-heading)', marginTop: 2 }}>{(c.salary || 0).toLocaleString()} ج.م</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pick('الراتب الأساسي', 'Base Salary')}</div>
+                        <div className="tabular-nums" style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-heading)', marginTop: 2 }}>{(c.salary || 0).toLocaleString()} {currency}</div>
                       </div>
                       <div style={{ width: 1, height: 24, background: 'rgba(255,255,255,0.06)' }} />
                       <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>المدفوع ({selectedMonth})</div>
-                        <div style={{ fontSize: 17, fontWeight: 800, color: '#22c55e', marginTop: 2 }}>{paidAmt.toLocaleString()} ج.م</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{pick('المدفوع', 'Paid')} ({selectedMonth})</div>
+                        <div className="tabular-nums" style={{ fontSize: 17, fontWeight: 800, color: '#a3e635', marginTop: 2 }}>{paidAmt.toLocaleString()} {currency}</div>
                       </div>
                     </div>
 
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', marginBottom: 16 }}>
-                      {c.schedule || 'السبت - الخميس'} {c.phone ? `· ${c.phone}` : ''}
+                      {c.schedule || pick('السبت - الخميس', 'Sat - Thu')} {c.phone ? `· ${c.phone}` : ''}
                     </div>
                   </div>
 
@@ -346,11 +359,11 @@ export default function CoachesPage() {
                       }}
                     >
                       <Banknote size={15} />
-                      صرف راتب
+                      {pick('صرف راتب', 'Pay Salary')}
                     </button>
                     <button
                       onClick={() => openEditModal(c)}
-                      title="تعديل"
+                      title={pick('تعديل', 'Edit')}
                       style={{
                         background: 'var(--secondary)',
                         color: 'var(--text-secondary)',
@@ -362,7 +375,7 @@ export default function CoachesPage() {
                     </button>
                     <button
                       onClick={() => setDeleteTarget(c)}
-                      title="حذف"
+                      title={pick('حذف', 'Delete')}
                       style={{
                         background: 'rgba(239,68,68,0.12)',
                         color: '#f87171',
@@ -387,35 +400,35 @@ export default function CoachesPage() {
           padding: '24px 26px',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>سجل رواتب الكباتن</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>شهر: {selectedMonth}</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('سجل رواتب الكباتن', 'Salary History')}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{pick('شهر:', 'Month:')} {selectedMonth}</div>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: isAr ? 'right' : 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الكابتن</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الراتب</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المدفوع</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المتبقي</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'left' }}>الحالة</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الكابتن', 'Coach')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الراتب', 'Salary')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('المدفوع', 'Paid')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('المتبقي', 'Remaining')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: isAr ? 'left' : 'right' }}>{pick('الحالة', 'Status')}</th>
                 </tr>
               </thead>
               <tbody>
                 {salaries.map((s: any, idx: number) => (
                   <tr key={s._id || idx} style={{ borderBottom: idx < salaries.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}>
-                    <td style={{ padding: '14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{s.coach?.name || 'كابتن'}</td>
-                    <td style={{ padding: '14px', fontSize: 12, color: 'var(--text-muted)' }}>{(s.salaryAmount || 0).toLocaleString()} ج.م</td>
-                    <td style={{ padding: '14px', fontSize: 12, color: '#22c55e', fontWeight: 700 }}>{(s.paidAmount || 0).toLocaleString()} ج.م</td>
-                    <td style={{ padding: '14px', fontSize: 12, color: '#f59e0b' }}>{(s.remainingAmount || 0).toLocaleString()} ج.م</td>
-                    <td style={{ padding: '14px', textAlign: 'left' }}>
+                    <td style={{ padding: '14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{s.coach?.name || pick('كابتن', 'Coach')}</td>
+                    <td className="tabular-nums" style={{ padding: '14px', fontSize: 12, color: 'var(--text-muted)' }}>{(s.salaryAmount || 0).toLocaleString()} {currency}</td>
+                    <td className="tabular-nums" style={{ padding: '14px', fontSize: 12, color: '#a3e635', fontWeight: 700 }}>{(s.paidAmount || 0).toLocaleString()} {currency}</td>
+                    <td className="tabular-nums" style={{ padding: '14px', fontSize: 12, color: '#f59e0b' }}>{(s.remainingAmount || 0).toLocaleString()} {currency}</td>
+                    <td style={{ padding: '14px', textAlign: isAr ? 'left' : 'right' }}>
                       <span style={{
-                        color: s.status === 'PAID' ? '#22c55e' : s.status === 'PARTIAL' ? '#f59e0b' : '#f87171',
+                        color: s.status === 'PAID' ? '#a3e635' : s.status === 'PARTIAL' ? '#f59e0b' : '#f87171',
                         fontSize: 12,
                         fontWeight: 700,
                       }}>
-                        {s.status === 'PAID' ? 'مدفوع بالكامل' : s.status === 'PARTIAL' ? 'مدفوع جزئياً' : 'غير مدفوع'}
+                        {s.status === 'PAID' ? translateApiText('مدفوع بالكامل', lang) : s.status === 'PARTIAL' ? translateApiText('مدفوع جزئياً', lang) : translateApiText('غير مدفوع', lang)}
                       </span>
                     </td>
                   </tr>
@@ -423,7 +436,7 @@ export default function CoachesPage() {
                 {salaries.length === 0 && (
                   <tr>
                     <td colSpan={5} style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)', fontSize: 13 }}>
-                      لم يتم صرف رواتب مسجلة لشهر {selectedMonth} بعد
+                      {pick(`لم يتم صرف رواتب مسجلة لشهر ${selectedMonth} بعد`, `No salaries paid for ${selectedMonth} yet`)}
                     </td>
                   </tr>
                 )}

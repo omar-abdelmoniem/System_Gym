@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import api from '../../lib/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatCurrencyLabel, translateApiText } from '../../lib/i18n';
 import { getLocalDateString } from '../../lib/qrUtils';
 import TopHeader from '../../components/TopHeader';
 import {
@@ -20,7 +21,12 @@ const ARABIC_MONTHS = [
   'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
 ];
 
-const CATEGORY_LABELS: Record<string, string> = {
+const ENGLISH_MONTHS = [
+  '', 'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const CATEGORY_LABELS_AR: Record<string, string> = {
   subscription: 'اشتراكات أعضاء',
   single_visit: 'حصص فردية',
   renewal: 'تجديد اشتراكات',
@@ -37,9 +43,29 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: 'أخرى',
 };
 
+const CATEGORY_LABELS_EN: Record<string, string> = {
+  subscription: 'Subscriptions',
+  single_visit: 'Single Visits',
+  renewal: 'Renewals',
+  coach_salary: 'Coach Salaries',
+  rent: 'Rent',
+  equipment: 'Equipment',
+  electricity: 'Electricity',
+  water: 'Water',
+  maintenance: 'Maintenance',
+  salaries: 'Staff Salaries',
+  marketing: 'Marketing',
+  store: 'POS Store',
+  sales: 'POS Store',
+  other: 'Other',
+};
+
 const ReportsPage = () => {
   const { cashier } = useAuth();
-  const { dir, pick } = useLanguage();
+  const { lang, dir, isAr, pick } = useLanguage();
+  const currency = formatCurrencyLabel(lang);
+  const MONTHS = isAr ? ARABIC_MONTHS : ENGLISH_MONTHS;
+  const CATEGORY_LABELS = isAr ? CATEGORY_LABELS_AR : CATEGORY_LABELS_EN;
   const now = new Date();
   const [viewMode, setViewMode] = useState<'analytics' | 'daily'>('analytics');
 
@@ -121,16 +147,16 @@ const ReportsPage = () => {
 
   const prevMonthNum = month === 1 ? 12 : month - 1;
   const prevYearNum = month === 1 ? year - 1 : year;
-  const currMonthName = ARABIC_MONTHS[month];
-  const prevMonthName = ARABIC_MONTHS[prevMonthNum];
+  const currMonthName = MONTHS[month];
+  const prevMonthName = MONTHS[prevMonthNum];
 
   const monthOptions = useMemo(() => {
     const opts = [];
     for (let m = 1; m <= 12; m++) {
-      opts.push({ year, month: m, label: `${ARABIC_MONTHS[m]} ${year}` });
+      opts.push({ year, month: m, label: `${MONTHS[m]} ${year}` });
     }
     return opts;
-  }, [year]);
+  }, [year, MONTHS]);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
@@ -326,7 +352,7 @@ const ReportsPage = () => {
             <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>نمو الإيرادات التراكمي</div>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('نمو الإيرادات التراكمي', 'Cumulative Revenue Growth')}</div>
                   <div style={{ display: 'flex', gap: 14, marginTop: 6, fontSize: 11 }}>
                     <span style={{ color: 'var(--accent-purple)', display: 'flex', alignItems: 'center', gap: 5 }}>
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--accent-purple)', display: 'inline-block' }} />
@@ -351,28 +377,30 @@ const ReportsPage = () => {
             </div>
 
             <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>ما الذي تقوله الأرقام؟</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('ملخص المؤشرات', 'Key Insights')}</div>
 
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: '#a3e635', marginBottom: 4 }}>
-                  {revenueGrowthPct >= 0 ? 'نمو مستمر' : 'تراجع نسبي'}
+                  {revenueGrowthPct >= 0 ? pick('نمو مستمر', 'Steady Growth') : pick('تراجع نسبي', 'Slight Dip')}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                  إجمالي إيرادات {currMonthName} {totalRevenue.toLocaleString()} ج.م ({revenueGrowthPct >= 0 ? 'أعلى' : 'أقل'} بـ {Math.abs(revenueGrowthPct)}% من {prevMonthName})، صافي الربح {(report?.financial?.netProfit ?? 0).toLocaleString()} ج.م.
-                </div>
-              </div>
-
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#4ade80', marginBottom: 4 }}>أفضل أوقات الحضور</div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                  {peakHourRange}.
+                  {isAr
+                    ? `إجمالي إيرادات ${currMonthName} ${totalRevenue.toLocaleString()} ج.م (${revenueGrowthPct >= 0 ? 'أعلى' : 'أقل'} بـ ${Math.abs(revenueGrowthPct)}% من ${prevMonthName})، صافي الربح ${(report?.financial?.netProfit ?? 0).toLocaleString()} ج.م.`
+                    : `${currMonthName} total revenue ${totalRevenue.toLocaleString()} ${currency} (${Math.abs(revenueGrowthPct)}% ${revenueGrowthPct >= 0 ? 'higher' : 'lower'} than ${prevMonthName}), net profit ${(report?.financial?.netProfit ?? 0).toLocaleString()} ${currency}.`}
                 </div>
               </div>
 
               <div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#f59e0b', marginBottom: 4 }}>فرصة للتجديد</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#4ade80', marginBottom: 4 }}>{pick('أفضل أوقات الحضور', 'Peak Attendance')}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                  {expiringNext7Days} اشتراكاً تنتهي خلال الـ 7 أيام القادمة.
+                  {translateApiText(peakHourRange, lang)}.
+                </div>
+              </div>
+
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#f59e0b', marginBottom: 4 }}>{pick('فرصة للتجديد', 'Renewal Window')}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                  {expiringNext7Days} {pick('اشتراكاً تنتهي خلال الـ 7 أيام القادمة.', 'subscriptions expiring in the next 7 days.')}
                 </div>
               </div>
             </div>
@@ -385,7 +413,7 @@ const ReportsPage = () => {
             gap: 16,
           }}>
             <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 20 }}>أداء خطط الاشتراك</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 20 }}>{pick('أداء خطط الاشتراك', 'Plan Performance')}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 {planPerformance.map((plan: any, idx: number) => {
                   const pct = plan.revenue > 0 ? Math.max(8, Math.round((plan.revenue / maxPlanAmt) * 100)) : 4;
@@ -394,9 +422,9 @@ const ReportsPage = () => {
                     <div key={plan.name + idx}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>
-                          {plan.name} <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500 }}>({plan.count} اشتراك)</span>
+                          {translateApiText(plan.name, lang)} <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500 }}>({plan.count} {pick('اشتراك', 'subs')})</span>
                         </span>
-                        <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 700 }}>{(plan.revenue || 0).toLocaleString()} ج.م</span>
+                        <span className="tabular-nums" style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 700 }}>{(plan.revenue || 0).toLocaleString()} {currency}</span>
                       </div>
                       <AnimatedProgressBar
                         pct={pct}
@@ -409,38 +437,38 @@ const ReportsPage = () => {
                 })}
                 {planPerformance.length === 0 && (
                   <div style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)', fontSize: 12 }}>
-                    لا توجد خطط اشتراك مفعلة بعد
+                    {pick('لا توجد خطط اشتراك مفعلة بعد', 'No active plan performance yet')}
                   </div>
                 )}
               </div>
             </div>
 
             <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 22 }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 14 }}>الحضور حسب أيام الأسبوع</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', marginBottom: 14 }}>{pick('الحضور حسب أيام الأسبوع', 'Weekly Attendance')}</div>
               <AnimatedBarChart data={weeklyAttendance} animKey={`${year}-${month}`} />
             </div>
           </div>
         </>
       ) : (
-        /* Detailed Daily Report View (100% Live from /reports/daily) */
+        /* Detailed Daily Report View */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {dailyLoading || !dailyReport ? (
             <div style={{ background: 'var(--bg-card)', borderRadius: 16, padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
-              {dailyLoading ? 'جاري تحميل التقرير اليومي...' : 'لا توجد بيانات لهذا اليوم'}
+              {dailyLoading ? pick('جاري تحميل التقرير اليومي...', 'Loading daily report...') : pick('لا توجد بيانات لهذا اليوم', 'No data for this date')}
             </div>
           ) : (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
                 {[
-                  { label: 'إجمالي إيراد اليوم', val: dailyReport.financial?.totalIncome || 0, suffix: 'ج.م', color: '#22c55e' },
-                  { label: 'المصروفات', val: dailyReport.financial?.totalExpense || 0, suffix: 'ج.م', color: '#ef4444' },
-                  { label: 'صافي اليوم', val: dailyReport.financial?.netProfit || 0, suffix: 'ج.م', color: 'var(--btn-primary-bg)' },
-                  { label: 'مبيعات المتجر', val: dailyReport.sales?.revenue || 0, suffix: `(${dailyReport.sales?.count || 0})`, color: '#4ade80' },
-                  { label: 'حضور اليوم', val: dailyReport.attendance?.totalVisits || 0, suffix: 'زيارة', color: '#f59e0b' },
+                  { label: pick('إجمالي إيراد اليوم', 'Daily Revenue'), val: dailyReport.financial?.totalIncome || 0, suffix: currency, color: '#a3e635' },
+                  { label: pick('المصروفات', 'Expenses'), val: dailyReport.financial?.totalExpense || 0, suffix: currency, color: '#ef4444' },
+                  { label: pick('صافي اليوم', 'Daily Net'), val: dailyReport.financial?.netProfit || 0, suffix: currency, color: 'var(--btn-primary-bg)' },
+                  { label: pick('مبيعات المتجر', 'POS Sales'), val: dailyReport.sales?.revenue || 0, suffix: `(${dailyReport.sales?.count || 0})`, color: '#4ade80' },
+                  { label: pick('حضور اليوم', 'Visits'), val: dailyReport.attendance?.totalVisits || 0, suffix: pick('زيارة', 'visits'), color: '#f59e0b' },
                 ].map((c, idx) => (
                   <div key={idx} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 14, padding: 18 }}>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>{c.label}</div>
-                    <div style={{ fontSize: 24, fontWeight: 900, color: c.color }}>
+                    <div className="tabular-nums" style={{ fontSize: 24, fontWeight: 900, color: c.color }}>
                       {c.val.toLocaleString()} <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.suffix}</span>
                     </div>
                   </div>
@@ -449,28 +477,28 @@ const ReportsPage = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
                 <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 20 }}>
-                  <h3 style={{ fontSize: 14, marginBottom: 14 }}>مصادر الإيرادات ({dailyReport.date})</h3>
+                  <h3 style={{ fontSize: 14, marginBottom: 14 }}>{pick('مصادر الإيرادات', 'Income Sources')} ({dailyReport.date})</h3>
                   {Object.keys(dailyReport.incomeByCategory || {}).length === 0 ? (
-                    <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>لا توجد إيرادات مسجلة</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>{pick('لا توجد إيرادات مسجلة', 'No income recorded')}</div>
                   ) : (
                     Object.entries(dailyReport.incomeByCategory as Record<string, number>).map(([k, v]) => (
                       <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)', fontSize: 13 }}>
                         <span>{CATEGORY_LABELS[k] || k}</span>
-                        <span style={{ color: '#22c55e', fontWeight: 700 }}>{v.toLocaleString()} ج.م</span>
+                        <span className="tabular-nums" style={{ color: '#a3e635', fontWeight: 700 }}>{v.toLocaleString()} {currency}</span>
                       </div>
                     ))
                   )}
                 </div>
 
                 <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: 20 }}>
-                  <h3 style={{ fontSize: 14, marginBottom: 14 }}>المصروفات ({dailyReport.date})</h3>
+                  <h3 style={{ fontSize: 14, marginBottom: 14 }}>{pick('المصروفات', 'Expenses')} ({dailyReport.date})</h3>
                   {Object.keys(dailyReport.expenseByCategory || {}).length === 0 ? (
-                    <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>لا توجد مصروفات مسجلة</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>{pick('لا توجد مصروفات مسجلة', 'No expenses recorded')}</div>
                   ) : (
                     Object.entries(dailyReport.expenseByCategory as Record<string, number>).map(([k, v]) => (
                       <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)', fontSize: 13 }}>
                         <span>{CATEGORY_LABELS[k] || k}</span>
-                        <span style={{ color: '#ef4444', fontWeight: 700 }}>{v.toLocaleString()} ج.م</span>
+                        <span className="tabular-nums" style={{ color: '#ef4444', fontWeight: 700 }}>{v.toLocaleString()} {currency}</span>
                       </div>
                     ))
                   )}

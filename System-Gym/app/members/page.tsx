@@ -5,6 +5,7 @@ import api from '../../lib/axios';
 import { useFastQuery, invalidateData } from '../../lib/swr';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { translateApiText } from '../../lib/i18n';
 import TopHeader from '../../components/TopHeader';
 import MemberQRModal from '../../components/MemberQRModal';
 import DeleteConfirmModal from '../../components/DeleteConfirmModal';
@@ -29,7 +30,8 @@ const emptyForm = {
 
 export default function MembersPage() {
   const { cashier } = useAuth();
-  const { dir, pick } = useLanguage();
+  const { lang, dir, isAr, pick } = useLanguage();
+  const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-US';
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'frozen' | 'expired'>('all');
@@ -79,13 +81,13 @@ export default function MembersPage() {
         _id: m._id,
         name: m.name,
         phone: m.phone,
-        planName: sub?.plan?.name || 'بدون باقة',
-        endDate: sub?.endDate ? new Date(sub.endDate).toLocaleDateString('ar-EG') : '—',
+        planName: translateApiText(sub?.plan?.name || 'بدون باقة', lang),
+        endDate: sub?.endDate ? new Date(sub.endDate).toLocaleDateString(dateLocale) : '—',
         status,
         raw: m,
       };
     });
-  }, [rawMembers, subByMemberId]);
+  }, [rawMembers, subByMemberId, lang, dateLocale]);
 
   const totalCount = displayMembers.length;
   const activeCount = displayMembers.filter(m => m.status === 'active').length;
@@ -238,35 +240,35 @@ export default function MembersPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>إجمالي الأعضاء</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('إجمالي الأعضاء', 'Total Members')}</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={totalCount} /></div>
               <AnimatedStatEqualizer color="#a3e635" bars={5} height={24} />
             </div>
             <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>
-              {membersGrowthPct >= 0 ? '↑' : '↓'} {Math.abs(membersGrowthPct)}% عن الشهر الماضي
+              {membersGrowthPct >= 0 ? '↑' : '↓'} {Math.abs(membersGrowthPct)}% {pick('عن الشهر الماضي', 'vs last month')}
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الأعضاء النشطون</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('الأعضاء النشطون', 'Active Members')}</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={activeCount} /></div>
               <AnimatedStatEqualizer color="#84cc16" bars={5} height={24} />
             </div>
             <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>
-              {activePct}% من الإجمالي
+              {activePct}% {pick('من الإجمالي', 'of total')}
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>أعضاء جدد هذا الشهر</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('أعضاء جدد هذا الشهر', 'New This Month')}</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={newThisMonthCount} /></div>
               <AnimatedStatEqualizer color="#4ade80" bars={5} height={24} />
             </div>
-            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>مسجلون خلال الشهر الحالي</div>
+            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>{pick('مسجلون خلال الشهر الحالي', 'joined this month')}</div>
           </div>
         </div>
 
@@ -285,10 +287,10 @@ export default function MembersPage() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             {[
-              { key: 'all', label: `كل الأعضاء (${totalCount})` },
-              { key: 'active', label: `نشط (${activeCount})` },
-              { key: 'frozen', label: `مجمد (${frozenCount})` },
-              { key: 'expired', label: `منتهي (${expiredCount})` },
+              { key: 'all', label: `${pick('كل الأعضاء', 'All')} (${totalCount})` },
+              { key: 'active', label: `${pick('نشط', 'Active')} (${activeCount})` },
+              { key: 'frozen', label: `${pick('مجمد', 'Frozen')} (${frozenCount})` },
+              { key: 'expired', label: `${pick('منتهي', 'Expired')} (${expiredCount})` },
             ].map(tab => (
               <button
                 key={tab.key}
@@ -310,7 +312,7 @@ export default function MembersPage() {
           <div style={{ position: 'relative', width: 260 }}>
             <input
               type="text"
-              placeholder="بحث بالاسم أو رقم الهاتف"
+              placeholder={pick('بحث بالاسم أو رقم الهاتف', 'Search by name or phone')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
@@ -318,13 +320,12 @@ export default function MembersPage() {
                 background: 'var(--bg-input)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 8,
-                padding: '8px 36px 8px 12px',
+                padding: isAr ? '8px 36px 8px 12px' : '8px 12px 8px 36px',
                 fontSize: 12,
                 color: 'var(--text-heading)',
-                fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+            <Search size={15} style={{ position: 'absolute', [isAr ? 'right' : 'left']: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
           </div>
         </div>
 
@@ -337,22 +338,22 @@ export default function MembersPage() {
           marginBottom: 20,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>السجلات الأخيرة</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{pick('السجلات الأخيرة', 'Members List')}</div>
             <button onClick={handleExportCSV} style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
-              تصدير Excel ↓
+              {pick('تصدير Excel ↓', 'Export CSV ↓')}
             </button>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: isAr ? 'right' : 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>رقم الهاتف</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الباقة</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>تاريخ الانتهاء</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'center' }}>الحالة</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'left' }}>الإجراءات</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('العضو', 'Member')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('رقم الهاتف', 'Phone')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الباقة', 'Plan')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('تاريخ الانتهاء', 'Expires')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'center' }}>{pick('الحالة', 'Status')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: isAr ? 'left' : 'right' }}>{pick('الإجراءات', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -370,28 +371,28 @@ export default function MembersPage() {
                       <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{member.endDate}</td>
                       <td style={{ padding: '16px 14px', textAlign: 'center' }}>
                         {isFrozen ? (
-                          <span style={{ background: '#3b2e18', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>مجمد</span>
+                          <span style={{ background: '#3b2e18', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>{pick('مجمد', 'Frozen')}</span>
                         ) : isExpired ? (
-                          <span style={{ background: '#3d1a24', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>منتهي</span>
+                          <span style={{ background: '#3d1a24', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>{pick('منتهي', 'Expired')}</span>
                         ) : (
-                          <span style={{ background: '#143323', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>نشط</span>
+                          <span style={{ background: 'rgba(163, 230, 53, 0.12)', color: '#a3e635', border: '1px solid rgba(163, 230, 53, 0.28)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>{pick('نشط', 'Active')}</span>
                         )}
                       </td>
-                      <td style={{ padding: '16px 14px', textAlign: 'left' }}>
+                      <td style={{ padding: '16px 14px', textAlign: isAr ? 'left' : 'right' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
                           <Link
                             href={`/members/${member._id}/profile`}
-                            style={{ color: 'var(--accent-purple)', textDecoration: 'none', fontSize: 12, fontWeight: 600 }}
+                            style={{ color: '#a3e635', textDecoration: 'none', fontSize: 12, fontWeight: 600 }}
                           >
-                            عرض الملف ←
+                            {pick('عرض الملف ←', 'Profile →')}
                           </Link>
-                          <button onClick={() => setQrMember(member.raw)} title="عرض كود QR" style={{ background: 'transparent', color: 'var(--text-muted)', padding: 4 }}>
+                          <button onClick={() => setQrMember(member.raw)} title={pick('عرض كود QR', 'View QR')} style={{ background: 'transparent', color: 'var(--text-muted)', padding: 4 }}>
                             <QrCode size={16} />
                           </button>
-                          <button onClick={() => handleEdit(member)} title="تعديل العضو" style={{ background: 'transparent', color: 'var(--text-muted)', padding: 4 }}>
+                          <button onClick={() => handleEdit(member)} title={pick('تعديل العضو', 'Edit')} style={{ background: 'transparent', color: 'var(--text-muted)', padding: 4 }}>
                             <Pencil size={15} />
                           </button>
-                          <button onClick={() => setDeleteTarget({ id: member._id, name: member.name })} title="حذف العضو" style={{ background: 'transparent', color: '#ef4444', padding: 4 }}>
+                          <button onClick={() => setDeleteTarget({ id: member._id, name: member.name })} title={pick('حذف العضو', 'Delete')} style={{ background: 'transparent', color: '#ef4444', padding: 4 }}>
                             <Trash2 size={15} />
                           </button>
                         </div>
@@ -402,7 +403,7 @@ export default function MembersPage() {
                 {paginatedList.length === 0 && (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
-                      لا يوجد أعضاء مطابقون للبحث
+                      {pick('لا يوجد أعضاء مطابقون للبحث', 'No matching members')}
                     </td>
                   </tr>
                 )}
@@ -418,8 +419,8 @@ export default function MembersPage() {
             paddingTop: 16,
             borderTop: '1px solid var(--border-color)',
           }}>
-            <div style={{ fontSize: 12, color: '#55586d' }}>
-              عرض {startIdx}-{endIdx} من {filteredList.length} سجل
+            <div style={{ fontSize: 12, color: '#64748b' }}>
+              {pick(`عرض ${startIdx}-${endIdx} من ${filteredList.length} سجل`, `Showing ${startIdx}-${endIdx} of ${filteredList.length}`)}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -452,7 +453,7 @@ export default function MembersPage() {
           <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 520, padding: '24px 28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#fff' }}>
-                {editingId ? 'تعديل بيانات العضو' : 'إضافة عضو جديد'}
+                {editingId ? pick('تعديل بيانات العضو', 'Edit Member') : pick('إضافة عضو جديد', 'Add New Member')}
               </h3>
               <button onClick={() => setShowMemberModal(false)} style={{ background: 'transparent', color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -467,40 +468,40 @@ export default function MembersPage() {
 
             <form onSubmit={handleFormSubmit}>
               <div style={{ marginBottom: 14 }}>
-                <label>الاسم بالكامل *</label>
-                <input required placeholder="مثال: أحمد محمد علي" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+                <label>{pick('الاسم بالكامل *', 'Full Name *')}</label>
+                <input required placeholder={pick('مثال: أحمد محمد علي', 'e.g. John Doe')} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label>رقم الهاتف (11 رقم يبدأ بـ 01) *</label>
+                <label>{pick('رقم الهاتف (11 رقم يبدأ بـ 01) *', 'Phone Number *')}</label>
                 <input required placeholder="01012345678" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
-                  <label>النوع</label>
+                  <label>{pick('النوع', 'Gender')}</label>
                   <select value={form.gender} onChange={e => setForm({ ...form, gender: e.target.value })}>
-                    <option value="male">ذكر</option>
-                    <option value="female">أنثى</option>
+                    <option value="male">{pick('ذكر', 'Male')}</option>
+                    <option value="female">{pick('أنثى', 'Female')}</option>
                   </select>
                 </div>
                 <div>
-                  <label>البريد الإلكتروني</label>
-                  <input type="email" placeholder="اختياري" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+                  <label>{pick('البريد الإلكتروني', 'Email')}</label>
+                  <input type="email" placeholder={pick('اختياري', 'Optional')} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
                 </div>
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label>العنوان</label>
-                <input placeholder="اختياري" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} />
+                <label>{pick('العنوان', 'Address')}</label>
+                <input placeholder={pick('اختياري', 'Optional')} value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} />
               </div>
 
               <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
                 <button type="submit" disabled={isSubmitting} style={{ flex: 1, background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 8, padding: '12px', fontWeight: 700, fontSize: 13 }}>
-                  {isSubmitting ? 'جاري الحفظ...' : editingId ? 'تحديث البيانات' : 'حفظ العضو'}
+                  {isSubmitting ? pick('جاري الحفظ...', 'Saving...') : editingId ? pick('تحديث البيانات', 'Update Member') : pick('حفظ العضو', 'Save Member')}
                 </button>
                 <button type="button" onClick={() => setShowMemberModal(false)} style={{ background: 'var(--secondary)', color: 'var(--text-muted)', border: '1px solid var(--border-color)', borderRadius: 8, padding: '12px 20px', fontSize: 13 }}>
-                  إلغاء
+                  {pick('إلغاء', 'Cancel')}
                 </button>
               </div>
             </form>

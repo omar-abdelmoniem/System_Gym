@@ -4,6 +4,7 @@ import api from '../../lib/axios';
 import { useFastQuery } from '../../lib/swr';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatCurrencyLabel, translateApiText } from '../../lib/i18n';
 import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
 import {
@@ -31,7 +32,9 @@ type PaymentMethod = 'cash' | 'card' | 'wallet';
 
 const Cashier = () => {
   const { cashier } = useAuth();
-  const { dir, pick } = useLanguage();
+  const { lang, dir, isAr, pick } = useLanguage();
+  const currency = formatCurrencyLabel(lang);
+  const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-US';
   const [activeCategory, setActiveCategory] = useState('كل المنتجات');
   const [search, setSearch] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
@@ -269,7 +272,7 @@ const Cashier = () => {
           <div style={{ position: 'relative', marginBottom: 14 }}>
             <Search size={16} style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
-              placeholder="بحث باسم المنتج أو مسح الباركود"
+              placeholder={pick('بحث باسم المنتج أو مسح الباركود', 'Search product or scan barcode')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               style={{
@@ -280,7 +283,6 @@ const Cashier = () => {
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-heading)',
                 fontSize: 13,
-                fontFamily: 'Cairo, sans-serif',
               }}
             />
           </div>
@@ -451,9 +453,9 @@ const Cashier = () => {
           gap: 16,
         }}>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>الطلب الحالي</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('الطلب الحالي', 'Current Order')}</div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-              كاشير: {cashier?.name || 'النظام'} · {orderCode}
+              {pick('كاشير:', 'Cashier:')} {cashier?.name || pick('النظام', 'System')} · {orderCode}
             </div>
           </div>
 
@@ -468,10 +470,9 @@ const Cashier = () => {
               border: '1px solid var(--border-color)',
               color: 'var(--text-heading)',
               fontSize: 12,
-              fontFamily: 'Cairo, sans-serif',
             }}
           >
-            <option value="">عميل نقدي</option>
+            <option value="">{pick('عميل نقدي', 'Walk-in Customer')}</option>
             {members.map((m) => (
               <option key={m._id} value={m._id}>{m.name}</option>
             ))}
@@ -525,7 +526,7 @@ const Cashier = () => {
             {cart.length === 0 && (
               <div style={{ textAlign: 'center', padding: '24px 10px', color: 'var(--text-muted)', fontSize: 12 }}>
                 <ShoppingCart size={32} style={{ margin: '0 auto 8px', opacity: 0.35 }} />
-                <div>اضغط "+ إضافة" على أي منتج</div>
+                <div>{pick('اضغط "+ إضافة" على أي منتج', 'Click "+ Add" on any item')}</div>
               </div>
             )}
           </div>
@@ -533,11 +534,11 @@ const Cashier = () => {
           {/* Totals */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border-color)', paddingTop: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)' }}>
-              <span>المجموع الفرعي</span>
-              <span style={{ color: 'var(--text-heading)', fontWeight: 700 }}>{subtotal.toLocaleString()} ج.م</span>
+              <span>{pick('المجموع الفرعي', 'Subtotal')}</span>
+              <span style={{ color: 'var(--text-heading)', fontWeight: 700 }}>{subtotal.toLocaleString()} {currency}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: 'var(--text-muted)' }}>
-              <span>الخصم</span>
+              <span>{pick('الخصم', 'Discount')}</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <input
                   type="number"
@@ -557,24 +558,24 @@ const Cashier = () => {
                     textAlign: 'center',
                   }}
                 />
-                <span>ج.م</span>
+                <span>{currency}</span>
               </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: 12 }}>
-            <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-heading)' }}>الإجمالي</span>
-            <span style={{ fontSize: 22, fontWeight: 900, color: 'var(--text-heading)' }}>{total.toLocaleString()} ج.م</span>
+            <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('الإجمالي', 'Total')}</span>
+            <span className="tabular-nums" style={{ fontSize: 22, fontWeight: 900, color: 'var(--text-heading)' }}>{total.toLocaleString()} {currency}</span>
           </div>
 
           {/* Payment Method */}
           <div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>طريقة الدفع</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>{pick('طريقة الدفع', 'Payment Method')}</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
               {[
-                { key: 'cash', label: 'نقدي' },
-                { key: 'card', label: 'بطاقة' },
-                { key: 'wallet', label: 'محفظة' },
+                { key: 'cash', label: pick('نقدي', 'Cash') },
+                { key: 'card', label: pick('بطاقة', 'Card') },
+                { key: 'wallet', label: pick('محفظة', 'Wallet') },
               ].map((pm) => {
                 const isActive = paymentMethod === pm.key;
                 return (
@@ -612,10 +613,10 @@ const Cashier = () => {
                 fontWeight: 800,
               }}
             >
-              تأكيد الدفع · {total.toLocaleString()} ج.م
+              {pick('تأكيد الدفع', 'Complete Sale')} · {total.toLocaleString()} {currency}
             </button>
             <div style={{ textAlign: 'center', fontSize: 10, color: 'var(--text-muted)', marginTop: 8 }}>
-              سيتم تحديث المخزون وتسجيل الفاتورة مباشرة
+              {pick('سيتم تحديث المخزون وتسجيل الفاتورة مباشرة', 'Inventory & receipt update automatically')}
             </div>
           </div>
         </div>

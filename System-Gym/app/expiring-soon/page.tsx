@@ -1,15 +1,18 @@
 'use client';
 import React, { useState, useMemo } from 'react';
 import { useFastQuery } from '../../lib/swr';
+import { useLanguage } from '../../context/LanguageContext';
+import { translateApiText } from '../../lib/i18n';
 import api from '../../lib/axios';
 import TopHeader from '../../components/TopHeader';
-import { AnimatedNumber } from '../../components/AnimatedCharts';
+import { AnimatedNumber, AnimatedStatEqualizer } from '../../components/AnimatedCharts';
 import {
   Search,
   ExternalLink,
 } from 'lucide-react';
 
 export default function ExpiringSoonPage() {
+  const { lang, dir, isAr, pick } = useLanguage();
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<'7days' | '48hours' | 'notContacted'>('7days');
   const [currentPage, setCurrentPage] = useState(1);
@@ -45,15 +48,22 @@ export default function ExpiringSoonPage() {
       return {
         _id: s._id,
         memberId,
-        name: s.member?.name || 'عضو غير معروف',
+        name: s.member?.name || pick('عضو غير معروف', 'Unknown Member'),
         phone: s.member?.phone || '',
-        plan: s.plan?.name || 'باقة غير محددة',
-        remaining: diffDays === 0 ? 'اليوم' : diffDays === 1 ? 'يوم واحد' : diffDays === 2 ? 'يومان' : `${diffDays} أيام`,
+        plan: translateApiText(s.plan?.name || 'باقة غير محددة', lang),
+        remaining:
+          diffDays === 0
+            ? pick('اليوم', 'Today')
+            : diffDays === 1
+            ? pick('يوم واحد', '1 day')
+            : diffDays === 2
+            ? pick('يومان', '2 days')
+            : `${diffDays} ${pick('أيام', 'days')}`,
         contacted: contactedMemberIds.has(memberId),
         hoursLeft,
       };
     });
-  }, [realSubs, contactedMemberIds]);
+  }, [realSubs, contactedMemberIds, lang, pick]);
 
   const total7Days = displayList.length;
   const within48h = displayList.filter(i => i.hoursLeft <= 48).length;
@@ -122,15 +132,17 @@ export default function ExpiringSoonPage() {
   const isWaConnected = Boolean(waStatus?.connected);
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
-      <TopHeader title="تنتهي قريباً" />
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('تنتهي قريباً', 'Expiring Soon')} />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>لا تفوّت موعد التجديد</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)' }}>
+              {pick('متابعة التجديدات القريبة', 'Upcoming Membership Renewals')}
+            </div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-              تواصل مع الأعضاء قبل انتهاء اشتراكاتهم وحافظ على استمراريتهم.
+              {pick('تواصل مع الأعضاء قبل انتهاء اشتراكاتهم وحافظ على استمراريتهم.', 'Reach out to members before their plan expires.')}
             </div>
           </div>
 
@@ -147,7 +159,7 @@ export default function ExpiringSoonPage() {
               fontSize: 13,
             }}
           >
-            {triggeringBatch ? 'جاري الإرسال...' : 'إرسال تذكير جماعي'}
+            {triggeringBatch ? pick('جاري الإرسال...', 'Sending...') : pick('إرسال تذكير جماعي', 'Send Batch Reminders')}
           </button>
         </div>
 
@@ -174,22 +186,31 @@ export default function ExpiringSoonPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>تنتهي خلال 7 أيام</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={total7Days} /></div>
-            <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>أعضاء بحاجة إلى متابعة</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('تنتهي خلال 7 أيام', 'Expiring in 7 Days')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={total7Days} /></div>
+              <AnimatedStatEqualizer color="#f59e0b" bars={5} height={24} />
+            </div>
+            <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>{pick('أعضاء بحاجة إلى متابعة', 'members need follow-up')}</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>تنتهي خلال 48 ساعة</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={within48h} /></div>
-            <div style={{ fontSize: 11, color: '#ef4444', fontWeight: 700, marginTop: 12 }}>أولوية للتواصل اليوم</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('تنتهي خلال 48 ساعة', 'Within 48 Hours')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={within48h} /></div>
+              <AnimatedStatEqualizer color="#ef4444" bars={5} height={24} />
+            </div>
+            <div style={{ fontSize: 11, color: '#ef4444', fontWeight: 700, marginTop: 12 }}>{pick('أولوية للتواصل اليوم', 'urgent follow-up today')}</div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>تم التواصل معهم</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={contactedCount} /></div>
-            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>{contactedPct}% من قائمة التجديد</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('تم التواصل معهم', 'Contacted')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}><AnimatedNumber value={contactedCount} /></div>
+              <AnimatedStatEqualizer color="#a3e635" bars={5} height={24} />
+            </div>
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>{contactedPct}% {pick('من قائمة التجديد', 'of renewal list')}</div>
           </div>
         </div>
 
@@ -218,7 +239,7 @@ export default function ExpiringSoonPage() {
                 fontWeight: filterType === '7days' ? 700 : 500,
               }}
             >
-              خلال 7 أيام ({total7Days})
+              {pick('خلال 7 أيام', '7 Days')} ({total7Days})
             </button>
 
             <button
@@ -232,7 +253,7 @@ export default function ExpiringSoonPage() {
                 fontWeight: filterType === '48hours' ? 700 : 500,
               }}
             >
-              خلال 48 ساعة ({within48h})
+              {pick('خلال 48 ساعة', '48 Hours')} ({within48h})
             </button>
 
             <button
@@ -246,14 +267,14 @@ export default function ExpiringSoonPage() {
                 fontWeight: filterType === 'notContacted' ? 700 : 500,
               }}
             >
-              لم يتم التواصل ({total7Days - contactedCount})
+              {pick('لم يتم التواصل', 'Not Contacted')} ({total7Days - contactedCount})
             </button>
           </div>
 
           <div style={{ position: 'relative', width: 260 }}>
             <input
               type="text"
-              placeholder="بحث بالاسم أو رقم الهاتف..."
+              placeholder={pick('بحث بالاسم أو رقم الهاتف...', 'Search name or phone...')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
@@ -261,13 +282,12 @@ export default function ExpiringSoonPage() {
                 background: 'var(--bg-input)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 8,
-                padding: '8px 36px 8px 12px',
+                padding: isAr ? '8px 36px 8px 12px' : '8px 12px 8px 36px',
                 fontSize: 12,
                 color: 'var(--text-heading)',
-                fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+            <Search size={15} style={{ position: 'absolute', [isAr ? 'right' : 'left']: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
           </div>
         </div>
 
@@ -280,22 +300,22 @@ export default function ExpiringSoonPage() {
           marginBottom: 20,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>السجلات الأخيرة</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{pick('قائمة التجديدات', 'Renewal Queue')}</div>
             <button onClick={handleExportExcel} style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
-              تصدير Excel ↓
+              {pick('تصدير Excel ↓', 'Export CSV ↓')}
             </button>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: isAr ? 'right' : 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>العضو</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>رقم الهاتف</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الباقة</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المتبقي</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'center' }}>المتابعة</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'left' }}>الإجراءات</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('العضو', 'Member')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('رقم الهاتف', 'Phone')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الباقة', 'Plan')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('المتبقي', 'Remaining')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'center' }}>{pick('المتابعة', 'Follow-up')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: isAr ? 'left' : 'right' }}>{pick('الإجراءات', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -310,22 +330,22 @@ export default function ExpiringSoonPage() {
                     <td style={{ padding: '16px 14px', fontSize: 12, color: item.hoursLeft <= 48 ? '#ef4444' : 'var(--text-muted)', fontWeight: 700 }}>{item.remaining}</td>
                     <td style={{ padding: '16px 14px', textAlign: 'center' }}>
                       {item.contacted ? (
-                        <span style={{ background: '#143323', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>
-                          تم التواصل
+                        <span style={{ background: 'rgba(163, 230, 53, 0.12)', color: '#a3e635', border: '1px solid rgba(163, 230, 53, 0.28)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>
+                          {pick('تم التواصل', 'Contacted')}
                         </span>
                       ) : (
                         <span style={{ background: '#3b2e18', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 6, padding: '3px 14px', fontSize: 11, fontWeight: 700, display: 'inline-block' }}>
-                          بانتظار التواصل
+                          {pick('بانتظار التواصل', 'Pending')}
                         </span>
                       )}
                     </td>
-                    <td style={{ padding: '16px 14px', textAlign: 'left' }}>
+                    <td style={{ padding: '16px 14px', textAlign: isAr ? 'left' : 'right' }}>
                       <button
                         onClick={() => handleSendWhatsApp(item)}
                         disabled={!item.phone}
                         style={{
                           background: 'transparent',
-                          color: 'var(--accent-purple)',
+                          color: '#a3e635',
                           fontSize: 12,
                           fontWeight: 600,
                           display: 'inline-flex',
@@ -334,7 +354,7 @@ export default function ExpiringSoonPage() {
                         }}
                       >
                         <ExternalLink size={14} />
-                        واتساب
+                        {pick('واتساب', 'WhatsApp')}
                       </button>
                     </td>
                   </tr>
@@ -342,7 +362,7 @@ export default function ExpiringSoonPage() {
                 {paginated.length === 0 && (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
-                      لا توجد اشتراكات تنتهي خلال هذه الفترة
+                      {pick('لا توجد اشتراكات تنتهي خلال هذه الفترة', 'No subscriptions expiring in this window')}
                     </td>
                   </tr>
                 )}
@@ -358,8 +378,8 @@ export default function ExpiringSoonPage() {
             paddingTop: 16,
             borderTop: '1px solid var(--border-color)',
           }}>
-            <div style={{ fontSize: 12, color: '#55586d' }}>
-              عرض {startIdx}-{endIdx} من {filtered.length} سجل
+            <div style={{ fontSize: 12, color: '#64748b' }}>
+              {pick(`عرض ${startIdx}-${endIdx} من ${filtered.length} سجل`, `Showing ${startIdx}-${endIdx} of ${filtered.length}`)}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -398,10 +418,10 @@ export default function ExpiringSoonPage() {
           justifyContent: 'center',
           gap: 8,
         }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: isWaConnected ? '#22c55e' : '#f59e0b', display: 'inline-block' }} />
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: isWaConnected ? '#a3e635' : '#f59e0b', display: 'inline-block' }} />
           {isWaConnected
-            ? 'واتساب متصل – سيتم إرسال التذكيرات تلقائياً باستخدام القالب المعتمد للتجديد.'
-            : 'واتساب غير متصل حالياً – يمكنك فتح المحادثة يدوياً عبر زر "واتساب" في الجدول.'}
+            ? pick('واتساب متصل – سيتم إرسال التذكيرات تلقائياً باستخدام القالب المعتمد للتجديد.', 'WhatsApp connected – automated renewal reminders are active.')
+            : pick('واتساب غير متصل حالياً – يمكنك فتح المحادثة يدوياً عبر زر "واتساب" في الجدول.', 'WhatsApp not connected – use the WhatsApp button in the table to open chat.')}
         </div>
       </main>
     </div>

@@ -2,6 +2,8 @@
 import React, { useState, useMemo } from 'react';
 import { useFastQuery } from '../../lib/swr';
 import api from '../../lib/axios';
+import { useLanguage } from '../../context/LanguageContext';
+import { formatCurrencyLabel, translateApiText } from '../../lib/i18n';
 import TopHeader from '../../components/TopHeader';
 import ConfirmModal from '../../components/ConfirmModal';
 import { AnimatedNumber, AnimatedStatEqualizer } from '../../components/AnimatedCharts';
@@ -11,7 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 
-const CATEGORY_MAP: Record<string, string> = {
+const CATEGORY_MAP_AR: Record<string, string> = {
   RENT: 'إيجار',
   SALARIES: 'رواتب',
   MAINTENANCE: 'صيانة',
@@ -23,7 +25,19 @@ const CATEGORY_MAP: Record<string, string> = {
   OTHER: 'أخرى',
 };
 
-const METHOD_MAP: Record<string, string> = {
+const CATEGORY_MAP_EN: Record<string, string> = {
+  RENT: 'Rent',
+  SALARIES: 'Salaries',
+  MAINTENANCE: 'Maintenance',
+  UTILITIES: 'Utilities',
+  ELECTRICITY: 'Electricity',
+  WATER: 'Water',
+  EQUIPMENT: 'Equipment',
+  MARKETING: 'Marketing',
+  OTHER: 'Other',
+};
+
+const METHOD_MAP_AR: Record<string, string> = {
   CASH: 'نقدي',
   CARD: 'بطاقة',
   BANK_TRANSFER: 'تحويل بنكي',
@@ -31,7 +45,20 @@ const METHOD_MAP: Record<string, string> = {
   OTHER: 'أخرى',
 };
 
+const METHOD_MAP_EN: Record<string, string> = {
+  CASH: 'Cash',
+  CARD: 'Card',
+  BANK_TRANSFER: 'Bank Transfer',
+  ONLINE: 'Online',
+  OTHER: 'Other',
+};
+
 export default function ExpensesPage() {
+  const { lang, dir, isAr, pick } = useLanguage();
+  const currency = formatCurrencyLabel(lang);
+  const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-US';
+  const CATEGORY_MAP = isAr ? CATEGORY_MAP_AR : CATEGORY_MAP_EN;
+  const METHOD_MAP = isAr ? METHOD_MAP_AR : METHOD_MAP_EN;
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'SALARIES' | 'RENT' | 'MAINTENANCE' | 'UTILITIES'>('all');
   const [currentPage, setCurrentPage] = useState(1);
@@ -74,19 +101,19 @@ export default function ExpensesPage() {
       const catUpper = (e.category || 'OTHER').toUpperCase();
       return {
         _id: e._id,
-        title: e.title || 'مصروف عام',
+        title: e.title || pick('مصروف عام', 'General Expense'),
         categoryName: CATEGORY_MAP[catUpper] || catUpper,
         rawCategory: catUpper,
         amountNum: e.amount || 0,
-        amount: `${(e.amount || 0).toLocaleString()} ج.م`,
-        date: new Date(e.date || e.createdAt).toLocaleDateString('ar-EG'),
-        method: METHOD_MAP[(e.paymentMethod || 'CASH').toUpperCase()] || e.paymentMethod || 'نقدي',
+        amount: `${(e.amount || 0).toLocaleString()} ${currency}`,
+        date: new Date(e.date || e.createdAt).toLocaleDateString(dateLocale),
+        method: METHOD_MAP[(e.paymentMethod || 'CASH').toUpperCase()] || e.paymentMethod || pick('نقدي', 'Cash'),
         notes: e.notes || '',
-        createdBy: e.createdBy?.name || 'النظام',
+        createdBy: e.createdBy?.name || pick('النظام', 'System'),
         raw: e,
       };
     });
-  }, [realExpenses]);
+  }, [realExpenses, CATEGORY_MAP, METHOD_MAP, currency, dateLocale, pick]);
 
   const filteredList = useMemo(() => {
     return formattedList.filter(item => {
@@ -158,18 +185,18 @@ export default function ExpensesPage() {
     a.click();
   };
 
-  const currentMonthLabel = now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+  const currentMonthLabel = now.toLocaleDateString(dateLocale, { month: 'long', year: 'numeric' });
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: 'rtl' }}>
-      <TopHeader title="المصروفات" />
+    <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-main)', direction: dir }}>
+      <TopHeader title={pick('المصروفات', 'Expenses')} />
 
       <main style={{ padding: '28px 36px 40px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 14 }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-heading)' }}>تحكّم في مصروفات الجيم</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-heading)' }}>{pick('إدارة المصروفات', 'Expense Tracking')}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-              سجّل مصروفات التشغيل وتابع أين تذهب ميزانيتك مباشرة.
+              {pick('سجّل مصروفات التشغيل وتابع أين تذهب ميزانيتك مباشرة.', 'Log operational costs and monitor monthly budget breakdown.')}
             </div>
           </div>
 
@@ -185,7 +212,7 @@ export default function ExpensesPage() {
               fontSize: 13,
             }}
           >
-            + إضافة مصروف
+            {pick('+ إضافة مصروف', '+ Add Expense')}
           </button>
         </div>
 
@@ -196,8 +223,8 @@ export default function ExpensesPage() {
           gap: 16,
           marginBottom: 24,
         }}>
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>مصروفات الشهر</div>
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('مصروفات الشهر', 'Monthly Expenses')}</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
                 <AnimatedNumber value={monthTotal} />
@@ -205,27 +232,33 @@ export default function ExpensesPage() {
               <AnimatedStatEqualizer color="#f59e0b" bars={5} height={24} />
             </div>
             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 12 }}>
-              ج.م · {currentMonthLabel} (الإجمالي الكلي: {allTimeTotal.toLocaleString()} ج.م)
+              {currency} · {currentMonthLabel} ({pick('الإجمالي الكلي:', 'All-time:')} {allTimeTotal.toLocaleString()} {currency})
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '70ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>الفائض من إيراد الشهر</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
-              <AnimatedNumber value={remainingFromRev} />
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '70ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('الفائض من إيراد الشهر', 'Monthly Net Surplus')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
+                <AnimatedNumber value={remainingFromRev} />
+              </div>
+              <AnimatedStatEqualizer color="#a3e635" bars={5} height={24} />
             </div>
-            <div style={{ fontSize: 11, color: '#22c55e', fontWeight: 700, marginTop: 12 }}>
-              {revMarginPct}% متبقي من إيرادات الشهر
+            <div style={{ fontSize: 11, color: '#a3e635', fontWeight: 700, marginTop: 12 }}>
+              {revMarginPct}% {pick('متبقي من إيرادات الشهر', 'retained from monthly revenue')}
             </div>
           </div>
 
-          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '24px 26px', textAlign: 'right', animationDelay: '140ms' }}>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>عدد العمليات</div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
-              <AnimatedNumber value={realExpenses.length} />
+          <div className="card-animate-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 16, padding: '22px 24px', textAlign: isAr ? 'right' : 'left', animationDelay: '140ms' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 12 }}>{pick('عدد العمليات', 'Total Entries')}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-heading)', lineHeight: 1 }}>
+                <AnimatedNumber value={realExpenses.length} />
+              </div>
+              <AnimatedStatEqualizer color="#4ade80" bars={5} height={24} />
             </div>
-            <div style={{ fontSize: 11, color: '#60a5fa', fontWeight: 700, marginTop: 12 }}>
-              موزّعة على {categoriesCount} {categoriesCount === 1 ? 'فئة' : 'فئات'}
+            <div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700, marginTop: 12 }}>
+              {pick(`موزّعة على ${categoriesCount} ${categoriesCount === 1 ? 'فئة' : 'فئات'}`, `across ${categoriesCount} categories`)}
             </div>
           </div>
         </div>
@@ -245,11 +278,11 @@ export default function ExpensesPage() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             {[
-              { key: 'all', label: 'كل المصروفات' },
-              { key: 'SALARIES', label: 'الرواتب' },
-              { key: 'RENT', label: 'الإيجار' },
-              { key: 'MAINTENANCE', label: 'الصيانة' },
-              { key: 'UTILITIES', label: 'المرافق' },
+              { key: 'all', label: pick('كل المصروفات', 'All') },
+              { key: 'SALARIES', label: pick('الرواتب', 'Salaries') },
+              { key: 'RENT', label: pick('الإيجار', 'Rent') },
+              { key: 'MAINTENANCE', label: pick('الصيانة', 'Maintenance') },
+              { key: 'UTILITIES', label: pick('المرافق', 'Utilities') },
             ].map(tab => (
               <button
                 key={tab.key}
@@ -271,7 +304,7 @@ export default function ExpensesPage() {
           <div style={{ position: 'relative', width: 260 }}>
             <input
               type="text"
-              placeholder="بحث بالمصروف أو الفئة..."
+              placeholder={pick('بحث بالمصروف أو الفئة...', 'Search expense or category...')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
               style={{
@@ -279,13 +312,12 @@ export default function ExpensesPage() {
                 background: 'var(--bg-input)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 8,
-                padding: '8px 36px 8px 12px',
+                padding: isAr ? '8px 36px 8px 12px' : '8px 12px 8px 36px',
                 fontSize: 12,
                 color: 'var(--text-heading)',
-                fontFamily: 'Cairo, sans-serif',
               }}
             />
-            <Search size={15} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+            <Search size={15} style={{ position: 'absolute', [isAr ? 'right' : 'left']: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
           </div>
         </div>
 
@@ -298,25 +330,25 @@ export default function ExpensesPage() {
           marginBottom: 20,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>سجل المصروفات</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: '#ffffff' }}>{pick('سجل المصروفات', 'Expense Ledger')}</div>
             <button
               onClick={handleExportExcel}
               style={{ background: 'transparent', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}
             >
-              تصدير Excel ↓
+              {pick('تصدير Excel ↓', 'Export CSV ↓')}
             </button>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: isAr ? 'right' : 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المصروف</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الفئة</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>المبلغ</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>التاريخ</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>الدفع</th>
-                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: 'left' }}>الإجراءات</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('المصروف', 'Title')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الفئة', 'Category')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('المبلغ', 'Amount')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('التاريخ', 'Date')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600 }}>{pick('الدفع', 'Method')}</th>
+                  <th style={{ padding: '10px 14px', fontSize: 11, color: '#60637a', fontWeight: 600, textAlign: isAr ? 'left' : 'right' }}>{pick('الإجراءات', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -325,22 +357,22 @@ export default function ExpensesPage() {
                     key={item._id}
                     style={{ borderBottom: idx < paginated.length - 1 ? '1px solid rgba(255, 255, 255, 0.03)' : 'none' }}
                   >
-                    <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{item.title}</td>
+                    <td style={{ padding: '16px 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>{translateApiText(item.title, lang)}</td>
                     <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{item.categoryName}</td>
-                    <td style={{ padding: '16px 14px', fontSize: 12, color: '#f87171', fontWeight: 700 }}>{item.amount}</td>
+                    <td className="tabular-nums" style={{ padding: '16px 14px', fontSize: 12, color: '#f87171', fontWeight: 700 }}>{item.amount}</td>
                     <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{item.date}</td>
                     <td style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>{item.method}</td>
-                    <td style={{ padding: '16px 14px', textAlign: 'left' }}>
+                    <td style={{ padding: '16px 14px', textAlign: isAr ? 'left' : 'right' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                         <button
                           onClick={() => setReceiptItem(item)}
-                          style={{ background: 'transparent', color: 'var(--accent-purple)', fontSize: 12, fontWeight: 600 }}
+                          style={{ background: 'transparent', color: '#a3e635', fontSize: 12, fontWeight: 600 }}
                         >
-                          عرض الإيصال
+                          {pick('عرض الإيصال', 'Receipt')}
                         </button>
                         <button
                           onClick={() => setDeleteTarget(item)}
-                          title="حذف المصروف"
+                          title={pick('حذف المصروف', 'Delete expense')}
                           style={{ background: 'transparent', color: '#f87171', padding: 4 }}
                         >
                           <Trash2 size={15} />
@@ -352,7 +384,7 @@ export default function ExpensesPage() {
                 {paginated.length === 0 && (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)', fontSize: 13 }}>
-                      لا توجد مصروفات مسجلة حالياً
+                      {pick('لا توجد مصروفات مسجلة حالياً', 'No expenses recorded')}
                     </td>
                   </tr>
                 )}
@@ -368,8 +400,8 @@ export default function ExpensesPage() {
             paddingTop: 16,
             borderTop: '1px solid var(--border-color)',
           }}>
-            <div style={{ fontSize: 12, color: '#55586d' }}>
-              عرض {startIdx}-{endIdx} من {filteredList.length} سجل
+            <div style={{ fontSize: 12, color: '#64748b' }}>
+              {pick(`عرض ${startIdx}-${endIdx} من ${filteredList.length} سجل`, `Showing ${startIdx}-${endIdx} of ${filteredList.length}`)}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

@@ -39,7 +39,8 @@ const formatLastActivity = (c: any, currentUserId?: string) => {
 
 const CashierUsersPage = () => {
   const { cashier: currentCashier } = useAuth();
-  const { dir, pick } = useLanguage();
+  const { lang, dir, isAr, pick } = useLanguage();
+  const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-US';
   const { data: cashiersData, mutate: mutateCashiers } = useFastQuery('/auth/cashiers', { refreshInterval: 30000 });
   const cashiers: any[] = Array.isArray(cashiersData) ? cashiersData : [];
 
@@ -285,10 +286,10 @@ const CashierUsersPage = () => {
       }}>
         <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
           {[
-            { key: 'all', label: `كل الحسابات  ${cashiers.length}` },
-            { key: 'admin', label: `الأدمن  ${cashiers.filter(c => c.role === 'admin').length}` },
-            { key: 'cashier', label: `الكاشير  ${cashiers.filter(c => c.role === 'cashier').length}` },
-            { key: 'trainer', label: `المدربون  ${cashiers.filter(c => c.role === 'trainer').length}` },
+            { key: 'all', label: `${pick('كل الحسابات', 'All Accounts')}  ${cashiers.length}` },
+            { key: 'admin', label: `${pick('الأدمن', 'Admins')}  ${cashiers.filter(c => c.role === 'admin').length}` },
+            { key: 'cashier', label: `${pick('الكاشير', 'Cashiers')}  ${cashiers.filter(c => c.role === 'cashier').length}` },
+            { key: 'trainer', label: `${pick('المدربون', 'Trainers')}  ${cashiers.filter(c => c.role === 'trainer').length}` },
           ].map(tab => (
             <button
               key={tab.key}
@@ -311,7 +312,7 @@ const CashierUsersPage = () => {
         <div style={{ position: 'relative' }}>
           <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
-            placeholder="بحث بالاسم أو اسم المستخدم"
+            placeholder={pick('بحث بالاسم أو اسم المستخدم', 'Search name or username')}
             value={search}
             onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
             style={{
@@ -322,7 +323,6 @@ const CashierUsersPage = () => {
               color: 'var(--text-heading)',
               fontSize: 12,
               width: 220,
-              fontFamily: 'Cairo, sans-serif',
             }}
           />
         </div>
@@ -342,7 +342,7 @@ const CashierUsersPage = () => {
           justifyContent: 'space-between',
           alignItems: 'center',
         }}>
-          <span style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>السجلات الأخيرة</span>
+          <span style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>{pick('حسابات الفريق', 'Staff Accounts')}</span>
           <button
             onClick={exportExcel}
             style={{
@@ -356,20 +356,20 @@ const CashierUsersPage = () => {
             }}
           >
             <Download size={14} />
-            تصدير Excel
+            {pick('تصدير Excel', 'Export CSV')}
           </button>
         </div>
 
         <div style={{ overflowX: 'auto', padding: '0 14px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: isAr ? 'right' : 'left' }}>
             <thead>
-              <tr style={{ background: '#1a1c2b', borderRadius: 8 }}>
-                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>الموظف</th>
-                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>الدور</th>
-                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>الوردية</th>
-                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>آخر نشاط</th>
-                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center' }}>الحالة</th>
-                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'left' }}>الإجراءات</th>
+              <tr style={{ background: 'var(--bg-subtle)', borderRadius: 8 }}>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>{pick('الموظف', 'Staff')}</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>{pick('الدور', 'Role')}</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>{pick('الوردية', 'Shift')}</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>{pick('آخر نشاط', 'Last Active')}</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center' }}>{pick('الحالة', 'Status')}</th>
+                <th style={{ padding: '12px 14px', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: isAr ? 'left' : 'right' }}>{pick('الإجراءات', 'Actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -383,13 +383,13 @@ const CashierUsersPage = () => {
                       <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 400 }}>@{c.username}</div>
                     </td>
                     <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
-                      {c.role === 'admin' ? 'أدمن' : c.role === 'trainer' ? 'مدرب' : 'كاشير'}
+                      {c.role === 'admin' ? pick('أدمن', 'Admin') : c.role === 'trainer' ? pick('مدرب', 'Trainer') : pick('كاشير', 'Cashier')}
                     </td>
                     <td style={{ padding: '14px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
-                      {c.shiftType === 'GIRLS' ? 'مسائية · GIRLS' : c.shiftType === 'BOYS' ? 'صباحية · BOYS' : 'جميع الورديات'}
+                      {c.shiftType === 'GIRLS' ? pick('مسائية · GIRLS', 'Evening · GIRLS') : c.shiftType === 'BOYS' ? pick('صباحية · BOYS', 'Morning · BOYS') : pick('جميع الورديات', 'All Shifts')}
                     </td>
-                    <td style={{ fontSize: 12, color: activityText === 'متصل الآن' ? '#22c55e' : 'var(--text-muted)', padding: '14px 14px', fontWeight: activityText === 'متصل الآن' ? 700 : 400 }}>
-                      {activityText}
+                    <td style={{ fontSize: 12, color: activityText === 'متصل الآن' ? '#a3e635' : 'var(--text-muted)', padding: '14px 14px', fontWeight: activityText === 'متصل الآن' ? 700 : 400 }}>
+                      {activityText === 'متصل الآن' ? pick('متصل الآن', 'Online now') : activityText}
                     </td>
                     <td style={{ padding: '14px 14px', textAlign: 'center' }}>
                       <span style={{
@@ -399,24 +399,24 @@ const CashierUsersPage = () => {
                         borderRadius: 6,
                         fontSize: 11,
                         fontWeight: 700,
-                        background: isActive ? 'rgba(34, 197, 94, 0.16)' : 'rgba(239, 68, 68, 0.16)',
-                        color: isActive ? '#22c55e' : '#ef4444',
+                        background: isActive ? 'rgba(163, 230, 53, 0.14)' : 'rgba(239, 68, 68, 0.16)',
+                        color: isActive ? '#a3e635' : '#ef4444',
                       }}>
-                        {isActive ? 'نشط' : 'معطل'}
+                        {isActive ? pick('نشط', 'Active') : pick('معطل', 'Disabled')}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 14px', textAlign: 'left' }}>
+                    <td style={{ padding: '14px 14px', textAlign: isAr ? 'left' : 'right' }}>
                       <button
                         onClick={() => { setManageCashier(c); setNewPasswordInput(''); }}
                         style={{
                           background: 'transparent',
-                          color: 'var(--accent-purple)',
+                          color: '#a3e635',
                           fontSize: 12,
                           fontWeight: 600,
                           padding: '4px 8px',
                         }}
                       >
-                        إدارة الصلاحيات
+                        {pick('إدارة الصلاحيات', 'Manage Access')}
                       </button>
                     </td>
                   </tr>
@@ -425,7 +425,7 @@ const CashierUsersPage = () => {
               {paged.length === 0 && (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)', fontSize: 13 }}>
-                    لا توجد حسابات مطابقة
+                    {pick('لا توجد حسابات مطابقة', 'No matching accounts')}
                   </td>
                 </tr>
               )}
@@ -443,7 +443,7 @@ const CashierUsersPage = () => {
           marginTop: 8,
         }}>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            عرض {startIdx}-{endIdx} من {filtered.length} سجل
+            {pick(`عرض ${startIdx}-${endIdx} من ${filtered.length} سجل`, `Showing ${startIdx}-${endIdx} of ${filtered.length}`)}
           </span>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
